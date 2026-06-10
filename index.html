@@ -115,6 +115,11 @@
   .pin-time{font-size:15px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   .pin-stem{width:2px;height:9px;background:rgba(15,23,42,.45)}
   .pin-ball{font-size:26px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
+  .pin-round{background:#0f172a;color:#fff;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;letter-spacing:.02em}
+  .route-legend{background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);padding:10px 13px;font-family:inherit;font-size:12.5px;color:var(--text)}
+  .legend-row{display:flex;align-items:center;gap:7px;padding:3px 0}
+  .legend-line{width:22px;height:4px;border-radius:2px;flex-shrink:0}
+  .legend-time{color:var(--muted);font-variant-numeric:tabular-nums}
   .leaflet-popup-content{font-family:inherit;font-size:13px}
   .leaflet-popup-content b{font-size:13.5px}
 
@@ -271,7 +276,7 @@ const PLACES = {
   "수암초등학교":       {lat:37.6480, lng:127.0817},
   "불암주유소":         {lat:37.6514, lng:127.0772},
   "중계초등학교":       {lat:37.6480, lng:127.0740},
-  "청원초등학교":       {lat:37.6550, lng:127.0630},
+  "청원초등학교":       {lat:37.6656, lng:127.0611},
   "중계역":             {lat:37.6445, lng:127.0642},
   "중계역 2번출구":     {lat:37.6447, lng:127.0646},
   "청암중·고 정문":     {lat:37.6600, lng:127.0660},
@@ -280,7 +285,7 @@ const PLACES = {
   "은행사거리":         {lat:37.6447, lng:127.0729},
   "불암고등학교":       {lat:37.6485, lng:127.0802},
   "육군사관학교":       {lat:37.6238, lng:127.0987},
-  "이마트 에브리데이":  {lat:37.6500, lng:127.0800}
+  "이마트 에브리데이":  {lat:37.6466, lng:127.0822}
 };
 
 /* kids: 문자열 = 확정, {n:"이름",t:1} = 괄호(조건부) */
@@ -488,7 +493,7 @@ selectKid(kidNames[0]);
 })();
 
 /* ===== 지도 ===== */
-let leafMap=null, mapLayer=null, mapDay="월";
+let leafMap=null, mapLayer=null, routeLegend=null, mapDay="월";
 const mapTabsEl=document.getElementById("mapDayTabs");
 DAYS.forEach(d=>{
   const b=document.createElement("button");
@@ -508,28 +513,48 @@ function initMap(){
 function drawRoute(){
   if(!leafMap) return;
   if(mapLayer) mapLayer.remove();
+  if(routeLegend){ routeLegend.remove(); routeLegend=null; }
   mapLayer = L.layerGroup().addTo(leafMap);
   const d = DATA[mapDay];
-  const color = d.uniform==="blue" ? "#2563eb" : "#db2777";
-  let order=1; const bounds=[];
-  d.sessions.forEach(s=>{
+  const baseColor = d.uniform==="blue" ? "#2563eb" : "#db2777";
+  const lightColor = d.uniform==="blue" ? "#60a5fa" : "#f472b6";
+  const multi = d.sessions.length > 1;
+  const bounds=[];
+  d.sessions.forEach((s,si)=>{
+    const color = (multi && si===0) ? lightColor : baseColor;
     const pts=[];
+    let order=1; // 회차별 번호 재시작
     s.stops.forEach(st=>{
       const p = PLACES[st.place]; if(!p) return;
       pts.push([p.lat,p.lng]); bounds.push([p.lat,p.lng]);
-      const icon = L.divIcon({className:"", iconSize:[96,66], iconAnchor:[48,62],
+      const roundTag = multi ? `<span class="pin-round">${si+1}차</span>` : "";
+      const icon = L.divIcon({className:"", iconSize:[110,66], iconAnchor:[55,62],
         html:`<div class="pin-wrap">
-          <div class="pin-badge" style="background:${color}"><span class="pin-num">${order}</span><span class="pin-time">${st.time}</span></div>
+          <div class="pin-badge" style="background:${color}">${roundTag}<span class="pin-num">${order}</span><span class="pin-time">${st.time}</span></div>
           <div class="pin-stem"></div>
           <div class="pin-ball">⚽</div>
         </div>`});
-      L.marker([p.lat,p.lng],{icon, zIndexOffset:order*-10}).addTo(mapLayer)
-        .bindPopup(`<b>${order}. ${st.place}</b><br>⏰ ${st.time} (${s.name})<br>👦 ${st.kids.map(k=>kName(k)+(kTent(k)?"(?)":"")).join(", ")}`);
+      L.marker([p.lat,p.lng],{icon, zIndexOffset:(si*10+order)*-10}).addTo(mapLayer)
+        .bindPopup(`<b>${multi?`[${si+1}차] `:""}${order}. ${st.place}</b><br>⏰ ${st.time} (${s.name})<br>👦 ${st.kids.map(k=>kName(k)+(kTent(k)?"(?)":"")).join(", ")}`);
       order++;
     });
-    if(pts.length>1) L.polyline(pts,{color, weight:4, opacity:.55, dashArray:"8 8"}).addTo(mapLayer);
+    if(pts.length>1) L.polyline(pts,{color, weight:4, opacity:.6, dashArray: si===0&&multi ? null : "8 8"}).addTo(mapLayer);
   });
-  if(bounds.length) leafMap.fitBounds(bounds,{padding:[44,44]});
+  // 회차 범례
+  if(multi){
+    const legend = L.control({position:"bottomleft"});
+    legend.onAdd = function(){
+      const div = L.DomUtil.create("div","route-legend");
+      div.innerHTML = d.sessions.map((s,si)=>{
+        const c = si===0 ? lightColor : baseColor;
+        return `<div class="legend-row"><span class="legend-line" style="background:${c}"></span><b>${si+1}차</b>&nbsp;${s.name} <span class="legend-time">${s.stops[0].time} ~ ${s.stops[s.stops.length-1].time}</span></div>`;
+      }).join("");
+      return div;
+    };
+    legend.addTo(leafMap);
+    routeLegend = legend;
+  }
+  if(bounds.length) leafMap.fitBounds(bounds,{padding:[52,52]});
 }
 
 /* ===== 계좌 복사 ===== */
