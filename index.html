@@ -109,7 +109,12 @@
   #map{height:560px;border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow)}
   .map-note{margin-top:10px;font-size:12px;color:var(--soft)}
   .map-day-tabs{margin-bottom:12px}
-  .stop-marker{background:var(--text);color:#fff;border-radius:8px;padding:2px 7px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:var(--shadow-md);border:2px solid #fff}
+  .pin-wrap{display:flex;flex-direction:column;align-items:center;width:96px;pointer-events:auto}
+  .pin-badge{display:flex;align-items:center;gap:6px;color:#fff;border-radius:11px;padding:4px 10px;font-weight:800;box-shadow:0 4px 10px rgba(15,23,42,.35);border:2px solid #fff;white-space:nowrap}
+  .pin-num{background:rgba(255,255,255,.28);min-width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13.5px}
+  .pin-time{font-size:15px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .pin-stem{width:2px;height:9px;background:rgba(15,23,42,.45)}
+  .pin-ball{font-size:26px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4))}
   .leaflet-popup-content{font-family:inherit;font-size:13px}
   .leaflet-popup-content b{font-size:13.5px}
 
@@ -263,8 +268,8 @@ const PLACES = {
   "공릉 닭한마리":      {lat:37.6249, lng:127.0735},
   "공릉역 1번출구":     {lat:37.6256, lng:127.0727},
   "해동검도":           {lat:37.6320, lng:127.0700},
-  "수암초등학교":       {lat:37.6521, lng:127.0853},
-  "불암주유소":         {lat:37.6500, lng:127.0820},
+  "수암초등학교":       {lat:37.6480, lng:127.0817},
+  "불암주유소":         {lat:37.6514, lng:127.0772},
   "중계초등학교":       {lat:37.6480, lng:127.0740},
   "청원초등학교":       {lat:37.6550, lng:127.0630},
   "중계역":             {lat:37.6445, lng:127.0642},
@@ -273,7 +278,7 @@ const PLACES = {
   "삿갓봉사거리":       {lat:37.6410, lng:127.0730},
   "삿갓봉사거리(안경점)":{lat:37.6410, lng:127.0732},
   "은행사거리":         {lat:37.6447, lng:127.0729},
-  "불암고등학교":       {lat:37.6536, lng:127.0860},
+  "불암고등학교":       {lat:37.6485, lng:127.0802},
   "육군사관학교":       {lat:37.6238, lng:127.0987},
   "이마트 에브리데이":  {lat:37.6500, lng:127.0800}
 };
@@ -512,8 +517,13 @@ function drawRoute(){
     s.stops.forEach(st=>{
       const p = PLACES[st.place]; if(!p) return;
       pts.push([p.lat,p.lng]); bounds.push([p.lat,p.lng]);
-      const icon = L.divIcon({className:"", html:`<div class="stop-marker" style="background:${color}">${order} · ${st.time}</div>`, iconSize:null, iconAnchor:[10,12]});
-      L.marker([p.lat,p.lng],{icon}).addTo(mapLayer)
+      const icon = L.divIcon({className:"", iconSize:[96,66], iconAnchor:[48,62],
+        html:`<div class="pin-wrap">
+          <div class="pin-badge" style="background:${color}"><span class="pin-num">${order}</span><span class="pin-time">${st.time}</span></div>
+          <div class="pin-stem"></div>
+          <div class="pin-ball">⚽</div>
+        </div>`});
+      L.marker([p.lat,p.lng],{icon, zIndexOffset:order*-10}).addTo(mapLayer)
         .bindPopup(`<b>${order}. ${st.place}</b><br>⏰ ${st.time} (${s.name})<br>👦 ${st.kids.map(k=>kName(k)+(kTent(k)?"(?)":"")).join(", ")}`);
       order++;
     });
