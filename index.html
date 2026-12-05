@@ -478,7 +478,7 @@
         </table></div>
       </div>
       <div class="card guide">
-        <h3>🔧 구글시트 구성 (탭 4개)</h3>
+        <h3>🔧 구글시트 구성 (탭 4개) <a href="guide.html" target="_blank" style="margin-left:auto;font-size:12.5px;font-weight:600;color:var(--blue);text-decoration:none">📘 사용 가이드 열기 →</a></h3>
         <div class="table-wrap" style="box-shadow:none;margin-bottom:12px"><table class="schema">
           <thead><tr><th>탭</th><th>한 행 =</th><th>열</th><th>언제 수정</th></tr></thead>
           <tbody>
@@ -1651,7 +1651,7 @@ function renderEdStops(el){
   const rows=objs("정류장");
   const noXY=rows.filter(r=>!r["위도"]||!r["경도"]).length;
   el.innerHTML=`<div class="ed-toolbar"><span class="muted">${rows.length}곳 · 좌표 없음 ${noXY}곳</span>
-      <span style="flex:1"></span><button class="btn primary" onclick="addStop()">+ 정류장 추가</button></div>
+      <span style="flex:1"></span>${sugCount(rows)?`<button class="btn" onclick="fillSuggestXY()">📌 추천 좌표 채우기 (${sugCount(rows)}곳)</button>`:""}<button class="btn primary" onclick="addStop()">+ 정류장 추가</button></div>
     <p class="muted" style="margin:0 0 10px">이름을 바꾸면 노선·명단·변경에 쓰인 이름도 함께 바뀝니다. 다른 정류장과 같은 이름으로 바꾸면 <b>하나로 합쳐집니다</b> (표기가 다른 같은 장소 정리용).</p>
     <div class="table-wrap"><table class="ed-table"><thead><tr><th>정류장</th><th>상세위치</th><th>위도</th><th>경도</th><th>사용</th><th></th></tr></thead><tbody>
     ${rows.map((r,i)=>{ const ref=stopRefs(r["정류장"]); const no=!r["위도"]||!r["경도"];
@@ -1663,6 +1663,27 @@ function renderEdStops(el){
       <td style="white-space:nowrap"><button class="btn sm ${no?"primary":""}" onclick="pickXY(${i})">📍 지도에서 지정</button>
         <button class="btn sm danger" onclick="delStop(${i})">✕</button></td></tr>`; }).join("")}
     </tbody></table></div>`;
+}
+/* 좌표 없는 정류장용 추천값 (OSM·주소 기준 · 2026-12 조사). 채운 뒤 지도에서 확인하고 저장 */
+const XY_SUGGEST = {
+  "도깨비시장":                 {lat:"37.62252",lng:"127.07607",note:"OSM ‘공릉동 도깨비시장’ 중심"},
+  "도깨비시장 입구신호등":       {lat:"37.62186",lng:"127.07405",note:"동일로 1028 시장 입구 부근 (추정)"},
+  "현무검도":                   {lat:"37.62356",lng:"127.08138",note:"공릉로34길 45 화랑해링턴플레이스 2층"},
+  "현무 검도관":                {lat:"37.62356",lng:"127.08138",note:"공릉로34길 45 화랑해링턴플레이스 2층"},
+  "어린이도서관":               {lat:"37.65730",lng:"127.07660",note:"노원어린이도서관 한글비석로 346 (추정)"},
+  "상계주공9단지상가":           {lat:"37.66115",lng:"127.06082",note:"OSM ‘9단지상가’"},
+  "상계주공9단지 상가":          {lat:"37.66115",lng:"127.06082",note:"OSM ‘9단지상가’"},
+  "상계동 성당":                {lat:"37.65560",lng:"127.07010",note:"노원로30길 57 상계2동성당 (확인 필요)"},
+  "중계역 4번출구 롯데동물병원": {lat:"37.64403",lng:"127.06441",note:"OSM 중계역 4번출구"},
+  "공릉 스타벅스":              {lat:"37.62636",lng:"127.07231",note:"공릉역 인근 스타벅스 (지점 확인 필요)"},
+};
+const sugCount = rows => rows.filter(r=>(!r["위도"]||!r["경도"])&&XY_SUGGEST[r["정류장"]]).length;
+function fillSuggestXY(){
+  const rows=objs("정류장"); const done=[];
+  rows.forEach(r=>{ const g=XY_SUGGEST[r["정류장"]]; if(g&&(!r["위도"]||!r["경도"])){ r["위도"]=g.lat; r["경도"]=g.lng; done.push(`· ${r["정류장"]} — ${g.note}`); } });
+  if(!done.length) return toast("채울 정류장이 없습니다");
+  setObjs("정류장",rows); applyDraft();
+  alert(`${done.length}곳에 추천 좌표를 채웠습니다 (아직 저장 전).\n\n${done.join("\n")}\n\n‘추정·확인 필요’ 항목은 [📍 지도에서 지정]으로 위치를 확인한 뒤 [시트에 저장]을 눌러주세요.`);
 }
 function setStop(i,k,v){ const rows=objs("정류장"); rows[i][k]=v.trim(); setObjs("정류장",rows); applyDraft(); }
 function addStop(){
