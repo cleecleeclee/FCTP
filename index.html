@@ -427,8 +427,8 @@
         <div class="table-wrap" style="box-shadow:none;margin-bottom:12px"><table class="schema">
           <thead><tr><th>탭</th><th>한 행 =</th><th>열</th><th>언제 수정</th></tr></thead>
           <tbody>
-            <tr><td><b>명단</b></td><td>아이 1명</td><td>이름 · 월 · 화 · 수 · 목 · 금 · 상태 · 등록일 · 수정일 · 메모</td><td><b>신규 등록, 아이별 탑승 장소 변경</b></td></tr>
-            <tr><td><b>노선</b></td><td>요일별 정류장 1곳</td><td>요일 · 회차 · 시간 · 정류장 · 차량</td><td>정류장 도착 <b>시간 변경</b>, 정류장 추가</td></tr>
+            <tr><td><b>명단</b></td><td>아이 1명</td><td>이름 · 월 ~ 일 · 상태 · 등록일 · 수정일 · 메모</td><td><b>신규 등록, 아이별 탑승 장소 변경</b></td></tr>
+            <tr><td><b>노선</b></td><td>요일별 정류장 1곳</td><td>요일 · 회차 · 시간 · 정류장 · 차량 · 훈련장소 · 안내</td><td>정류장 도착 <b>시간 변경</b>, 정류장 추가, 요일별 훈련장소·안내 문구(첫 행에만 입력해도 됨)</td></tr>
             <tr><td><b>변경</b></td><td>날짜별 예외 1건</td><td>시작일 · 종료일 · 이름 · 유형 · 회차 · 정류장 · 시간 · 메모</td><td>결석, 그날만 개인픽업/장소 변경, 휴강, 경기</td></tr>
             <tr><td><b>정류장</b></td><td>장소 1곳</td><td>정류장 · 상세위치 · 위도 · 경도</td><td>새 장소가 생길 때만</td></tr>
           </tbody>
@@ -449,7 +449,9 @@
             <tr><td><code>수암초등학교</code></td><td>그 요일 노선의 해당 정류장에서 탑승 (시간은 노선 탭 기준)</td></tr>
             <tr><td><code>중계역@저녁 픽업</code></td><td>같은 요일에 같은 정류장이 두 번 있을 때 회차 지정</td></tr>
             <tr><td><code>청원초등학교?</code></td><td>조건부 · 확인 필요</td></tr>
-            <tr><td><code>개인</code></td><td>개인픽업</td></tr>
+            <tr><td><code>개인</code></td><td>개인픽업 (노선 맨 아래 표시)</td></tr>
+            <tr><td><code>개인@오후 픽업</code></td><td>해당 회차 바로 아래 개인픽업으로 표시</td></tr>
+            <tr><td><code>저녁운동</code></td><td>저녁운동 참여 (예: <code>어린이도서관 / 저녁운동</code>)</td></tr>
             <tr><td><code>A / B</code></td><td>하루 두 회차 탑승 (예: 이른 픽업 + 저녁 픽업)</td></tr>
           </tbody>
         </table></div>
@@ -481,82 +483,94 @@
 <!-- 내장 예시 데이터: 구글시트 미연결/연결 실패 시 사용. sheet-template/*.csv 와 동일 (실제 편성은 시트에서) -->
 <script type="text/csv" id="csv-stops">
 정류장,상세위치,위도,경도
-공릉 닭한마리,,37.6249,127.0735
-공릉역 1번출구,,37.6256,127.0727
-해동검도,,37.632,127.07
-수암초등학교,정문,37.648,127.0817
+도깨비시장 입구신호등,,,
+현무검도,,,
+수암초 정문,,37.648,127.0817
 불암주유소,,37.6514,127.0772
-중계초등학교,,37.648,127.074
-청원초등학교,,37.6656,127.0611
+어린이도서관,,,
+상계주공9단지상가,,,
+수암초,,37.648,127.0817
 중계역,,37.6445,127.0642
-중계역 2번출구,버스정류장,37.6447,127.0646
-청암중·고 정문,,37.66,127.066
 삿갓봉사거리,,37.641,127.073
-삿갓봉사거리(안경점),,37.641,127.0732
-은행사거리,버스정류장,37.6447,127.0729
+상계동 성당,,,
+은행사거리 버스정류장,,37.6447,127.0729
 불암고등학교,,37.6485,127.0802
-육군사관학교,,37.6238,127.0987
-이마트 에브리데이,,37.6466,127.0822
+현무 검도관,,,
+육사유치원,,,
+공릉역1번출구,,37.6256,127.0727
+중계역 2번출구,,37.6447,127.0646
+수암초등학교,,37.648,127.0817
+중계역 4번출구 롯데동물병원,,,
+공릉 스타벅스,,,
+상계주공9단지 상가,,,
+도깨비시장,,,
 </script>
 <script type="text/csv" id="csv-route">
-요일,회차,시간,정류장,차량
-월,오후 픽업,3:10,공릉 닭한마리,태풍버스 · 2호차
-월,오후 픽업,3:15,해동검도,태풍버스 · 2호차
-월,오후 픽업,3:20,수암초등학교,태풍버스 · 2호차
-월,오후 픽업,3:25,불암주유소,태풍버스 · 2호차
-월,오후 픽업,3:30,중계초등학교,태풍버스 · 2호차
-월,오후 픽업,3:40,청원초등학교,태풍버스 · 2호차
-화,이른 픽업,2:50,청원초등학교,1호차
-화,이른 픽업,3:05,수암초등학교,1호차
-화,저녁 픽업,5:25,공릉 닭한마리,1호차
-화,저녁 픽업,5:35,중계역,1호차
-화,저녁 픽업,5:40,청암중·고 정문,1호차
-화,저녁 픽업,5:40,삿갓봉사거리,1호차
-수,오후 픽업,2:50,청원초등학교,태풍버스 · 1호차
-수,오후 픽업,3:05,중계역 2번출구,태풍버스 · 1호차
-수,오후 픽업,3:10,중계초등학교,태풍버스 · 1호차
-수,오후 픽업,3:25,은행사거리,태풍버스 · 1호차
-수,오후 픽업,3:30,불암고등학교,태풍버스 · 1호차
-수,오후 픽업,3:35,육군사관학교,태풍버스 · 1호차
-목,이른 픽업,2:40,이마트 에브리데이,1호차
-목,이른 픽업,2:50,청원초등학교,1호차
-목,저녁 픽업,5:25,공릉 닭한마리,1호차
-목,저녁 픽업,5:35,중계역,1호차
-목,저녁 픽업,5:40,청암중·고 정문,1호차
-목,저녁 픽업,5:45,삿갓봉사거리(안경점),1호차
-금,오후 픽업,3:10,공릉역 1번출구,태풍버스
-금,오후 픽업,3:15,해동검도,태풍버스
-금,오후 픽업,3:25,수암초등학교,태풍버스
-금,오후 픽업,3:30,은행사거리,태풍버스
-금,오후 픽업,3:35,중계초등학교,태풍버스
-금,오후 픽업,3:45,청원초등학교,태풍버스
+요일,회차,시간,정류장,차량,훈련장소,안내
+월,오후 픽업,15:10,도깨비시장 입구신호등,,상계근린공원,
+월,오후 픽업,15:15,현무검도,,상계근린공원,
+월,오후 픽업,15:20,수암초 정문,,상계근린공원,
+월,오후 픽업,15:25,불암주유소,,상계근린공원,
+월,오후 픽업,15:30,어린이도서관,,상계근린공원,
+월,오후 픽업,15:40,상계주공9단지상가,,상계근린공원,
+화,오후 픽업,15:10,수암초,,태풍풋살장 별내점,
+화,오후 픽업,15:15,어린이도서관,,태풍풋살장 별내점,
+화,저녁 픽업,17:15,도깨비시장 입구신호등,,태풍풋살장 별내점,
+화,저녁 픽업,17:25,중계역,,태풍풋살장 별내점,
+화,저녁 픽업,17:35,불암주유소,,태풍풋살장 별내점,
+화,저녁 픽업,17:40,삿갓봉사거리,,태풍풋살장 별내점,
+화,저녁 픽업,17:45,상계동 성당,,태풍풋살장 별내점,
+수,1호차,15:25,은행사거리 버스정류장,,태풍풋살장 별내점,
+수,1호차,15:30,불암고등학교,,태풍풋살장 별내점,
+수,1호차,15:35,현무 검도관,,태풍풋살장 별내점,
+수,1호차,15:40,육사유치원,,태풍풋살장 별내점,
+수,2호차,15:20,공릉역1번출구,,태풍풋살장 별내점,
+수,2호차,15:30,중계역 2번출구,,태풍풋살장 별내점,
+수,2호차,15:35,삿갓봉사거리,,태풍풋살장 별내점,
+목,오후 픽업,14:45,수암초등학교,,태풍풋살장 별내점,
+목,저녁 픽업,16:35,중계역 4번출구 롯데동물병원,,태풍풋살장 별내점,
+목,저녁 픽업,16:50,공릉 스타벅스,,태풍풋살장 별내점,
+목,저녁 픽업,17:35,불암주유소,,태풍풋살장 별내점,
+목,저녁 픽업,17:43,어린이도서관,,태풍풋살장 별내점,
+금,오후 픽업,15:10,도깨비시장 입구신호등,,상계근린공원,
+금,오후 픽업,15:15,현무검도,,상계근린공원,
+금,오후 픽업,15:25,수암초등학교,,상계근린공원,
+금,오후 픽업,15:30,은행사거리 버스정류장,,상계근린공원,
+금,오후 픽업,15:35,어린이도서관,,상계근린공원,
+금,오후 픽업,15:45,상계주공9단지 상가,,상계근린공원,
+토,주말 픽업,13:20,도깨비시장,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
+토,주말 픽업,13:35,불암주유소,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
+토,주말 픽업,13:40,어린이도서관,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
+일,주말 픽업,14:20,도깨비시장,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
+일,주말 픽업,14:35,불암주유소,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
 </script>
 <script type="text/csv" id="csv-roster">
-이름,월,화,수,목,금,상태,등록일,수정일,메모
-강주호,수암초등학교,수암초등학교,불암고등학교,이마트 에브리데이,수암초등학교,재원,,,
-강지웅,,청암중·고 정문,,청암중·고 정문,,재원,,,
-김민결,,,,이마트 에브리데이?,,재원,,,
-김민찬,해동검도,,육군사관학교,,해동검도,재원,,,
-김유준,청원초등학교?,,,,청원초등학교?,재원,,,
-김주원,,개인,,개인,,재원,,,
-김지민,개인,개인,개인,개인,개인,재원,,,
-박시우,해동검도,,육군사관학교,,해동검도 / 개인,재원,,,
-박지율,중계초등학교,삿갓봉사거리,중계초등학교,삿갓봉사거리(안경점),중계초등학교,재원,,,
-박하성,,,중계초등학교?,,,재원,,,
-박한빈,개인,중계역,중계역 2번출구,중계역,개인,재원,,,
-변선우,중계초등학교,삿갓봉사거리,중계초등학교,삿갓봉사거리(안경점),중계초등학교,재원,,,
-손동권,중계초등학교,개인,중계초등학교,개인,중계초등학교,재원,,,
-신준서,,공릉 닭한마리,,공릉 닭한마리,공릉역 1번출구,재원,,,
-윤권비,,개인,,개인,,재원,,,
-윤한비,,개인,,개인,,재원,,,
-이승현,공릉 닭한마리,공릉 닭한마리,,공릉 닭한마리,,재원,,,
-이은기,수암초등학교,청암중·고 정문,불암고등학교,청암중·고 정문,수암초등학교,재원,,,
-정시원,청원초등학교,청원초등학교,청원초등학교,청원초등학교,,재원,,,
-정유준,,,,이마트 에브리데이?,,재원,,,
-채우진,불암주유소,삿갓봉사거리,은행사거리,삿갓봉사거리(안경점),은행사거리,재원,,,
-한기준,불암주유소,,은행사거리,,은행사거리,재원,,,
-한자운,수암초등학교,수암초등학교,불암고등학교,이마트 에브리데이,수암초등학교,재원,,,
-한준우,,,,청원초등학교?,,재원,,,
+이름,월,화,수,목,금,토,일,상태,등록일,수정일,메모
+김민수,,개인,,개인,,,,재원,,,
+김민찬,현무검도,,현무 검도관,,현무검도,,,재원,,,
+김시윤,,개인,,개인,,,,재원,,,
+김유준,상계주공9단지상가,,,,상계주공9단지 상가,,,재원,,,
+김재준,수암초 정문 / 저녁운동,수암초,불암고등학교 / 저녁운동,수암초등학교,수암초등학교 / 저녁운동,개인,,재원,,,
+김주원,,개인,,개인,,,,재원,,,
+김주호,,개인,,개인,,,,재원,,,
+박시우,현무검도,,육사유치원,,현무검도,,,재원,,,
+박지율,어린이도서관 / 저녁운동,삿갓봉사거리,삿갓봉사거리 / 저녁운동,어린이도서관,어린이도서관,어린이도서관,,재원,,,
+박한빈,개인 / 저녁운동,중계역,중계역 2번출구 / 저녁운동,중계역 4번출구 롯데동물병원,개인 / 저녁운동,,,재원,,,
+서민재,수암초 정문,불암주유소,불암고등학교,불암주유소,수암초등학교,,,재원,,,
+서민준,수암초 정문,,불암고등학교,,수암초등학교,,,재원,,,
+성윤하,,상계동 성당,,어린이도서관,,,,재원,,,
+손동권,어린이도서관 / 저녁운동,어린이도서관,삿갓봉사거리 / 저녁운동,개인@오후 픽업,어린이도서관 / 저녁운동,개인,개인,재원,,,
+신준서,,도깨비시장 입구신호등,,공릉 스타벅스,도깨비시장 입구신호등 / 저녁운동,도깨비시장,도깨비시장,재원,,,
+윤권비,저녁운동,개인,개인,개인,저녁운동,,,재원,,,
+윤한비,저녁운동,개인,개인,개인,저녁운동,,,재원,,,
+이로운,,개인,,개인,,,,재원,,,
+이승현,도깨비시장 입구신호등 / 저녁운동,도깨비시장 입구신호등,공릉역1번출구 / 저녁운동,공릉 스타벅스,,도깨비시장,도깨비시장,재원,,,
+이은기,수암초 정문 / 저녁운동,불암주유소,불암고등학교 / 저녁운동,불암주유소,수암초등학교 / 저녁운동,불암주유소,불암주유소,재원,,,
+임시윤,,개인,,개인,,,,재원,,,
+정원준,,개인,,개인,,,,재원,,,
+채우진,불암주유소 / 저녁운동,삿갓봉사거리,은행사거리 버스정류장 / 저녁운동,어린이도서관,은행사거리 버스정류장 / 저녁운동,,,재원,,,
+한기준,불암주유소,,은행사거리 버스정류장,,은행사거리 버스정류장,불암주유소,불암주유소,재원,,,
+한자운,수암초 정문 / 저녁운동,수암초,불암고등학교 / 저녁운동,수암초등학교,수암초등학교 / 저녁운동,개인,개인,재원,,,
 </script>
 <script type="text/csv" id="csv-changes">
 시작일,종료일,이름,유형,회차,정류장,시간,메모
@@ -571,7 +585,8 @@ const TABS = { stops:"정류장", route:"노선", roster:"명단", changes:"변�
 /* 요일별 유니폼 (고정 규칙) */
 const UNIFORM = { 월:"blue", 화:"pink", 수:"blue", 목:"pink", 금:"blue" };
 const UNIFORM_LABEL = { blue:"파랑", pink:"핑크" };
-const DAYS = ["월","화","수","목","금"];
+const DAYS = ["월","화","수","목","금","토","일"];
+const isRide = e => e.kind==="bus" || e.kind==="tent";
 
 const params = new URLSearchParams(location.search);
 const IS_ADMIN = params.has("admin");
@@ -614,7 +629,7 @@ function parseTime(s){
   else if(h<9) h+=12;
   return h*60+mi;
 }
-const fmtTime = min => { if(min==null) return ""; let h=Math.floor(min/60), m=min%60; if(h>12) h-=12; return `${h}:${String(m).padStart(2,"0")}`; };
+const fmtTime = min => { if(min==null) return ""; const h=Math.floor(min/60), m=min%60; return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`; };
 
 /* 날짜: 2026-12-09 / 2026.12.9 / 2026. 12. 9 / 12/9/2026 / 12/9 */
 function parseDate(s){
@@ -652,13 +667,15 @@ function ingest(raw){
   raw.route.forEach(r=>{
     const day=r["요일"], place=r["정류장"]; if(!day||!place) return;
     if(!WEEK.includes(day)) return issue("노선",r._row,`요일 ‘${day}’ 인식 불가 (월~금 한 글자)`,"err");
-    const s={day, session:r["회차"]||"픽업", time:parseTime(r["시간"]), place, bus:r["차량"]||"", row:r._row};
+    const s={day, session:r["회차"]||"픽업", time:parseTime(r["시간"]), place, bus:r["차량"]||"", venue:r["훈련장소"]||"", note:r["안내"]||"", row:r._row};
     if(s.time==null) issue("노선",r._row,`${day} ${place}: 시간 ‘${r["시간"]}’ 인식 불가`,"err");
     if(!S.stops[place]) issue("노선",r._row,`정류장 ‘${place}’가 정류장 탭에 없음`);
     if(!S.sessionOrder.includes(s.session)) S.sessionOrder.push(s.session);
     S.route.push(s);
     const cfg=S.dayCfg[day]=S.dayCfg[day]||{bus:"",buses:{},uniform:UNIFORM[day]||"gray"};
     if(s.bus){ cfg.buses[s.session]=s.bus; if(!cfg.bus) cfg.bus=s.bus; }
+    if(s.venue && !cfg.venue) cfg.venue=s.venue;
+    if(s.note && !cfg.note) cfg.note=s.note;
   });
   Object.keys(UNIFORM).forEach(d=>{ S.dayCfg[d]=S.dayCfg[d]||{bus:"",buses:{},uniform:UNIFORM[d]}; });
   Object.values(S.dayCfg).forEach(c=>{ c.uniformLabel=UNIFORM_LABEL[c.uniform]||""; const b=[...new Set(Object.values(c.buses))]; c.bus=b.join(" / "); });
@@ -685,7 +702,8 @@ function ingest(raw){
       cell.split(/\s*[\/,]\s*/).filter(Boolean).forEach(tok=>{
         let v=tok.trim(), tent=false;
         if(/[?？]$/.test(v)){ tent=true; v=v.replace(/[?？]$/,"").trim(); }
-        if(/^개인/.test(v)){ S.base.push({day,name,kind:"self",from:kid.from,row:r._row}); return; }
+        if(/^개인/.test(v)){ const ss=(v.split("@")[1]||"").trim(); S.base.push({day,name,kind:"self",session:ss||undefined,from:kid.from,row:r._row}); return; }
+        if(/^저녁운동/.test(v)){ S.base.push({day,name,kind:"evening",from:kid.from,row:r._row}); return; }
         let [place,session]=v.split("@").map(x=>x&&x.trim());
         const c=findStop(day,place,session);
         if(!c.length) return issue("명단",r._row,`${name} ${day}: ‘${v}’가 ${day}요일 노선에 없음 → 노선 탭에 추가하거나 오타 확인`,"err");
@@ -699,8 +717,8 @@ function ingest(raw){
   S.base.forEach(e=>{ const k=e.day+"|"+e.name; (byDayKid[k]=byDayKid[k]||[]).push(e); });
   Object.entries(byDayKid).forEach(([k,list])=>{
     const [d,n]=k.split("|");
-    if(list.some(e=>e.kind==="self") && list.some(e=>e.kind!=="self")) issue("명단",list[0].row,`${n}: ${d}요일에 버스와 개인픽업이 함께 입력됨`);
-    const ss=list.filter(e=>e.kind!=="self").map(e=>e.session);
+    if(list.some(e=>e.kind==="self") && list.some(isRide)) issue("명단",list[0].row,`${n}: ${d}요일에 버스와 개인픽업이 함께 입력됨`);
+    const ss=list.filter(isRide).map(e=>e.session);
     if(new Set(ss).size<ss.length) issue("명단",list[0].row,`${n}: ${d}요일 같은 회차에 정류장 2곳`);
   });
   // 탑승자 없는 노선
@@ -744,21 +762,21 @@ function computeDay(date){
 
   active.forEach(c=>{
     if(c.type==="휴강"){
-      if(c.session){ res.cancelledSessions.push({session:c.session,memo:c.memo}); entries=entries.filter(e=>e.kind==="self"||e.session!==c.session); }
+      if(c.session){ res.cancelledSessions.push({session:c.session,memo:c.memo}); entries=entries.filter(e=>!isRide(e)||e.session!==c.session); }
       else res.cancelled={memo:c.memo};
       return;
     }
     if(c.type==="경기"){ res.games.push({memo:c.memo}); return; }
     const mine=entries.filter(e=>e.name===c.name && sessMatch(e,c));
     if(c.type==="결석"){
-      entries=entries.filter(e=>!(e.name===c.name && (e.kind==="self"||sessMatch(e,c))));
+      entries=entries.filter(e=>!(e.name===c.name && (!isRide(e)||sessMatch(e,c))));
       res.absent.push({name:c.name, memo:c.memo, session:c.session});
     } else if(c.type==="개인픽업"){
-      entries=entries.filter(e=>!(e.name===c.name && e.kind!=="self" && sessMatch(e,c)));
+      entries=entries.filter(e=>!(e.name===c.name && isRide(e) && sessMatch(e,c)));
       if(!entries.some(e=>e.name===c.name && e.kind==="self"))
         entries.push({day:wd,name:c.name,kind:"self",changed:true,memo:c.memo||"개인픽업으로 변경"});
     } else if(c.type==="장소변경"||c.type==="시간변경"){
-      mine.filter(e=>e.kind!=="self").forEach(e=>{
+      mine.filter(isRide).forEach(e=>{
         if(c.place){ e.place=c.place; if(c.time==null){ const f=S.findStop(wd,c.place,e.session)[0]||S.findStop(wd,c.place)[0]; if(f){ e.time=f.time; e.session=f.session; } } }
         if(c.time!=null) e.time=c.time;
         e.changed=true; e.memo=c.memo||`${c.type}`;
@@ -774,9 +792,9 @@ function computeDay(date){
   if(res.cancelled) entries=[];
 
   const order=[...S.sessionOrder];
-  entries.forEach(e=>{ if(e.kind!=="self" && !order.includes(e.session)) order.push(e.session); });
+  entries.forEach(e=>{ if(isRide(e) && !order.includes(e.session)) order.push(e.session); });
   order.forEach(sn=>{
-    const list=entries.filter(e=>e.kind!=="self" && e.session===sn);
+    const list=entries.filter(e=>isRide(e) && e.session===sn);
     if(!list.length) return;
     const stopsMap={};
     list.forEach(e=>{
@@ -787,6 +805,7 @@ function computeDay(date){
     res.sessions.push({name:sn, stops});
   });
   res.self=entries.filter(e=>e.kind==="self");
+  res.evening=entries.filter(e=>e.kind==="evening");
   res.noClass = !res.cancelled && !res.sessions.length && !res.self.length && !S.route.some(s=>s.day===wd);
   return dayCache[key]=res;
 }
@@ -850,11 +869,12 @@ let selDate=null, currentKid=null, currentView="days";
 function initDate(){
   const now=new Date(); const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const w=today.getDay();
-  selDate = w===0 ? addDays(today,1) : w===6 ? addDays(today,2) : today;
+  selDate=today;
+  for(let i=0;i<7;i++){ const d=addDays(today,i); if(S.route.some(s=>s.day===WEEK[d.getDay()])){ selDate=d; break; } }
   const p=parseDate(params.get("date")||""); if(p) selDate=p;
 }
 const todayKey = () => ymd(new Date());
-const weekDates = () => { const m=mondayOf(selDate); return [0,1,2,3,4].map(i=>addDays(m,i)); };
+const weekDates = () => { const m=mondayOf(selDate); const all=[0,1,2,3,4,5,6].map(i=>addDays(m,i)); const on=all.filter(d=>S.route.some(s=>s.day===WEEK[d.getDay()])); return on.length?on:all.slice(0,5); };
 const uColor = u => u==="blue"?"#2563eb":u==="pink"?"#ec4899":"#94a3b8";
 
 /* ===== 네비게이션 ===== */
@@ -885,7 +905,7 @@ function renderWeekbar(){
       ${flag}<b>${WEEK[d.getDay()]}</b><span>${md(d)}${r.cancelled?" 휴강":""}</span><i class="uline" style="background:${uColor(r.cfg.uniform)}"></i></button>`;
   });
   h+=`<button class="wk-arrow" onclick="moveWeek(1)" aria-label="다음 주">›</button>`;
-  h+=`<span class="week-label">${md(dates[0])} ~ ${md(dates[4])}</span>`;
+  h+=`<span class="week-label">${md(dates[0])} ~ ${md(dates[dates.length-1])}</span>`;
   if(mondayOf(selDate).getTime()!==mondayOf(new Date()).getTime()) h+=`<button class="btn" style="margin-left:4px" onclick="goToday()">이번 주</button>`;
   wk.innerHTML=h;
 }
@@ -913,7 +933,7 @@ function dayAlertsHTML(r){
 }
 function changeText(c, wd){
   if((c.type==="장소변경"||c.type==="추가탑승") && c.time==null && wd){
-    const own=S.base.find(e=>e.day===wd&&e.name===c.name&&e.kind!=="self");
+    const own=S.base.find(e=>e.day===wd&&e.name===c.name&&isRide(e));
     const f=S.findStop(wd,c.place,c.session||(own&&own.session))[0]||S.findStop(wd,c.place)[0];
     if(f) c={...c,time:f.time};
   }
@@ -933,7 +953,9 @@ function renderDay(){
   const meta=[];
   
   if(r.cfg.uniformLabel) meta.push(`<span class="badge ${r.cfg.uniform==="gray"?"gray":r.cfg.uniform}">👕 ${esc(r.cfg.uniformLabel)} 유니폼</span>`);
+  if(r.cfg.venue) meta.push(`<span class="badge gray">📍 훈련장소 · ${esc(r.cfg.venue)}</span>`);
   if(r.games.length) meta.push(`<span class="badge yellow">🏆 경기일 · 유니폼 2벌</span>`);
+  if(r.cfg.note) meta.push(`<span class="badge yellow">ℹ️ ${esc(r.cfg.note)}</span>`);
   $("dayMeta").innerHTML=r.cancelled||r.noClass?"":meta.join("");
   if(r.noClass){ $("dayContent").innerHTML=`<div class="empty"><b>수업 없는 날</b>등록된 픽업 노선이 없습니다.</div>`; return; }
   if(r.cancelled){ $("dayContent").innerHTML=`<div class="empty"><b>휴강</b>이 날은 픽업이 운행되지 않습니다.</div>`; return; }
@@ -948,9 +970,13 @@ function renderDay(){
       </div></div>`;
     });
     h+=`</div>`;
+    const ss=r.self.filter(e=>e.session===s.name);
+    if(ss.length) h+=`<div class="self-pickup" style="margin:6px 0 4px"><span class="label">🚗 개인픽업</span><div class="stop-kids" style="margin-left:0">${ss.map(e=>chip(e,currentKid)).join("")}</div></div>`;
   });
   if(!r.sessions.length) h+=`<div class="empty"><b>버스 운행 없음</b>이 날은 버스 탑승 인원이 없습니다.</div>`;
-  if(r.self.length) h+=`<div class="self-pickup"><span class="label">🚗 개인픽업</span><div class="stop-kids" style="margin-left:0">${r.self.map(e=>chip(e,currentKid)).join("")}</div></div>`;
+  const selfRest=r.self.filter(e=>!e.session||!r.sessions.some(s=>s.name===e.session));
+  if(selfRest.length) h+=`<div class="self-pickup"><span class="label">🚗 개인픽업</span><div class="stop-kids" style="margin-left:0">${selfRest.map(e=>chip(e,currentKid)).join("")}</div></div>`;
+  if(r.evening.length) h+=`<div class="self-pickup" style="margin-top:8px;background:#f5f3ff;border-color:#ddd6fe"><span class="label" style="color:#6d28d9">🌙 저녁운동</span><div class="stop-kids" style="margin-left:0">${r.evening.map(e=>chip(e,currentKid)).join("")}</div></div>`;
   if(r.absent.length) h+=`<div class="self-pickup" style="margin-top:8px"><span class="label">🙅 결석</span><div class="stop-kids" style="margin-left:0">${r.absent.map(a=>`<span class="kid-chip absent" data-kid="${esc(a.name)}" title="${esc(a.memo)}">${esc(a.name)}</span>`).join("")}</div></div>`;
   h+=`<div class="legend-bar">표시: <span class="kid-chip">기본</span><span class="kid-chip changed">그날 변경</span><span class="kid-chip tentative">확인 필요 ?</span><span class="kid-chip absent">결석</span></div>`;
   $("dayContent").innerHTML=h;
@@ -963,6 +989,7 @@ function kidDay(name, date){
   if(r.cancelled) return {r, items:[{type:"cancel",memo:r.cancelled.memo}]};
   r.sessions.forEach(s=>s.stops.forEach(st=>st.kids.forEach(e=>{ if(e.name===name) out.push({type:"bus",session:s.name,time:st.time,place:st.place,detail:st.detail,e,multi:r.sessions.length>1}); })));
   r.self.forEach(e=>{ if(e.name===name) out.push({type:"self",e}); });
+  r.evening.forEach(e=>{ if(e.name===name) out.push({type:"evening",e}); });
   r.absent.forEach(a=>{ if(a.name===name) out.push({type:"absent",memo:a.memo}); });
   r.cancelledSessions.forEach(c=>{ if(S.base.some(b=>b.day===r.wd&&b.name===name&&b.session===c.session)) out.push({type:"cancel",memo:`${c.session} 휴강${c.memo?" · "+c.memo:""}`}); });
   if(!out.length){
@@ -987,7 +1014,7 @@ function renderKidDetail(){
   else if(kid.from && (Date.now()-kid.from)/864e5<=14) badges+=`<span class="badge green">🆕 신규 등록</span>`;
   if(kid.updated && (Date.now()-kid.updated)/864e5<=14) badges+=`<span class="badge blue">🔄 ${mdw(kid.updated)} 일정 변경</span>`;
   let h=`<div class="card my-card">
-    <div class="my-head"><div><div class="my-name">${esc(n)}</div><div class="my-sub">${md(dates[0])} ~ ${md(dates[4])} 탑승 안내</div></div>
+    <div class="my-head"><div><div class="my-name">${esc(n)}</div><div class="my-sub">${md(dates[0])} ~ ${md(dates[dates.length-1])} 탑승 안내</div></div>
       <div class="my-actions">${badges}<button class="btn" onclick="copyKidLink(this)">🔗 우리 아이 링크 복사</button></div></div>`;
   dates.forEach(d=>{
     const {r,items}=kidDay(n,d);
@@ -999,6 +1026,7 @@ function renderKidDetail(){
       else if(it.type==="none") h+=`<div class="my-line muted">${r.noClass?"수업 없음":"탑승 없음"}</div>`;
       else if(it.type==="cancel") h+=`<div class="my-line"><span class="badge pink">⛔ 휴강</span> <span class="memo">${esc(it.memo||"")}</span></div>`;
       else if(it.type==="absent") h+=`<div class="my-line"><span class="badge gray">🙅 결석</span> <span class="memo">${esc(it.memo||"")}</span></div>`;
+      else if(it.type==="evening") h+=`<div class="my-line"><span class="badge" style="background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe">🌙 저녁운동</span></div>`;
       else if(it.type==="self") h+=`<div class="my-line"><span class="badge ${it.e.changed?"blue":"gray"}">🚗 개인픽업</span>${it.e.changed?` <span class="memo">${esc(it.e.memo)}</span>`:""}</div>`;
       else h+=`<div class="my-line">
           <span class="my-time">${fmtTime(it.time)}</span>
@@ -1006,7 +1034,7 @@ function renderKidDetail(){
           <span class="my-tags">${it.multi?`<span class="badge gray">${esc(it.session)}</span>`:""}${it.e.changed?`<span class="badge blue" title="${esc(it.e.memo)}">변경 · ${esc(it.e.memo)}</span>`:""}${it.e.kind==="tent"?`<span class="badge yellow">확인 필요</span>`:""}</span>
         </div>`;
     });
-    if(!off) h+=`<div class="my-foot">👕 ${esc(r.cfg.uniformLabel)} 유니폼${r.games.length?` · <b style="color:#a16207">🏆 경기일 · 유니폼 2벌</b>`:""}</div>`;
+    if(!off){ const f=[]; if(r.cfg.venue) f.push(`📍 ${esc(r.cfg.venue)}`); if(r.cfg.uniformLabel) f.push(`👕 ${esc(r.cfg.uniformLabel)} 유니폼`); if(r.games.length) f.push(`<b style="color:#a16207">🏆 경기일 · 유니폼 2벌</b>`); if(r.cfg.note) f.push(`<span style="color:#a16207">${esc(r.cfg.note)}</span>`); if(f.length) h+=`<div class="my-foot">${f.join(" · ")}</div>`; }
     h+=`</div></div>`;
   });
   h+=`</div><p class="map-note">시간·장소가 다르게 느껴지면 개인톡으로 문의해주세요. 페이지는 관리자가 시트를 수정하면 자동으로 최신 상태가 됩니다.</p>`;
@@ -1095,6 +1123,7 @@ function kidSummary(n){
   const r=computeDay(selDate); let s="";
   r.sessions.forEach(se=>se.stops.forEach(st=>{ if(st.kids.some(k=>k.name===n)) s=`${r.wd} ${fmtTime(st.time)} ${st.place}`; }));
   if(!s && r.self.some(e=>e.name===n)) s=`${r.wd} 개인픽업`;
+  if(!s && r.evening.some(e=>e.name===n)) s=`${r.wd} 저녁운동`;
   if(!s && r.absent.some(a=>a.name===n)) s=`${r.wd} 결석`;
   return s||`${r.wd} 탑승 없음`;
 }
@@ -1141,11 +1170,11 @@ function renderAdmin(){
 }
 function buildNotice(dates){
   const link=location.origin+location.pathname;
-  let t=`[태풍축구클럽 픽업 안내] ${mdw(dates[0])} ~ ${mdw(dates[4])}\n`;
+  let t=`[태풍축구클럽 픽업 안내] ${mdw(dates[0])} ~ ${mdw(dates[dates.length-1])}\n`;
   let any=false;
-  const inWeek=d=>d && d>=dates[0] && d<=addDays(dates[4],1);
+  const inWeek=d=>d && d>=dates[0] && d<=addDays(dates[dates.length-1],1);
   const recent=d=>d && (Date.now()-d)/864e5<=7;
-  const weekly=k=>DAYS.map(d=>{ const es=S.base.filter(e=>e.day===d&&e.name===k.name); return es.length?`${d} `+es.map(e=>e.kind==="self"?"개인픽업":`${fmtTime(e.time)} ${e.place}`).join(" / "):""; }).filter(Boolean).join(", ");
+  const weekly=k=>DAYS.map(d=>{ const es=S.base.filter(e=>e.day===d&&e.name===k.name); return es.length?`${d} `+es.map(e=>e.kind==="self"?"개인픽업":e.kind==="evening"?"저녁운동":`${fmtTime(e.time)} ${e.place}`).join(" / "):""; }).filter(Boolean).join(", ");
   const newbies=S.roster.filter(k=>!/휴원|퇴원|중단/.test(k.status) && (inWeek(k.from)||recent(k.from)));
   const updated=S.roster.filter(k=>!newbies.includes(k) && !/휴원|퇴원|중단/.test(k.status) && (inWeek(k.updated)||recent(k.updated)));
   if(newbies.length){ any=true; t+=`\n■ 신규 탑승\n`+newbies.map(k=>`- ${k.name}${k.from?` (${mdw(k.from)}부터)`:""}: ${weekly(k)}`).join("\n")+"\n"; }
@@ -1189,8 +1218,9 @@ function renderAll(){ renderWeekbar(); renderCurrent(); }
 
 (async function boot(){
   if(IS_ADMIN) $("adminNav").style.display="";
-  initDate();
+  selDate=new Date();
   await loadData();
+  initDate();
   renderStatus();
   const kid=params.get("kid");
   if(kid && S.kidNames.includes(kid)) goKid(kid);
