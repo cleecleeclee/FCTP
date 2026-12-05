@@ -4,109 +4,153 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>태풍축구클럽 픽업 노선 · 사용 가이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Saira+Condensed:wght@800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-  :root{
-    --bg:#ffffff; --sidebar:#f8fafc; --card:#ffffff; --border:#e2e8f0;
-    --text:#0f172a; --sub:#334155; --muted:#64748b; --soft:#94a3b8;
-    --blue:#2563eb; --blue-bg:#eff6ff; --blue-bd:#bfdbfe;
-    --green:#059669; --green-bg:#ecfdf5; --green-bd:#a7f3d0;
-    --yellow:#a16207; --yellow-bg:#fefce8; --yellow-bd:#fde68a;
-    --red:#dc2626; --red-bg:#fef2f2; --red-bd:#fecaca;
-    --shadow:0 1px 2px rgba(15,23,42,.05), 0 1px 3px rgba(15,23,42,.06);
-    --radius:12px;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
-  .layout{display:flex;min-height:100vh}
-  aside{width:230px;background:var(--sidebar);border-right:1px solid var(--border);padding:24px 14px;position:fixed;top:0;bottom:0;left:0;overflow-y:auto}
-  .logo{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid var(--border);margin-bottom:14px}
-  .logo-mark{width:36px;height:36px;border-radius:10px;background:var(--text);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
-  .logo b{display:block;font-size:14px}.logo span{font-size:11px;color:var(--muted)}
-  .nav-label{font-size:11px;font-weight:600;color:var(--soft);letter-spacing:.06em;padding:10px 10px 4px}
-  aside a{display:block;padding:6px 10px;border-radius:8px;color:var(--sub);text-decoration:none;font-size:13px}
-  aside a:hover{background:#eef2f7;color:var(--text)}
-  main{margin-left:230px;flex:1;padding:32px 40px 80px;max-width:1060px}
-  header{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
-  header h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
-  header p{color:var(--muted);margin-top:4px}
-  header .spacer{flex:1}
-  .btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;box-shadow:var(--shadow);white-space:nowrap}
-  .btn:hover{background:var(--sidebar)}
-  .btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
-  section{margin-top:34px;scroll-margin-top:20px}
-  section>h2{font-size:18px;font-weight:700;margin-bottom:4px;letter-spacing:-.01em}
-  section>.lead{color:var(--muted);margin-bottom:14px}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
-  .card h3{font-size:14.5px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
-  .grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
-  .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid}
-  .t-blue{color:var(--blue);background:var(--blue-bg);border-color:var(--blue-bd)}
-  .t-green{color:var(--green);background:var(--green-bg);border-color:var(--green-bd)}
-  .t-yellow{color:var(--yellow);background:var(--yellow-bg);border-color:var(--yellow-bd)}
-  .t-red{color:var(--red);background:var(--red-bg);border-color:var(--red-bd)}
-  .url{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--sidebar);border:1px solid var(--border);border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px;margin:8px 0 6px;word-break:break-all}
-  .url span{flex:1}
-  .url button{height:26px;padding:0 10px;font-size:12px;box-shadow:none}
-  ol.steps{list-style:none;counter-reset:s}
-  ol.steps>li{counter-increment:s;position:relative;padding:0 0 12px 36px;color:var(--sub)}
-  ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:999px;background:var(--text);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
-  ol.steps>li:not(:last-child)::after{content:"";position:absolute;left:11.5px;top:26px;bottom:2px;width:1px;background:var(--border)}
-  ol.steps b{color:var(--text)}
-  ul.dots{margin-left:18px;color:var(--sub)}ul.dots li{padding:2px 0}
-  .table-wrap{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:#fff}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{background:var(--sidebar);text-align:left;font-weight:600;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
-  td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--sub)}
-  tr:last-child td{border-bottom:none}
-  td b{color:var(--text)}
-  code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#f1f5f9;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:var(--text)}
-  .ui{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:600;color:var(--text);box-shadow:var(--shadow);white-space:nowrap}
-  .ui.dark{background:var(--text);color:#fff;border-color:var(--text)}
-  .callout{border:1px solid;border-radius:10px;padding:12px 14px;font-size:13px;margin-top:12px}
-  .callout.warn{background:var(--yellow-bg);border-color:var(--yellow-bd);color:#713f12}
-  .callout.info{background:var(--blue-bg);border-color:var(--blue-bd);color:#1e3a8a}
-  .callout.danger{background:var(--red-bg);border-color:var(--red-bd);color:#7f1d1d}
-  .flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
-  .flow .card{flex:1;min-width:150px;padding:14px}
-  .flow .card small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-  .flow .arrow{display:flex;align-items:center;color:var(--soft);font-size:18px}
-  .muted{color:var(--muted)}
-  footer{margin-top:40px;color:var(--soft);font-size:12px}
-  @media (max-width:860px){ aside{display:none} main{margin-left:0;padding:20px 16px 60px} .g2,.g3{grid-template-columns:1fr} header{flex-wrap:wrap} }
-  @media print{ aside,.no-print{display:none!important} main{margin-left:0;padding:0;max-width:none} section{break-inside:avoid-page} .card,.table-wrap{box-shadow:none} }
+/* Hallmark · shape: document · genre: editorial · theme: Sport (same tokens as index.html) · redesign: full
+ * nav: kept (anchor sidebar) · signature: ruled sheets, numbered steps on ink squares, volt only under ink · axes: light/display-condensed/chromatic-volt · posture: restrained · v2.0.0 */
+/* Hallmark · waive 37 · Pretendard carries every Korean glyph of the guide (정류장, 명단, 노선), Saira, Albert Sans and JetBrains Mono carry no Hangul · without it Korean text beside the Apps Script and PDF labels renders in a system face */
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.488rem;
+  --dur-micro: 120ms; --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --color-paper: oklch(98% 0.005 250); --color-paper-2: oklch(95% 0.006 250); --color-paper-3: oklch(91.5% 0.007 250);
+  --color-ink: oklch(16% 0.080 260); --color-ink-2: oklch(22% 0.060 258); --color-muted: oklch(50% 0.020 250);
+  --color-rule: oklch(78% 0.008 250); --color-rule-2: oklch(36% 0.060 255);
+  --color-accent: oklch(88% 0.200 120); --color-accent-ink: oklch(16% 0.080 260); --color-accent-deep: oklch(58% 0.145 125);
+  --color-focus: oklch(58% 0.145 125); --color-error: oklch(52% 0.19 27); --color-warn: oklch(52% 0.11 75);
+  --font-display: "Saira Condensed", "Pretendard", sans-serif; --font-body: "Albert Sans", "Pretendard", ui-sans-serif, sans-serif;
+  --font-kr: "Pretendard", "Albert Sans", ui-sans-serif, sans-serif; --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --radius-card: 4px; --rule-hair: 1px; --rule-bar: 2px; --display-weight: 800;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: clip; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+body { background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-md)/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-accent); color: var(--color-ink); }
+.skip-link { position: absolute; left: var(--space-sm); top: -100px; z-index: 10; padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); border-radius: var(--radius-card); text-decoration: none; font-size: var(--text-sm); }
+.skip-link:focus { top: var(--space-sm); }
+.layout { display: flex; min-height: 100vh; }
+aside { width: 240px; position: fixed; inset: 0 auto 0 0; overflow-y: auto; padding: var(--space-lg) var(--space-sm); background: var(--color-paper-2); border-right: var(--rule-bar) solid var(--color-rule-2); }
+.logo { display: flex; align-items: center; gap: var(--space-sm); padding: 0 var(--space-xs) var(--space-md); margin-bottom: var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.logo-mark { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); font: var(--display-weight) var(--text-sm)/1 var(--font-kr); }
+.logo b { display: block; font: var(--display-weight) var(--text-md)/1.2 var(--font-kr); }
+.logo span { font-size: var(--text-xs); color: var(--color-muted); }
+.nav-label { padding: var(--space-sm) var(--space-xs) var(--space-2xs); font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-muted); }
+aside a { display: flex; align-items: center; min-height: 36px; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-card); color: var(--color-ink-2); text-decoration: none; font-size: var(--text-sm); transition: background-color var(--dur-micro) var(--ease-out); }
+aside a:hover { background: var(--color-paper-3); color: var(--color-ink); }
+aside a.active { background: var(--color-accent); color: var(--color-accent-ink); }
+main { margin-left: 240px; flex: 1; min-width: 0; max-width: 1080px; padding: var(--space-xl) var(--space-xl) var(--space-2xl); }
+main:focus { outline: 0; }
+header { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--space-md); padding-bottom: var(--space-md); border-bottom: var(--rule-bar) solid var(--color-ink); }
+header h1 { font: var(--display-weight) var(--text-3xl)/1.05 var(--font-kr); letter-spacing: -0.015em; }
+header p { margin-top: var(--space-xs); max-width: 60ch; color: var(--color-ink-2); }
+header .spacer { flex: 1; }
+.actions { display: flex; gap: var(--space-xs); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--space-xs) var(--space-md); border: var(--rule-bar) solid var(--color-ink); border-radius: var(--radius-card); background: transparent; color: var(--color-ink); font: 500 var(--text-sm)/1.2 var(--font-body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.btn:hover { background: var(--color-paper-3); }
+.btn:active { background: var(--color-rule); }
+.btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.btn.primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+section { margin-top: var(--space-2xl); scroll-margin-top: var(--space-lg); }
+section > h2 { padding-top: var(--space-sm); border-top: var(--rule-bar) solid var(--color-rule-2); font: var(--display-weight) var(--text-2xl)/1.15 var(--font-kr); letter-spacing: -0.01em; }
+section > .lead { margin: var(--space-2xs) 0 var(--space-lg); max-width: 65ch; color: var(--color-muted); }
+.card { padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
+.card h3 { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-xs); font: 700 var(--text-lg)/1.3 var(--font-kr); }
+.card p { max-width: 65ch; }
+.mt { margin-top: var(--space-lg); }
+.mb { margin-bottom: var(--space-sm); }
+.grid { display: grid; gap: var(--space-lg) var(--space-xl); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tag { display: inline-flex; align-items: center; min-height: 24px; padding: var(--space-3xs) var(--space-xs); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; background: var(--color-paper); color: var(--color-ink-2); font: 500 var(--text-xs)/1.3 var(--font-body); white-space: nowrap; }
+.t-blue { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.t-green { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.t-yellow { border-color: var(--color-warn); border-style: dashed; color: var(--color-ink); }
+.t-red { border-color: var(--color-error); color: var(--color-error); }
+.t-gray { background: var(--color-paper-2); }
+.url { display: flex; align-items: center; gap: var(--space-xs); margin: var(--space-xs) 0; padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); font: 500 var(--text-sm)/1.4 var(--font-outlier); word-break: break-all; }
+.url span { flex: 1; }
+.url .btn { min-height: 36px; padding: var(--space-2xs) var(--space-sm); border-width: var(--rule-hair); font-size: var(--text-xs); }
+ol.steps { list-style: none; counter-reset: s; }
+ol.steps > li { counter-increment: s; position: relative; padding: 0 0 var(--space-sm) var(--space-xl); color: var(--color-ink-2); }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 2px; background: var(--color-ink); color: var(--color-paper); font: 500 var(--text-xs)/1 var(--font-outlier); }
+ol.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 12px; top: 30px; bottom: var(--space-2xs); width: var(--rule-hair); background: var(--color-rule); }
+ol.steps b, ul.dots b, td b { color: var(--color-ink); }
+ul.dots { list-style: none; color: var(--color-ink-2); }
+ul.dots li { padding: var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); }
+ul.dots li:first-child { border-top: 0; }
+.table-wrap { overflow-x: auto; border-top: var(--rule-bar) solid var(--color-rule-2); border-bottom: var(--rule-bar) solid var(--color-rule-2); }
+table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+th { padding: var(--space-xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule-2); text-align: left; font: 500 var(--text-xs)/1.3 var(--font-body); color: var(--color-muted); white-space: nowrap; }
+td { padding: var(--space-xs) var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); vertical-align: top; color: var(--color-ink-2); }
+tr:last-child td { border-bottom: 0; }
+code, kbd { padding: 0 var(--space-2xs); border: var(--rule-hair) solid var(--color-rule); border-radius: 2px; background: var(--color-paper-2); color: var(--color-ink); font: 500 0.85em/1.5 var(--font-outlier); }
+.ui { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-xs); border: var(--rule-hair) solid var(--color-ink); border-radius: 2px; background: var(--color-paper); color: var(--color-ink); font: 500 var(--text-xs)/1.3 var(--font-body); white-space: nowrap; }
+.ui.dark { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.callout { margin-top: var(--space-md); padding: var(--space-sm) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-left: 4px solid var(--color-rule-2); border-radius: 0 var(--radius-card) var(--radius-card) 0; background: var(--color-paper-2); color: var(--color-ink); font-size: var(--text-sm); }
+.callout.warn { border-left-color: var(--color-warn); }
+.callout.danger { border-left-color: var(--color-error); }
+.callout.danger b:first-child { color: var(--color-error); }
+.flow { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0; border-top: var(--rule-bar) solid var(--color-rule-2); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.flow .card { flex: 1; min-width: 150px; padding: var(--space-md) var(--space-sm); border-top: 0; border-left: var(--rule-hair) solid var(--color-rule); }
+.flow .card:first-child { border-left: 0; padding-left: 0; }
+.flow .card b { font: 700 var(--text-md)/1.3 var(--font-kr); }
+.flow .card small { display: block; margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+.flow .num { display: block; margin-bottom: var(--space-2xs); font: var(--display-weight) var(--text-2xl)/1 var(--font-display); color: var(--color-ink); }
+.flow .card.on .num { display: inline-block; padding: 0 var(--space-2xs); background: var(--color-accent); border-radius: 2px; }
+.muted { color: var(--color-muted); }
+footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); font-size: var(--text-xs); }
+@media (max-width: 860px) {
+  aside { display: none; }
+  main { margin-left: 0; padding: var(--space-lg) var(--space-md) var(--space-xl); }
+  header h1 { font-size: var(--text-2xl); }
+  .g2, .g3 { grid-template-columns: 1fr; }
+  .flow .card { flex-basis: 100%; border-left: 0; padding-left: 0; border-top: var(--rule-hair) solid var(--color-rule); }
+  .flow .card:first-child { border-top: 0; }
+}
+@media print {
+  aside, .no-print, .skip-link { display: none !important; }
+  main { margin-left: 0; padding: 0; max-width: none; }
+  section { break-inside: avoid-page; margin-top: var(--space-xl); }
+  body { background: var(--color-paper); }
+}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <div class="layout">
-<aside>
-  <div class="logo"><div class="logo-mark">태</div><div><b>픽업 노선 가이드</b><span>태풍축구클럽</span></div></div>
+<aside aria-label="가이드 목차">
+  <div class="logo"><div class="logo-mark">태풍</div><div><b>픽업 노선 가이드</b><span>태풍축구클럽</span></div></div>
   <div class="nav-label">시작</div>
   <a href="#urls">주소 2개</a>
   <a href="#flow">기본 흐름</a>
   <div class="nav-label">관리자</div>
-  <a href="#login">로그인 · 저장</a>
+  <a href="#login">로그인, 저장</a>
   <a href="#tasks">상황별 처리</a>
   <a href="#rules">명단 입력 규칙</a>
-  <a href="#stops">정류장 · 좌표</a>
+  <a href="#stops">정류장, 좌표</a>
   <a href="#notice">공지 올리기</a>
   <div class="nav-label">보호자</div>
   <a href="#parents">보호자 사용법</a>
   <div class="nav-label">운영</div>
-  <a href="#ops">운영 · 보안</a>
+  <a href="#ops">운영, 보안</a>
   <a href="#trouble">문제 해결</a>
   <a href="#todo">남은 정리 항목</a>
 </aside>
 
-<main>
+<main id="main" tabindex="-1">
 <header>
   <div>
     <h1>픽업 노선 사용 가이드</h1>
     <p>관리자는 <b>관리자 화면에서 수정 → 시트에 저장</b>, 보호자는 <b>단톡방 링크에서 이름 검색</b>. 이 두 가지가 전부입니다.</p>
   </div>
   <div class="spacer"></div>
-  <a class="btn no-print" href="guide.html" download="태풍축구클럽_픽업노선_사용가이드.html">⬇ 다운로드</a>
-  <button class="btn primary no-print" onclick="print()">🖨 인쇄 / PDF</button>
+  <div class="actions no-print"><a class="btn" href="guide.html" download="태풍축구클럽_픽업노선_사용가이드.html">다운로드</a>
+  <button class="btn primary" onclick="print()">인쇄 / PDF</button></div>
 </header>
 
 <!-- 주소 -->
@@ -132,18 +176,18 @@
   <h2>기본 흐름</h2>
   <p class="lead">구글시트를 직접 열 필요가 없습니다. 시트는 저장소 역할만 합니다.</p>
   <div class="flow">
-    <div class="card"><b>① 수정</b><small>관리자 화면 탭에서 편집</small></div><div class="arrow">→</div>
-    <div class="card"><b>② 미리보기</b><small>저장 전에도 화면 전체에 바로 반영</small></div><div class="arrow">→</div>
-    <div class="card"><b>③ 시트에 저장</b><small>하단 바 버튼</small></div><div class="arrow">→</div>
-    <div class="card"><b>④ 입력 검사</b><small>현황 탭 · 오류 0건 확인</small></div><div class="arrow">→</div>
-    <div class="card"><b>⑤ 공지문 복사</b><small>내용 확인 후 단톡방 게시</small></div>
+    <div class="card"><span class="num">01</span><b>수정</b><small>관리자 화면 탭에서 편집</small></div>
+    <div class="card"><span class="num">02</span><b>미리보기</b><small>저장 전에도 화면 전체에 바로 반영</small></div>
+    <div class="card"><span class="num">03</span><b>시트에 저장</b><small>하단 바 버튼</small></div>
+    <div class="card"><span class="num">04</span><b>입력 검사</b><small>현황 탭, 오류 0건 확인</small></div>
+    <div class="card"><span class="num">05</span><b>공지문 복사</b><small>내용 확인 후 단톡방 게시</small></div>
   </div>
   <div class="callout info">보호자 화면은 저장 후 새로고침하면 반영됩니다. 시트가 응답하지 않으면 마지막으로 불러온 데이터를 보여줍니다.</div>
 </section>
 
 <!-- 로그인 -->
 <section id="login">
-  <h2>로그인 · 저장</h2>
+  <h2>로그인, 저장</h2>
   <div class="grid g2">
     <div class="card">
       <h3>로그인</h3>
@@ -157,9 +201,9 @@
       <h3>저장 바 (화면 하단)</h3>
       <ul class="dots">
         <li>수정하면 <b>저장 안 된 변경</b>과 바뀐 탭 이름이 표시됩니다.</li>
-        <li><span class="ui dark">시트에 저장</span> — 시트에 기록</li>
-        <li><span class="ui">되돌리기</span> — 저장 전 수정 모두 취소</li>
-        <li><span class="ui">다시 불러오기</span> — 시트의 최신 내용으로 새로 고침</li>
+        <li><span class="ui dark">시트에 저장</span>: 시트에 기록</li>
+        <li><span class="ui">되돌리기</span>: 저장 전 수정 모두 취소</li>
+        <li><span class="ui">다시 불러오기</span>: 시트의 최신 내용으로 새로 고침</li>
       </ul>
     </div>
   </div>
@@ -169,23 +213,23 @@
 <!-- 상황별 -->
 <section id="tasks">
   <h2>상황별 처리</h2>
-  <p class="lead">관리자 화면 탭: <span class="ui">현황 · 공지</span> <span class="ui">명단</span> <span class="ui">날짜별 변경</span> <span class="ui">노선</span> <span class="ui">정류장</span></p>
+  <p class="lead">관리자 화면 탭: <span class="ui">현황, 공지</span> <span class="ui">명단</span> <span class="ui">날짜별 변경</span> <span class="ui">노선</span> <span class="ui">정류장</span></p>
   <div class="table-wrap"><table>
     <thead><tr><th style="width:150px">상황</th><th style="width:110px">탭</th><th>방법</th></tr></thead>
     <tbody>
       <tr><td><b>신규 등록</b></td><td>명단</td><td><span class="ui">+ 아이 추가</span> → 이름 입력 → 요일마다 탈 정류장 선택(개인픽업·저녁운동은 체크) → <span class="ui dark">적용</span>. <b>등록일</b>을 넣으면 그날부터 노선에 나타납니다.</td></tr>
       <tr><td><b>정기 시간표 변경</b></td><td>명단</td><td>아이 행 <span class="ui">수정</span> → 요일별 정류장 변경 → <span class="ui dark">적용</span>. 수정일이 기록되어 보호자 화면에 ‘일정 변경’ 표시, 공지문에 자동 포함.</td></tr>
-      <tr><td><b>휴원 · 퇴원</b></td><td>명단</td><td>상태를 <code>휴원</code> / <code>퇴원</code>으로 변경. 노선에서 빠지고 기록은 남습니다. <span class="ui">삭제</span>는 잘못 넣은 행에만 쓰세요.</td></tr>
-      <tr><td><b>그날만 결석 · 개인픽업</b></td><td>날짜별 변경</td><td>유형 <code>결석</code> 또는 <code>개인픽업</code> → 날짜 → 이름 → <span class="ui">목록에 추가</span>. 기간이면 종료일도 입력.</td></tr>
-      <tr><td><b>그날만 장소 · 시간 변경</b></td><td>날짜별 변경</td><td>유형 <code>장소변경</code>은 정류장만 고르면 시간은 노선에서 자동으로 찾습니다. <code>시간변경</code>은 시간 입력.</td></tr>
-      <tr><td><b>그날만 추가 탑승</b></td><td>날짜별 변경</td><td>유형 <code>추가탑승</code> → 이름 · 회차 · 정류장.</td></tr>
-      <tr><td><b>휴강 · 경기</b></td><td>날짜별 변경</td><td>유형 <code>휴강</code> 또는 <code>경기</code> → 날짜(휴강은 회차도) → 메모에 사유·장소. 이름 없이 <b>전체</b>에 적용됩니다.</td></tr>
+      <tr><td><b>휴원, 퇴원</b></td><td>명단</td><td>상태를 <code>휴원</code> / <code>퇴원</code>으로 변경. 노선에서 빠지고 기록은 남습니다. <span class="ui">삭제</span>는 잘못 넣은 행에만 쓰세요.</td></tr>
+      <tr><td><b>그날만 결석, 개인픽업</b></td><td>날짜별 변경</td><td>유형 <code>결석</code> 또는 <code>개인픽업</code> → 날짜 → 이름 → <span class="ui">목록에 추가</span>. 기간이면 종료일도 입력.</td></tr>
+      <tr><td><b>그날만 장소, 시간 변경</b></td><td>날짜별 변경</td><td>유형 <code>장소변경</code>은 정류장만 고르면 시간은 노선에서 자동으로 찾습니다. <code>시간변경</code>은 시간 입력.</td></tr>
+      <tr><td><b>그날만 추가 탑승</b></td><td>날짜별 변경</td><td>유형 <code>추가탑승</code> → 이름, 회차, 정류장.</td></tr>
+      <tr><td><b>휴강, 경기</b></td><td>날짜별 변경</td><td>유형 <code>휴강</code> 또는 <code>경기</code> → 날짜(휴강은 회차도) → 메모에 사유·장소. 이름 없이 <b>전체</b>에 적용됩니다.</td></tr>
       <tr><td><b>정류장 도착 시간 변경</b></td><td>노선</td><td>해당 요일 카드에서 시간만 수정 → 그 정류장 아이 전원에 반영.</td></tr>
-      <tr><td><b>요일에 정류장 추가</b></td><td>노선</td><td><span class="ui">+ ○요일 정류장 추가</span> → 회차 · 시간 · 정류장.</td></tr>
-      <tr><td><b>지난 변경 정리</b></td><td>날짜별 변경</td><td><span class="ui">30일 지난 변경 정리</span> — 끝난 예외를 목록에서 비웁니다.</td></tr>
+      <tr><td><b>요일에 정류장 추가</b></td><td>노선</td><td><span class="ui">+ ○요일 정류장 추가</span> → 회차, 시간, 정류장.</td></tr>
+      <tr><td><b>지난 변경 정리</b></td><td>날짜별 변경</td><td><span class="ui">30일 지난 변경 정리</span>: 끝난 예외를 목록에서 비웁니다.</td></tr>
     </tbody>
   </table></div>
-  <div class="callout info">모든 수정은 <b>미리보기</b>로 바로 반영되니, 저장 전에 보호자 화면(이름 검색 · 요일 · 장소)에서 결과를 확인할 수 있습니다.</div>
+  <div class="callout info">모든 수정은 <b>미리보기</b>로 바로 반영되니, 저장 전에 보호자 화면(이름 검색, 요일, 장소)에서 결과를 확인할 수 있습니다.</div>
 </section>
 
 <!-- 입력 규칙 -->
@@ -208,18 +252,18 @@
 
 <!-- 정류장 -->
 <section id="stops">
-  <h2>정류장 · 좌표</h2>
+  <h2>정류장, 좌표</h2>
   <div class="grid g2">
     <div class="card">
-      <h3>새 정류장 · 위치 지정</h3>
+      <h3>새 정류장, 위치 지정</h3>
       <ol class="steps">
         <li>정류장 탭 → <span class="ui">+ 정류장 추가</span> → 이름 입력</li>
         <li>지도가 열리면 실제 탑승 지점 클릭(핀은 끌어서 이동) → <span class="ui dark">적용</span></li>
-        <li>기존 정류장은 <span class="ui">📍 지도에서 지정</span>으로 수정</li>
+        <li>기존 정류장은 <span class="ui">지도에서 지정</span>으로 수정</li>
       </ol>
     </div>
     <div class="card">
-      <h3>이름 바꾸기 · 합치기</h3>
+      <h3>이름 바꾸기, 합치기</h3>
       <ul class="dots">
         <li>이름을 바꾸면 노선·명단·변경에 쓰인 이름도 <b>함께</b> 바뀝니다.</li>
         <li>다른 정류장과 <b>같은 이름</b>으로 바꾸면 하나로 합쳐집니다.</li>
@@ -228,10 +272,10 @@
     </div>
   </div>
 
-  <div class="card" style="margin-top:12px">
-    <h3>📌 추천 좌표 채우기 <span class="tag t-yellow">1회 작업 필요</span></h3>
-    <p class="muted" style="margin-bottom:10px">좌표가 없던 10곳의 추천 좌표를 관리자 화면에 넣어두었습니다. 정류장 탭의 <span class="ui">📌 추천 좌표 채우기</span>를 누르면 아래 값이 채워집니다(저장 전). <b>‘추정’·‘확인 필요’</b>는 지도에서 위치를 확인한 뒤 <span class="ui dark">시트에 저장</span>하세요.</p>
-    <div class="table-wrap" style="box-shadow:none"><table>
+  <div class="card mt">
+    <h3>추천 좌표 채우기 <span class="tag t-yellow">1회 작업 필요</span></h3>
+    <p class="muted mb">좌표가 없던 10곳의 추천 좌표를 관리자 화면에 넣어두었습니다. 정류장 탭의 <span class="ui">추천 좌표 채우기</span>를 누르면 아래 값이 채워집니다(저장 전). <b>‘추정’·‘확인 필요’</b>는 지도에서 위치를 확인한 뒤 <span class="ui dark">시트에 저장</span>하세요.</p>
+    <div class="table-wrap"><table>
       <thead><tr><th>정류장</th><th>위도, 경도</th><th>근거</th><th>신뢰도</th></tr></thead>
       <tbody>
         <tr><td><b>도깨비시장</b></td><td>37.62252, 127.07607</td><td>OSM ‘공릉동 도깨비시장’ 중심</td><td><span class="tag t-green">확인</span></td></tr>
@@ -244,15 +288,15 @@
         <tr><td><b>공릉 스타벅스</b></td><td>37.62636, 127.07231</td><td>공릉역 인근 스타벅스. 공릉동에 지점이 2곳 이상이라 어느 곳인지 미확인</td><td><span class="tag t-red">확인 필요</span></td></tr>
       </tbody>
     </table></div>
-    <div class="callout warn">표기만 다른 같은 장소(<code>현무검도</code>·<code>현무 검도관</code>, <code>상계주공9단지상가</code>·<code>상계주공9단지 상가</code>, <code>수암초</code>·<code>수암초 정문</code>·<code>수암초등학교</code>)는 이름을 하나로 바꿔 합치면 보호자 화면이 깔끔해집니다. <code>도깨비시장</code>과 <code>도깨비시장 입구신호등</code>은 탑승 지점이 다를 수 있어 그대로 두었습니다.</div>
+    <div class="callout info">표기만 다른 같은 장소(<code>현무 검도관</code> → <code>현무검도</code>, <code>상계주공9단지상가</code> → <code>상계주공9단지 상가</code>, <code>수암초</code>와 <code>수암초 정문</code> → <code>수암초등학교</code>)는 12/5 <b>중복 정류장 합치기</b>로 하나로 정리했습니다. 새로 생기면 정류장 탭의 같은 버튼으로 합칩니다. <code>도깨비시장</code>과 <code>도깨비시장 입구신호등</code>은 탑승 지점이 다를 수 있어 그대로 두었습니다.</div>
   </div>
 </section>
 
 <!-- 공지 -->
 <section id="notice">
   <h2>공지 올리기</h2>
-  <ol class="steps card" style="padding-top:18px">
-    <li><b>현황 · 공지</b> 탭 → <b>입력 검사</b>에서 오류 0건 확인 (없는 정류장 이름, 중복 탑승 등)</li>
+  <ol class="steps card">
+    <li><b>현황, 공지</b> 탭 → <b>입력 검사</b>에서 오류 0건 확인 (없는 정류장 이름, 중복 탑승 등)</li>
     <li>주를 선택하면 그 주의 변경 목록과 공지문이 자동 작성됩니다.</li>
     <li><span class="ui dark">공지문 복사</span> → <b>내용을 직접 읽고 사실 확인</b> → 단톡방 게시</li>
   </ol>
@@ -264,19 +308,19 @@
   <h2>보호자 사용법</h2>
   <p class="lead">단톡방 공지에 그대로 붙여도 되는 내용입니다.</p>
   <div class="grid g3">
-    <div class="card"><h3>🔍 이름 검색</h3><p class="muted">검색창에 아이 이름 → 이번 주 요일별 <b>탑승 시간 · 정류장 · 회차</b>가 나옵니다.</p></div>
-    <div class="card"><h3>🔗 우리 아이 링크</h3><p class="muted">검색 후 <span class="ui">🔗 우리 아이 링크 복사</span> → 즐겨찾기하면 다음부터 바로 열립니다.</p></div>
-    <div class="card"><h3>🗓 요일 · 장소별 보기</h3><p class="muted">상단 요일을 누르면 그날 정류장 순서와 시간, 지도를 볼 수 있습니다.</p></div>
+    <div class="card"><h3>이름 검색</h3><p class="muted">검색창에 아이 이름 → 이번 주 요일별 <b>탑승 시간, 정류장, 회차</b>가 나옵니다.</p></div>
+    <div class="card"><h3>우리 아이 링크</h3><p class="muted">검색 후 <span class="ui">우리 아이 링크 복사</span> → 즐겨찾기하면 다음부터 바로 열립니다.</p></div>
+    <div class="card"><h3>요일·장소별 보기</h3><p class="muted">상단 요일을 누르면 그날 정류장 순서와 시간, 지도를 볼 수 있습니다.</p></div>
   </div>
-  <div class="card" style="margin-top:12px">
+  <div class="card mt">
     <h3>표시 의미</h3>
     <ul class="dots">
-      <li><span class="tag t-green">🆕 신규 등록 · ○부터 탑승</span> 새로 등록된 아이 (2주간)</li>
-      <li><span class="tag t-blue">🔄 일정 변경</span> 정기 시간표가 최근 바뀜 (2주간)</li>
-      <li><span class="tag t-blue">변경 · 사유</span> 그날만 장소·시간이 다름</li>
-      <li><span class="tag t-red">⛔ 휴강</span> · <span class="tag" style="color:#475569;background:#f1f5f9;border-color:#e2e8f0">🙅 결석</span> 그날 탑승 없음</li>
-      <li><span class="tag t-yellow">확인 필요</span> 탑승 여부 미확정 — 코치에게 확인</li>
-      <li><span class="tag t-yellow">🏆 경기일</span> 경기 일정 (메모 참고)</li>
+      <li><span class="tag t-green">신규 등록, ○부터 탑승</span> 새로 등록된 아이 (2주간)</li>
+      <li><span class="tag t-blue">일정 변경</span> 정기 시간표가 최근 바뀜 (2주간)</li>
+      <li><span class="tag t-blue">변경, 사유</span> 그날만 장소·시간이 다름</li>
+      <li><span class="tag t-red">휴강</span> <span class="tag t-gray">결석</span> 그날 탑승 없음</li>
+      <li><span class="tag t-yellow">확인 필요</span> 탑승 여부 미확정: 코치에게 확인</li>
+      <li><span class="tag t-yellow">경기일</span> 경기 일정 (메모 참고)</li>
       <li>시간은 24시간 표기(예: <code>15:10</code> = 오후 3시 10분)</li>
     </ul>
   </div>
@@ -284,7 +328,7 @@
 
 <!-- 운영 -->
 <section id="ops">
-  <h2>운영 · 보안</h2>
+  <h2>운영, 보안</h2>
   <div class="grid g2">
     <div class="card">
       <h3>비밀번호</h3>
@@ -296,9 +340,9 @@
       </ul>
     </div>
     <div class="card">
-      <h3>기록 · 복구</h3>
+      <h3>기록, 복구</h3>
       <ul class="dots">
-        <li>저장할 때마다 시트 <code>_저장기록</code> 탭에 시각 · 탭 · 행 수가 남습니다.</li>
+        <li>저장할 때마다 시트 <code>_저장기록</code> 탭에 시각, 탭, 행 수가 남습니다.</li>
         <li>잘못 저장했다면 구글시트 <b>파일 → 버전 기록</b>에서 이전 버전으로 복원</li>
         <li>시트 1행(제목)과 탭 이름은 바꾸지 마세요. 바꾸면 저장이 거부됩니다.</li>
         <li>아이 이름 등 개인정보는 필요한 만큼만 입력합니다.</li>
@@ -315,7 +359,7 @@
     <tbody>
       <tr><td><b>“비밀번호가 맞지 않습니다”</b></td><td>시트 소유자에게 현재 비밀번호 확인. 필요하면 [픽업 관리] 메뉴에서 재설정.</td></tr>
       <tr><td><b>“그사이 다른 곳에서 수정되었습니다”</b></td><td>다른 관리자가 먼저 저장한 것. <span class="ui">다시 불러오기</span> → 다시 수정 → 저장.</td></tr>
-      <tr><td><b>“제목 행이 다릅니다”</b></td><td>시트 1행이 바뀜. 원래 제목(예: 정류장 · 상세위치 · 위도 · 경도)으로 되돌리기.</td></tr>
+      <tr><td><b>“제목 행이 다릅니다”</b></td><td>시트 1행이 바뀜. 원래 제목(예: 정류장, 상세위치, 위도, 경도)으로 되돌리기.</td></tr>
       <tr><td><b>보호자 화면에 반영이 안 됨</b></td><td>저장 완료 메시지 확인 → 보호자 화면 새로고침. 휴대폰 단톡방 내부 브라우저는 캐시가 남을 수 있어 새로고침 필요.</td></tr>
       <tr><td><b>아이가 노선에 안 보임</b></td><td>명단 상태(휴원·퇴원), 등록일(미래 날짜), 요일 칸 정류장 이름이 노선과 같은지 확인 → 입력 검사 참고.</td></tr>
       <tr><td><b>PC에 저장한 파일로 열면 시트 연결 안 됨</b></td><td>정상. 실시간 반영은 배포 주소(https)에서만 됩니다.</td></tr>
@@ -328,15 +372,13 @@
   <h2>남은 정리 항목</h2>
   <div class="card">
     <ol class="steps">
-      <li><b>추천 좌표 채우기 → 지도 확인 → 저장</b> (특히 ‘상계동 성당’, ‘공릉 스타벅스’ 실제 위치 확인)</li>
-      <li><b>중복 정류장 합치기</b>: 현무검도 · 현무 검도관 / 상계주공9단지상가 · 상계주공9단지 상가 / 수암초 3종</li>
-      <li><b>명단 재편성</b>: 새 시간표 기준으로 아이별 요일 칸 입력 → 입력 검사 0건</li>
+      <li><b>추정 좌표 현장 확인</b>: 추천 좌표는 12/5 시트 저장 완료. ‘추정·확인 필요’ 정류장(특히 ‘상계동 성당’, ‘공릉 스타벅스’)은 지도에서 실제 탑승 지점 확인</li>
       <li><b>첫 공지</b>: 공지문 복사 → 확인 → 단톡방에 보호자용 링크와 함께 게시</li>
     </ol>
   </div>
 </section>
 
-<footer>태풍축구클럽 픽업 노선 · 사용 가이드 · 2026-12 기준. 좌표 근거: OpenStreetMap(ODbL) 및 공개 주소 정보 — 실제 탑승 지점은 현장 확인이 필요합니다.</footer>
+<footer>태풍축구클럽 픽업 노선, 사용 가이드, 2026-12 기준. 좌표 근거: OpenStreetMap(ODbL) 및 공개 주소 정보: 실제 탑승 지점은 현장 확인이 필요합니다.</footer>
 </main>
 </div>
 <script>
