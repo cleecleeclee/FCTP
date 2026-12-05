@@ -106,8 +106,8 @@ body.sk .page-head h2 { font: var(--display-weight) var(--text-3xl)/1.05 var(--f
 body.sk .page-head p { margin-top: var(--space-xs); max-width: 62ch; font-size: var(--text-sm); color: var(--color-muted); }
 
 /* the day in facts */
-body.sk .day-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--rule-hair); margin-bottom: var(--space-lg); background: var(--color-rule); border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); }
-body.sk .fact { padding: var(--space-sm) var(--space-md); background: var(--color-paper); min-width: 0; }
+body.sk .day-meta { display: flex; flex-wrap: wrap; gap: var(--rule-hair); margin-bottom: var(--space-lg); background: var(--color-rule); border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); }
+body.sk .fact { flex: 1 1 160px; padding: var(--space-sm) var(--space-md); background: var(--color-paper); min-width: 0; }
 body.sk .fact .k { display: block; font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-muted); }
 body.sk .fact b { display: flex; align-items: center; gap: var(--space-xs); font: 700 var(--text-lg)/1.25 var(--font-kr); color: var(--color-ink); overflow-wrap: break-word; }
 body.sk .fact b.fig { font: var(--display-weight) var(--text-2xl)/1 var(--font-display); font-variant-numeric: tabular-nums; }
@@ -245,6 +245,23 @@ body.sk .acct-k { font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--co
 body.sk .account .num { font: 500 var(--text-xl)/1.2 var(--font-outlier); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 body.sk .notice-li { gap: var(--space-xs); padding: var(--space-xs) 0; font-size: var(--text-sm); color: var(--color-ink-2); border-top: var(--rule-hair) solid var(--color-rule); }
 body.sk .notice-li::before { display: none; }
+
+/* ---------- UX Pro Max pass: targets, keyboard, states ---------- */
+.skip-link { position: absolute; left: var(--space-sm); top: -100px; z-index: 3000; padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); font: 500 var(--text-sm)/1.4 var(--font-body); border-radius: var(--radius-card); text-decoration: none; }
+.skip-link:focus { top: var(--space-sm); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.sk .main:focus { outline: 0; }
+body.sk button, body.sk [role="button"], body.sk a, body.sk input { touch-action: manipulation; }
+body.sk .nav-btn, body.sk .menu-toggle, body.sk .btn, body.sk .copy-btn { min-height: 44px; }
+body.sk .kid-chip { min-height: 36px; }
+body.sk .kid-chip:focus-visible, body.sk .date-chip:focus-visible, body.sk .kid-btn:focus-visible, body.sk .nav-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+body.sk .stop-kids { gap: var(--space-xs); }
+body.sk .skel { display: grid; gap: var(--space-xs); border-top: var(--rule-bar) solid var(--color-rule-2); padding-top: var(--space-sm); }
+body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2); border-radius: var(--radius-card); }
+@media (max-width: 860px) {
+  body.sk .kid-chip { min-height: 44px; padding-inline: var(--space-sm); }
+  body.sk .main { padding-bottom: calc(var(--space-xl) + env(safe-area-inset-bottom)); }
+}
 
 /* ---------- small screens ---------- */
 @media (max-width: 860px) {
@@ -568,6 +585,7 @@ body.sk .notice-li::before { display: none; }
 </style>
 </head>
 <body class="sk">
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <div class="layout">
 
   <aside class="sidebar" id="sidebar">
@@ -608,17 +626,18 @@ body.sk .notice-li::before { display: none; }
     </div>
   </aside>
 
-  <main class="main">
+  <main class="main" id="main" tabindex="-1">
     <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>
 
     <!-- 공통 상단: 이름 검색 + 데이터 상태 -->
     <div class="topbar">
       <div class="search">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="kidSearch" type="search" placeholder="아이 이름 검색 (예: 이승현)" autocomplete="off">
-        <div class="suggest" id="suggest"></div>
+        <label for="kidSearch" class="visually-hidden">아이 이름 검색</label>
+        <input id="kidSearch" type="search" placeholder="아이 이름 검색 (예: 이승현)" autocomplete="off" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false">
+        <div class="suggest" id="suggest" role="listbox" aria-label="검색 결과"></div>
       </div>
-      <div class="data-status" id="dataStatus"><span class="dot warn"></span>불러오는 중…</div>
+      <div class="data-status" id="dataStatus" role="status" aria-live="polite"><span class="dot warn"></span>불러오는 중…</div>
     </div>
 
     <!-- 공통 상단: 주/날짜 선택 -->
@@ -632,7 +651,7 @@ body.sk .notice-li::before { display: none; }
       </div>
       <div id="dayAlerts"></div>
       <div class="day-meta" id="dayMeta"></div>
-      <div id="dayContent"></div>
+      <div id="dayContent" aria-busy="true"><div class="skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="visually-hidden">노선을 불러오는 중입니다</p></div>
     </section>
 
     <!-- 아이별 -->
@@ -653,7 +672,8 @@ body.sk .notice-li::before { display: none; }
         <p>선택한 주의 정류장마다 날짜, 시간, 탑승 아이를 모았습니다.</p>
       </div>
       <div class="filter-row">
-        <input class="input" id="stopFilter" type="search" placeholder="정류장 또는 이름으로 좁히기">
+        <label for="stopFilter" class="visually-hidden">정류장 또는 이름으로 좁히기</label>
+        <input class="input" id="stopFilter" type="search" placeholder="정류장 또는 이름으로 좁히기" enterkeyhint="search">
       </div>
       <div class="table-wrap">
         <table id="stopTable">
@@ -1207,7 +1227,8 @@ document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",
 function showView(v){
   currentView=v;
   document.body.classList.toggle("sk", v!=="admin");
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  document.querySelectorAll(".nav-btn").forEach(b=>{ b.classList.toggle("active",b.dataset.view===v); if(b.dataset.view===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  try{ const u=new URL(location.href); if(v==="days") u.searchParams.delete("view"); else u.searchParams.set("view",v); if(v==="kids"&&currentKid) u.searchParams.set("kid",currentKid); history.replaceState(null,"",u); }catch(e){}
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
   $("weekbar").style.display = v==="info" ? "none" : "";
   renderWeekbar();
@@ -1216,6 +1237,11 @@ function showView(v){
 document.addEventListener("click",e=>{
   const k=e.target.closest("[data-kid]");
   if(k && !k.classList.contains("kid-btn")) goKid(k.dataset.kid);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ") return;
+  const k=e.target.closest&&e.target.closest('[data-kid][role="button"]');
+  if(k){ e.preventDefault(); goKid(k.dataset.kid); }
 });
 
 /* ===== 주/날짜 바 ===== */
@@ -1227,8 +1253,9 @@ function renderWeekbar(){
     const r=computeDay(d), k=ymd(d);
     const flag = r.applied.length ? `<i class="flag">변경</i>` : "";
     const off = r.cancelled || r.noClass;
-    h+=`<button class="date-chip${k===sel?" active":""}${k===todayKey()?" today":""}${off?" off":""}" onclick="pickDate('${k}')">
-      ${flag}<b>${WEEK[d.getDay()]}</b><span>${md(d)}${r.cancelled?" 휴강":""}</span><i class="uline" style="background:${uColor(r.cfg.uniform)}"></i></button>`;
+    const ul=r.cfg.uniformLabel?`, ${r.cfg.uniformLabel} 유니폼`:"";
+    h+=`<button class="date-chip${k===sel?" active":""}${k===todayKey()?" today":""}${off?" off":""}" onclick="pickDate('${k}')"${k===sel?' aria-current="date"':""}>
+      ${flag}<b>${WEEK[d.getDay()]}</b><span>${md(d)}${r.cancelled?" 휴강":""}</span><i class="uline" style="background:${uColor(r.cfg.uniform)}"></i><span class="visually-hidden">${k===todayKey()?" 오늘":""}${ul}</span></button>`;
   });
   h+=`<button class="wk-arrow" onclick="moveWeek(1)" aria-label="다음 주">›</button>`;
   h+=`<span class="week-label">${md(dates[0])} ~ ${md(dates[dates.length-1])}</span>`;
@@ -1246,7 +1273,8 @@ function chip(e, hit){
   if(e.changed) cls.push("changed");
   if(hit && e.name===hit) cls.push("hit");
   const title = e.memo ? ` title="${esc(e.memo)}"` : e.kind==="tent" ? ` title="확인 필요"` : "";
-  return `<span class="${cls.join(" ")}" data-kid="${esc(e.name)}"${title}>${esc(e.name)}${suffix}</span>`;
+  const sr = e.changed ? `<span class="visually-hidden"> (그날 변경)</span>` : e.kind==="tent" ? `<span class="visually-hidden"> (확인 필요)</span>` : "";
+  return `<span class="${cls.join(" ")}" data-kid="${esc(e.name)}" role="button" tabindex="0"${title}>${esc(e.name)}${suffix}${sr}</span>`;
 }
 function dayAlertsHTML(r){
   let h="";
@@ -1284,8 +1312,8 @@ function renderDay(){
   if(r.games.length) meta.push(`<div class="fact"><span class="k">경기일</span><b>유니폼 2벌</b></div>`);
   if(r.cfg.note) meta.push(`<div class="fact note"><span class="k">안내</span><b>${esc(r.cfg.note)}</b></div>`);
   $("dayMeta").innerHTML=r.cancelled||r.noClass?"":meta.join("");
-  if(r.noClass){ $("dayContent").innerHTML=`<div class="empty"><b>수업 없는 날</b>등록된 픽업 노선이 없습니다.</div>`; return; }
-  if(r.cancelled){ $("dayContent").innerHTML=`<div class="empty"><b>휴강</b>이 날은 픽업이 운행되지 않습니다.</div>`; return; }
+  if(r.noClass){ $("dayContent").removeAttribute("aria-busy"); $("dayContent").innerHTML=`<div class="empty"><b>수업 없는 날</b>등록된 픽업 노선이 없습니다.</div>`; return; }
+  if(r.cancelled){ $("dayContent").removeAttribute("aria-busy"); $("dayContent").innerHTML=`<div class="empty"><b>휴강</b>이 날은 픽업이 운행되지 않습니다.</div>`; return; }
   let h="";
   r.sessions.forEach(s=>{
     h+=`<div class="session-title"><span class="sn">${esc(s.name)}</span><span class="sr">${fmtTime(s.stops[0].time)} ~ ${fmtTime(s.stops[s.stops.length-1].time)}</span>${r.cfg.buses&&r.cfg.buses[s.name]?`<span class="badge gray">${esc(r.cfg.buses[s.name])}</span>`:""}</div><div class="timeline">`;
@@ -1304,9 +1332,9 @@ function renderDay(){
   const selfRest=r.self.filter(e=>!e.session||!r.sessions.some(s=>s.name===e.session));
   if(selfRest.length) h+=`<div class="self-pickup"><span class="label">개인픽업</span><div class="stop-kids" style="margin-left:0">${selfRest.map(e=>chip(e,currentKid)).join("")}</div></div>`;
   if(r.evening.length) h+=`<div class="self-pickup eve"><span class="label">저녁운동</span><div class="stop-kids" style="margin-left:0">${r.evening.map(e=>chip(e,currentKid)).join("")}</div></div>`;
-  if(r.absent.length) h+=`<div class="self-pickup" style="margin-top:8px"><span class="label">결석</span><div class="stop-kids" style="margin-left:0">${r.absent.map(a=>`<span class="kid-chip absent" data-kid="${esc(a.name)}" title="${esc(a.memo)}">${esc(a.name)}</span>`).join("")}</div></div>`;
+  if(r.absent.length) h+=`<div class="self-pickup" style="margin-top:8px"><span class="label">결석</span><div class="stop-kids" style="margin-left:0">${r.absent.map(a=>`<span class="kid-chip absent" data-kid="${esc(a.name)}" role="button" tabindex="0" title="${esc(a.memo)}">${esc(a.name)}<span class="visually-hidden"> (결석)</span></span>`).join("")}</div></div>`;
   h+=`<div class="legend-bar"><span>표시</span><span class="kid-chip">기본</span><span class="kid-chip changed">그날 변경</span><span class="kid-chip tentative">확인 필요 ?</span><span class="kid-chip absent">결석</span></div>`;
-  $("dayContent").innerHTML=h;
+  $("dayContent").innerHTML=h; $("dayContent").removeAttribute("aria-busy");
 }
 
 /* ===== 아이별 ===== */
@@ -1330,7 +1358,7 @@ function renderKidGrid(){
   g.innerHTML=S.kidNames.map(n=>`<button class="kid-btn${n===currentKid?" active":""}" data-kid="${esc(n)}">${esc(n)}</button>`).join("");
   g.querySelectorAll(".kid-btn").forEach(b=>b.onclick=()=>selectKid(b.dataset.kid));
 }
-function selectKid(n){ currentKid=n; renderKidGrid(); renderKidDetail(); }
+function selectKid(n){ currentKid=n; renderKidGrid(); renderKidDetail(); try{ const u=new URL(location.href); u.searchParams.set("kid",n); history.replaceState(null,"",u); }catch(e){} }
 function goKid(n){ currentKid=n; $("kidSearch").value=n; closeSuggest(); showView("kids"); window.scrollTo({top:0,behavior:"smooth"}); }
 function renderKidDetail(){
   const n=currentKid; if(!n){ $("kidDetail").innerHTML=`<div class="empty"><b>아이를 선택하세요</b>상단 검색창에 이름을 입력하거나 위 목록에서 선택합니다.</div>`; return; }
@@ -1459,12 +1487,12 @@ function renderSuggest(){
   if(!q){ closeSuggest(); return; }
   const list=S.kidNames.filter(n=>n.includes(q)).slice(0,10);
   hlIdx=list.length?0:-1;
-  suggestEl.innerHTML=list.length?list.map((n,i)=>`<button data-name="${esc(n)}" class="${i===0?"hl":""}"><span>${esc(n)}</span><small>${esc(kidSummary(n))}</small></button>`).join("")
+  suggestEl.innerHTML=list.length?list.map((n,i)=>`<button data-name="${esc(n)}" role="option" aria-selected="${i===0}" class="${i===0?"hl":""}"><span>${esc(n)}</span><small>${esc(kidSummary(n))}</small></button>`).join("")
     :`<div style="padding:10px 12px;color:var(--muted);font-size:13px">‘${esc(q)}’ 이름이 없습니다</div>`;
-  suggestEl.classList.add("open");
+  suggestEl.classList.add("open"); searchEl.setAttribute("aria-expanded","true");
   suggestEl.querySelectorAll("button").forEach(b=>b.onmousedown=ev=>{ ev.preventDefault(); goKid(b.dataset.name); });
 }
-function closeSuggest(){ suggestEl.classList.remove("open"); }
+function closeSuggest(){ suggestEl.classList.remove("open"); searchEl.setAttribute("aria-expanded","false"); }
 searchEl.addEventListener("input",renderSuggest);
 searchEl.addEventListener("focus",renderSuggest);
 searchEl.addEventListener("blur",()=>setTimeout(closeSuggest,120));
