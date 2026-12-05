@@ -150,6 +150,91 @@
     .stop-kids{margin-left:0;width:100%}
     #map{height:420px}
   }
+
+  /* ===== v2 추가 ===== */
+  .topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .search{position:relative;flex:1;min-width:220px;max-width:360px}
+  .search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;background:#fff;box-shadow:var(--shadow);color:var(--text)}
+  .search input:focus{outline:none;border-color:#94a3b8;box-shadow:0 0 0 3px rgba(148,163,184,.25)}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--soft)}
+  .suggest{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow-md);z-index:1200;max-height:280px;overflow:auto;display:none}
+  .suggest.open{display:block}
+  .suggest button{display:flex;justify-content:space-between;width:100%;padding:9px 12px;border:none;background:none;font-family:inherit;font-size:13.5px;cursor:pointer;text-align:left;color:var(--text)}
+  .suggest button:hover,.suggest button.hl{background:#f1f5f9}
+  .suggest small{color:var(--muted)}
+  .data-status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:auto}
+  .data-status .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .data-status .dot.warn{background:var(--yellow)}
+
+  .weekbar{display:flex;align-items:center;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .wk-arrow{width:36px;height:52px;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;font-size:16px;color:var(--muted);box-shadow:var(--shadow);font-family:inherit}
+  .wk-arrow:hover{color:var(--text);border-color:#cbd5e1}
+  .date-chip{position:relative;min-width:74px;height:52px;padding:6px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+  .date-chip b{font-size:14px;color:var(--text)}
+  .date-chip span{font-size:11.5px;font-weight:600}
+  .date-chip.active{background:var(--text);border-color:var(--text);color:#cbd5e1}
+  .date-chip.active b{color:#fff}
+  .date-chip.today::after{content:"오늘";position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px}
+  .date-chip .flag{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:#ef4444}
+  .date-chip.off{opacity:.55}
+  .uline{display:block;width:22px;height:3px;border-radius:2px;margin-top:3px}
+  .week-label{font-size:12.5px;color:var(--muted);font-weight:600;margin-left:6px}
+
+  .alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;border:1px solid;margin-bottom:12px;font-size:13.5px}
+  .alert b{font-weight:700}
+  .alert.yellow{background:var(--yellow-bg);border-color:var(--yellow-bd);color:#854d0e}
+  .alert.red{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+  .alert.blue{background:var(--blue-bg);border-color:var(--blue-bd);color:#1e40af}
+  .alert ul{margin:4px 0 0 16px}
+
+  .kid-chip.changed{background:var(--blue-bg);border-color:var(--blue-bd);color:var(--blue)}
+  .kid-chip.absent{background:#fff;color:var(--soft);text-decoration:line-through;border-style:dashed}
+  .kid-chip.hit{outline:2px solid var(--text);outline-offset:1px}
+  .stop-detail{color:var(--soft);font-weight:500;font-size:12px}
+  .legend-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--muted);align-items:center}
+  .legend-bar .kid-chip{cursor:default;font-size:11.5px;padding:2px 8px}
+  .empty{padding:36px 20px;text-align:center;color:var(--muted);background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;font-size:14px}
+  .empty b{display:block;font-size:16px;color:var(--text);margin-bottom:4px}
+
+  .week-col.today{border-color:var(--text);box-shadow:var(--shadow-md)}
+  .week-col.off .week-col-head{background:#f8fafc;color:var(--soft)}
+  .week-detail{font-size:11.5px;color:var(--soft)}
+  .memo{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .kid-filter{margin-bottom:12px;max-width:280px}
+
+  .filter-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .input{padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:13.5px;font-family:inherit;background:#fff;box-shadow:var(--shadow);color:var(--text);min-width:220px}
+  td .chg{color:var(--blue);font-weight:600}
+  td .abs{color:var(--soft);text-decoration:line-through}
+
+  /* 관리자 */
+  .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .admin-grid .card h3,.card h3{font-size:14.5px;font-weight:700;margin-bottom:10px}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);padding:12px 14px}
+  .stat .k{font-size:12px;color:var(--muted);font-weight:600}
+  .stat .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+  .issue{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+  .issue:last-child{border-bottom:none}
+  .btn{padding:8px 14px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;color:var(--text);box-shadow:var(--shadow)}
+  .btn:hover{border-color:#94a3b8}
+  .btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
+  textarea.notice{width:100%;min-height:220px;border:1px solid var(--border);border-radius:10px;padding:12px;font-family:inherit;font-size:13px;line-height:1.6;color:var(--text);resize:vertical;background:#f8fafc}
+  .guide ol{margin-left:18px;font-size:13.5px;color:#334155}
+  .guide li{padding:3px 0}
+  .guide code{background:#f1f5f9;border:1px solid var(--border);border-radius:5px;padding:1px 5px;font-size:12px}
+  .schema td,.schema th{font-size:12.5px;padding:7px 10px}
+  @media (max-width:860px){
+    .admin-grid{grid-template-columns:1fr}
+    .stat-row{grid-template-columns:1fr 1fr}
+    .data-status{margin-left:0;width:100%}
+    .weekbar{flex-wrap:nowrap;gap:4px}
+    .date-chip{min-width:0;flex:1;padding:6px 4px}
+    .wk-arrow{width:28px;flex-shrink:0}
+    .week-label{display:none}
+    .weekbar .btn{display:none}
+  }
+  .week-col-head.u-gray{background:#f8fafc;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -163,7 +248,7 @@
     <div class="nav-label">보기</div>
     <button class="nav-btn active" data-view="days">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      요일별 노선
+      날짜별 노선
     </button>
     <button class="nav-btn" data-view="kids">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -181,6 +266,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
       유니폼 · 회비
     </button>
+    <div id="adminNav" style="display:none">
+      <div class="nav-label" style="margin-top:10px">관리</div>
+      <button class="nav-btn" data-view="admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        관리자
+      </button>
+    </div>
     <div class="sidebar-foot">
       픽업·수업 문의는 <strong>개인톡</strong>으로 부탁드립니다.
     </div>
@@ -189,13 +281,26 @@
   <main class="main">
     <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ 메뉴</button>
 
-    <!-- 요일별 -->
+    <!-- 공통 상단: 이름 검색 + 데이터 상태 -->
+    <div class="topbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="kidSearch" type="search" placeholder="아이 이름 검색 (예: 이승현)" autocomplete="off">
+        <div class="suggest" id="suggest"></div>
+      </div>
+      <div class="data-status" id="dataStatus"><span class="dot warn"></span>불러오는 중…</div>
+    </div>
+
+    <!-- 공통 상단: 주/날짜 선택 -->
+    <div class="weekbar" id="weekbar"></div>
+
+    <!-- 날짜별 -->
     <section class="view active" id="view-days">
       <div class="page-head">
-        <h2>요일별 픽업 노선</h2>
-        <p>요일을 선택하면 시간 순서대로 정류장과 탑승 아이들을 확인할 수 있습니다. 이름을 누르면 해당 아이의 주간 스케줄로 이동합니다.</p>
+        <h2 id="dayTitle">날짜별 픽업 노선</h2>
+        <p>날짜를 선택하면 그날 변경사항(결석·개인픽업·장소/시간 변경·휴강·경기)이 반영된 노선이 표시됩니다. 이름을 누르면 해당 아이의 주간 스케줄로 이동합니다.</p>
       </div>
-      <div class="day-tabs" id="dayTabs"></div>
+      <div id="dayAlerts"></div>
       <div class="day-meta" id="dayMeta"></div>
       <div id="dayContent"></div>
     </section>
@@ -204,7 +309,7 @@
     <section class="view" id="view-kids">
       <div class="page-head">
         <h2>아이별 주간 스케줄</h2>
-        <p>아이 이름을 선택하면 월–금 픽업 시간과 장소, 유니폼 색이 한 번에 보입니다.</p>
+        <p>선택한 주의 날짜별 픽업 시간·장소·유니폼과 변경사항을 한 번에 확인합니다.</p>
       </div>
       <div class="kid-grid" id="kidGrid"></div>
       <div id="kidDetail"></div>
@@ -214,11 +319,14 @@
     <section class="view" id="view-stops">
       <div class="page-head">
         <h2>정류장별 정리</h2>
-        <p>정류장 기준으로 요일·시간·탑승 아이를 모았습니다. 같은 장소를 쓰는 가정끼리 확인하기 좋습니다.</p>
+        <p>선택한 주 기준으로 정류장마다 날짜·시간·탑승 아이를 모았습니다. 같은 장소를 쓰는 가정끼리 확인하기 좋습니다.</p>
+      </div>
+      <div class="filter-row">
+        <input class="input" id="stopFilter" type="search" placeholder="정류장 또는 이름으로 좁히기">
       </div>
       <div class="table-wrap">
         <table id="stopTable">
-          <thead><tr><th>정류장</th><th>요일</th><th>시간</th><th>탑승</th></tr></thead>
+          <thead><tr><th>정류장</th><th>날짜</th><th>회차</th><th>시간</th><th>탑승</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -227,12 +335,11 @@
     <!-- 지도 -->
     <section class="view" id="view-map">
       <div class="page-head">
-        <h2>노선 지도</h2>
-        <p>요일을 선택하면 픽업 순서대로 노선이 표시됩니다. 핀을 누르면 시간과 탑승 아이를 확인할 수 있습니다.</p>
+        <h2 id="mapTitle">노선 지도</h2>
+        <p>선택한 날짜의 노선이 픽업 순서대로 표시됩니다. 핀을 누르면 시간과 탑승 아이를 확인할 수 있습니다.</p>
       </div>
-      <div class="day-tabs map-day-tabs" id="mapDayTabs"></div>
       <div id="map"></div>
-      <p class="map-note">※ 핀 위치는 정류장 명칭 기준의 <b>대략적인 위치</b>입니다. 정확한 승차 지점은 기존 안내(예: 정문, 2번출구, 안경점 앞)를 따라주세요.</p>
+      <p class="map-note">※ 핀 위치는 정류장 명칭 기준의 <b>대략적인 위치</b>입니다. 정확한 승차 지점은 상세위치(예: 정문, 2번출구, 안경점 앞)를 따라주세요.</p>
     </section>
 
     <!-- 안내 -->
@@ -260,310 +367,743 @@
           </div>
           <h3 style="margin-top:22px">📌 기타</h3>
           <div class="notice-li">픽업 및 수업 관련 문의는 개인톡으로 부탁드립니다.</div>
-          <div class="notice-li">괄호 표시 이름( )은 해당일 조건부/확인 필요 인원입니다.</div>
+          <div class="notice-li">노란 이름( ? )은 해당일 조건부/확인 필요 인원, 파란 이름은 그날만 변경된 인원입니다.</div>
         </div>
+      </div>
+    </section>
+
+    <!-- 관리자 (?admin=1 로 접속 시에만 노출) -->
+    <section class="view" id="view-admin">
+      <div class="page-head">
+        <h2>관리자</h2>
+        <p>입력·수정은 <b>구글시트</b>에서 합니다. 이 화면은 반영 결과 확인, 입력 오류 검사, 단톡방 공지문 생성용입니다.</p>
+      </div>
+      <div class="stat-row" id="adminStats"></div>
+      <div class="admin-grid">
+        <div class="card">
+          <h3>⚠️ 입력 검사</h3>
+          <div id="adminIssues"></div>
+        </div>
+        <div class="card">
+          <h3>📣 단톡방 공지문 <span style="font-weight:500;color:var(--muted);font-size:12px">· 선택한 주 변경사항</span></h3>
+          <textarea class="notice" id="noticeText" readonly></textarea>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn primary" onclick="copyNotice(this)">공지문 복사</button>
+            <button class="btn" onclick="reloadData()">시트 다시 불러오기</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <h3>🗂 선택한 주 적용 변경 목록</h3>
+        <div class="table-wrap" style="box-shadow:none"><table class="schema" id="appliedTable">
+          <thead><tr><th>날짜</th><th>이름</th><th>유형</th><th>내용</th><th>메모</th><th>시트 행</th></tr></thead><tbody></tbody>
+        </table></div>
+      </div>
+      <div class="card guide">
+        <h3>🔧 구글시트 구성 · 연결 방법</h3>
+        <ol>
+          <li>구글시트에 탭 4개를 만들고 탭 이름을 <code>정류장</code> <code>요일설정</code> <code>기본시간표</code> <code>변경</code>으로 정합니다. (저장소 <code>sheet-template/</code>의 CSV를 각 탭에 가져오기)</li>
+          <li>날짜·시간 열은 <b>서식 → 숫자 → 일반 텍스트</b>로 지정합니다. 날짜는 <code>2026-12-09</code>, 시간은 <code>3:10</code>처럼 입력합니다.</li>
+          <li>공유 → <b>링크가 있는 모든 사용자 · 뷰어</b>로 설정합니다. (편집 권한은 관리자만)</li>
+          <li>시트 주소 <code>docs.google.com/spreadsheets/d/<b>시트ID</b>/edit</code>의 시트ID를 <code>index.html</code> 상단 <code>SHEET_ID</code>에 넣고 배포합니다.</li>
+          <li>이후에는 <b>시트만 수정</b>하면 됩니다. 보호자가 페이지를 새로 열 때 바로 반영됩니다.</li>
+        </ol>
+        <h3 style="margin-top:16px">변경 탭 입력 규칙</h3>
+        <div class="table-wrap" style="box-shadow:none"><table class="schema">
+          <thead><tr><th>유형</th><th>이름</th><th>회차</th><th>정류장 · 시간</th><th>결과</th></tr></thead>
+          <tbody>
+            <tr><td><b>결석</b></td><td>필수</td><td>선택(비우면 그날 전체)</td><td>-</td><td>노선에서 제외, 결석 표시</td></tr>
+            <tr><td><b>개인픽업</b></td><td>필수</td><td>선택</td><td>-</td><td>버스 → 개인픽업으로 이동</td></tr>
+            <tr><td><b>장소변경</b></td><td>필수</td><td>선택</td><td>정류장 필수, 시간 선택</td><td>그날만 다른 정류장</td></tr>
+            <tr><td><b>시간변경</b></td><td>필수</td><td>선택</td><td>시간 필수</td><td>그날만 다른 시간</td></tr>
+            <tr><td><b>추가탑승</b></td><td>필수</td><td>선택(비우면 ‘추가 픽업’)</td><td>정류장·시간 필수</td><td>평소 안 타는 날 탑승</td></tr>
+            <tr><td><b>휴강</b></td><td>비움</td><td>선택(비우면 전체 휴강)</td><td>-</td><td>노선 숨김, 휴강 안내</td></tr>
+            <tr><td><b>경기</b></td><td>비움</td><td>-</td><td>-</td><td>경기일 배지 + 유니폼 2벌 안내</td></tr>
+          </tbody>
+        </table></div>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:8px">· 종료일을 비우면 시작일 하루만 적용됩니다. 기간(예: 방학 휴강)은 시작일~종료일로 한 줄에 입력합니다.</p>
       </div>
     </section>
   </main>
 </div>
 
+<!-- 내장 데이터: 구글시트 미연결/연결 실패 시 사용. sheet-template/*.csv 와 동일 -->
+<script type="text/csv" id="csv-stops">
+정류장,상세위치,위도,경도
+공릉 닭한마리,,37.6249,127.0735
+공릉역 1번출구,,37.6256,127.0727
+해동검도,,37.632,127.07
+수암초등학교,정문,37.648,127.0817
+불암주유소,,37.6514,127.0772
+중계초등학교,,37.648,127.074
+청원초등학교,,37.6656,127.0611
+중계역,,37.6445,127.0642
+중계역 2번출구,버스정류장,37.6447,127.0646
+청암중·고 정문,,37.66,127.066
+삿갓봉사거리,,37.641,127.073
+삿갓봉사거리(안경점),,37.641,127.0732
+은행사거리,버스정류장,37.6447,127.0729
+불암고등학교,,37.6485,127.0802
+육군사관학교,,37.6238,127.0987
+이마트 에브리데이,,37.6466,127.0822
+</script>
+<script type="text/csv" id="csv-days">
+요일,차량,유니폼
+월,태풍버스 · 2호차,파랑
+화,1호차,핑크
+수,태풍버스 · 1호차,파랑
+목,1호차,핑크
+금,태풍버스,파랑
+</script>
+<script type="text/csv" id="csv-base">
+요일,회차,시간,정류장,이름,구분
+월,오후 픽업,3:10,공릉 닭한마리,이승현,버스
+월,오후 픽업,3:15,해동검도,김민찬,버스
+월,오후 픽업,3:15,해동검도,박시우,버스
+월,오후 픽업,3:20,수암초등학교,강주호,버스
+월,오후 픽업,3:20,수암초등학교,한자운,버스
+월,오후 픽업,3:20,수암초등학교,이은기,버스
+월,오후 픽업,3:25,불암주유소,채우진,버스
+월,오후 픽업,3:25,불암주유소,한기준,버스
+월,오후 픽업,3:30,중계초등학교,손동권,버스
+월,오후 픽업,3:30,중계초등학교,변선우,버스
+월,오후 픽업,3:30,중계초등학교,박지율,버스
+월,오후 픽업,3:40,청원초등학교,정시원,버스
+월,오후 픽업,3:40,청원초등학교,김유준,조건부
+월,,,,박한빈,개인픽업
+월,,,,김지민,개인픽업
+화,이른 픽업,2:50,청원초등학교,정시원,버스
+화,이른 픽업,3:05,수암초등학교,한자운,버스
+화,이른 픽업,3:05,수암초등학교,강주호,버스
+화,저녁 픽업,5:25,공릉 닭한마리,이승현,버스
+화,저녁 픽업,5:25,공릉 닭한마리,신준서,버스
+화,저녁 픽업,5:35,중계역,박한빈,버스
+화,저녁 픽업,5:40,청암중·고 정문,강지웅,버스
+화,저녁 픽업,5:40,청암중·고 정문,이은기,버스
+화,저녁 픽업,5:40,삿갓봉사거리,채우진,버스
+화,저녁 픽업,5:40,삿갓봉사거리,박지율,버스
+화,저녁 픽업,5:40,삿갓봉사거리,변선우,버스
+화,,,,손동권,개인픽업
+화,,,,김지민,개인픽업
+화,,,,김주원,개인픽업
+화,,,,윤권비,개인픽업
+화,,,,윤한비,개인픽업
+수,오후 픽업,2:50,청원초등학교,정시원,버스
+수,오후 픽업,3:05,중계역 2번출구,박한빈,버스
+수,오후 픽업,3:10,중계초등학교,손동권,버스
+수,오후 픽업,3:10,중계초등학교,변선우,버스
+수,오후 픽업,3:10,중계초등학교,박지율,버스
+수,오후 픽업,3:10,중계초등학교,박하성,조건부
+수,오후 픽업,3:25,은행사거리,채우진,버스
+수,오후 픽업,3:25,은행사거리,한기준,버스
+수,오후 픽업,3:30,불암고등학교,강주호,버스
+수,오후 픽업,3:30,불암고등학교,한자운,버스
+수,오후 픽업,3:30,불암고등학교,이은기,버스
+수,오후 픽업,3:35,육군사관학교,김민찬,버스
+수,오후 픽업,3:35,육군사관학교,박시우,버스
+수,,,,김지민,개인픽업
+목,이른 픽업,2:40,이마트 에브리데이,한자운,버스
+목,이른 픽업,2:40,이마트 에브리데이,강주호,버스
+목,이른 픽업,2:40,이마트 에브리데이,김민결,조건부
+목,이른 픽업,2:40,이마트 에브리데이,정유준,조건부
+목,이른 픽업,2:50,청원초등학교,정시원,버스
+목,이른 픽업,2:50,청원초등학교,한준우,조건부
+목,저녁 픽업,5:25,공릉 닭한마리,이승현,버스
+목,저녁 픽업,5:25,공릉 닭한마리,신준서,버스
+목,저녁 픽업,5:35,중계역,박한빈,버스
+목,저녁 픽업,5:40,청암중·고 정문,강지웅,버스
+목,저녁 픽업,5:40,청암중·고 정문,이은기,버스
+목,저녁 픽업,5:45,삿갓봉사거리(안경점),채우진,버스
+목,저녁 픽업,5:45,삿갓봉사거리(안경점),박지율,버스
+목,저녁 픽업,5:45,삿갓봉사거리(안경점),변선우,버스
+목,,,,손동권,개인픽업
+목,,,,김지민,개인픽업
+목,,,,김주원,개인픽업
+목,,,,윤권비,개인픽업
+목,,,,윤한비,개인픽업
+금,오후 픽업,3:10,공릉역 1번출구,신준서,버스
+금,오후 픽업,3:15,해동검도,김민찬,버스
+금,오후 픽업,3:15,해동검도,박시우,버스
+금,오후 픽업,3:25,수암초등학교,한자운,버스
+금,오후 픽업,3:25,수암초등학교,강주호,버스
+금,오후 픽업,3:25,수암초등학교,이은기,버스
+금,오후 픽업,3:30,은행사거리,채우진,버스
+금,오후 픽업,3:30,은행사거리,한기준,버스
+금,오후 픽업,3:35,중계초등학교,박지율,버스
+금,오후 픽업,3:35,중계초등학교,변선우,버스
+금,오후 픽업,3:35,중계초등학교,손동권,버스
+금,오후 픽업,3:45,청원초등학교,김유준,조건부
+금,,,,박한빈,개인픽업
+금,,,,박시우,개인픽업
+금,,,,김지민,개인픽업
+</script>
+<script type="text/csv" id="csv-changes">
+시작일,종료일,이름,유형,회차,정류장,시간,메모
+</script>
 <script>
-/* ===== 데이터 ===== */
-const PLACES = {
-  "공릉 닭한마리":      {lat:37.6249, lng:127.0735},
-  "공릉역 1번출구":     {lat:37.6256, lng:127.0727},
-  "해동검도":           {lat:37.6320, lng:127.0700},
-  "수암초등학교":       {lat:37.6480, lng:127.0817},
-  "불암주유소":         {lat:37.6514, lng:127.0772},
-  "중계초등학교":       {lat:37.6480, lng:127.0740},
-  "청원초등학교":       {lat:37.6656, lng:127.0611},
-  "중계역":             {lat:37.6445, lng:127.0642},
-  "중계역 2번출구":     {lat:37.6447, lng:127.0646},
-  "청암중·고 정문":     {lat:37.6600, lng:127.0660},
-  "삿갓봉사거리":       {lat:37.6410, lng:127.0730},
-  "삿갓봉사거리(안경점)":{lat:37.6410, lng:127.0732},
-  "은행사거리":         {lat:37.6447, lng:127.0729},
-  "불암고등학교":       {lat:37.6485, lng:127.0802},
-  "육군사관학교":       {lat:37.6238, lng:127.0987},
-  "이마트 에브리데이":  {lat:37.6466, lng:127.0822}
-};
+/* ================================================================
+   설정 — 구글시트 ID만 넣으면 시트 데이터로 동작합니다.
+   비워두면 아래 내장 데이터(기본 시간표)로 표시됩니다.
+   ================================================================ */
+const SHEET_ID = "";
+const TABS = { stops:"정류장", days:"요일설정", base:"기본시간표", changes:"변경" };
 
-/* kids: 문자열 = 확정, {n:"이름",t:1} = 괄호(조건부) */
-const DATA = {
-  "월": {
-    bus:"태풍버스 · 2호차", uniform:"blue",
-    sessions:[{name:"오후 픽업", stops:[
-      {time:"3:10", place:"공릉 닭한마리", kids:["이승현"]},
-      {time:"3:15", place:"해동검도", kids:["김민찬","박시우"]},
-      {time:"3:20", place:"수암초등학교", note:"정문", kids:["강주호","한자운","이은기"]},
-      {time:"3:25", place:"불암주유소", kids:["채우진","한기준"]},
-      {time:"3:30", place:"중계초등학교", kids:["손동권","변선우","박지율"]},
-      {time:"3:40", place:"청원초등학교", kids:["정시원",{n:"김유준",t:1}]}
-    ]}],
-    self:["박한빈","김지민"]
-  },
-  "화": {
-    bus:"1호차", uniform:"pink",
-    sessions:[
-      {name:"이른 픽업", stops:[
-        {time:"2:50", place:"청원초등학교", kids:["정시원"]},
-        {time:"3:05", place:"수암초등학교", kids:["한자운","강주호"]}
-      ]},
-      {name:"저녁 픽업", stops:[
-        {time:"5:25", place:"공릉 닭한마리", kids:["이승현","신준서"]},
-        {time:"5:35", place:"중계역", kids:["박한빈"]},
-        {time:"5:40", place:"청암중·고 정문", kids:["강지웅","이은기"]},
-        {time:"5:40", place:"삿갓봉사거리", kids:["채우진","박지율","변선우"]}
-      ]}
-    ],
-    self:["손동권","김지민","김주원","윤권비","윤한비"]
-  },
-  "수": {
-    bus:"태풍버스 · 1호차", uniform:"blue",
-    sessions:[{name:"오후 픽업", stops:[
-      {time:"2:50", place:"청원초등학교", kids:["정시원"]},
-      {time:"3:05", place:"중계역 2번출구", note:"버스정류장", kids:["박한빈"]},
-      {time:"3:10", place:"중계초등학교", kids:["손동권","변선우","박지율",{n:"박하성",t:1}]},
-      {time:"3:25", place:"은행사거리", note:"버스정류장", kids:["채우진","한기준"]},
-      {time:"3:30", place:"불암고등학교", kids:["강주호","한자운","이은기"]},
-      {time:"3:35", place:"육군사관학교", kids:["김민찬","박시우"]}
-    ]}],
-    self:["김지민"]
-  },
-  "목": {
-    bus:"1호차", uniform:"pink",
-    sessions:[
-      {name:"이른 픽업", stops:[
-        {time:"2:40", place:"이마트 에브리데이", kids:["한자운","강주호",{n:"김민결",t:1},{n:"정유준",t:1}]},
-        {time:"2:50", place:"청원초등학교", kids:["정시원",{n:"한준우",t:1}]}
-      ]},
-      {name:"저녁 픽업", stops:[
-        {time:"5:25", place:"공릉 닭한마리", kids:["이승현","신준서"]},
-        {time:"5:35", place:"중계역", kids:["박한빈"]},
-        {time:"5:40", place:"청암중·고 정문", kids:["강지웅","이은기"]},
-        {time:"5:45", place:"삿갓봉사거리(안경점)", kids:["채우진","박지율","변선우"]}
-      ]}
-    ],
-    self:["손동권","김지민","김주원","윤권비","윤한비"]
-  },
-  "금": {
-    bus:"태풍버스", uniform:"blue",
-    sessions:[{name:"오후 픽업", stops:[
-      {time:"3:10", place:"공릉역 1번출구", kids:["신준서"]},
-      {time:"3:15", place:"해동검도", kids:["김민찬","박시우"]},
-      {time:"3:25", place:"수암초등학교", kids:["한자운","강주호","이은기"]},
-      {time:"3:30", place:"은행사거리", note:"버스정류장", kids:["채우진","한기준"]},
-      {time:"3:35", place:"중계초등학교", kids:["박지율","변선우","손동권"]},
-      {time:"3:45", place:"청원초등학교", kids:[{n:"김유준",t:1}]}
-    ]}],
-    self:["박한빈","박시우","김지민"]
+const params = new URLSearchParams(location.search);
+const IS_ADMIN = params.has("admin");
+const IS_DEMO  = params.has("demo");
+const SHEET = params.get("sheet") || SHEET_ID;
+const WEEK = ["일","월","화","수","목","금","토"];
+const CHANGE_TYPES = ["결석","개인픽업","장소변경","시간변경","추가탑승","휴강","경기"];
+const GLOBAL_TYPES = ["휴강","경기"];
+
+/* ===== 유틸 ===== */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+
+function parseCSV(text){
+  const rows=[]; let row=[], cur="", q=false;
+  text = text.replace(/^﻿/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; }
+      else cur+=c;
+    } else if(c==='"') q=true;
+    else if(c===','){ row.push(cur); cur=""; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(cur); rows.push(row); row=[]; cur=""; }
+    else cur+=c;
   }
-};
-const DAYS = ["월","화","수","목","금"];
-const UNIFORM_LABEL = {blue:"파랑 유니폼", pink:"핑크 유니폼"};
+  if(cur!==""||row.length){ row.push(cur); rows.push(row); }
+  const head = (rows.shift()||[]).map(h=>h.trim());
+  return rows.filter(r=>r.some(v=>v.trim()!==""))
+    .map((r,i)=>{ const o={_row:i+2}; head.forEach((h,j)=>o[h]=(r[j]||"").trim()); return o; });
+}
 
-const kName = k => typeof k === "string" ? k : k.n;
-const kTent = k => typeof k !== "string" && k.t;
+/* 시간: "3:10", "15:10", "3:10:00", "오후 3:10" → 분(오후 기준). 픽업은 오후이므로 9시 미만은 오후로 간주 */
+function parseTime(s){
+  if(!s) return null;
+  const m = String(s).match(/(\d{1,2})\s*[:시]\s*(\d{2})?/);
+  if(!m) return null;
+  let h=+m[1], mi=+(m[2]||0);
+  if(/오전|AM/i.test(s)) { if(h===12) h=0; }
+  else if(h<9) h+=12;
+  return h*60+mi;
+}
+const fmtTime = min => { if(min==null) return ""; let h=Math.floor(min/60), m=min%60; if(h>12) h-=12; return `${h}:${String(m).padStart(2,"0")}`; };
+
+/* 날짜: 2026-12-09 / 2026.12.9 / 2026. 12. 9 / 12/9/2026 / 12/9 */
+function parseDate(s){
+  if(!s) return null;
+  s=String(s).trim(); let y,mo,d,m;
+  if((m=s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/))) [y,mo,d]=[+m[1],+m[2],+m[3]];
+  else if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) [mo,d,y]=[+m[1],+m[2],+m[3]];
+  else if((m=s.match(/^(\d{1,2})\s*[/.월]\s*(\d{1,2})/))) [y,mo,d]=[new Date().getFullYear(),+m[1],+m[2]];
+  else return null;
+  const dt=new Date(y,mo-1,d);
+  return isNaN(dt) ? null : dt;
+}
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const md  = d => `${d.getMonth()+1}/${d.getDate()}`;
+const mdw = d => `${md(d)}(${WEEK[d.getDay()]})`;
+const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+const mondayOf = d => { const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); const w=x.getDay(); return addDays(x, w===0?-6:1-w); };
+
+/* ===== 데이터 상태 ===== */
+const S = { stops:{}, dayCfg:{}, base:[], changes:[], sessionOrder:[], kidNames:[], source:"", loadedAt:null, issues:[] };
+
+function ingest(raw){
+  S.stops={}; S.dayCfg={}; S.base=[]; S.changes=[]; S.sessionOrder=[]; S.issues=[];
+  const issue=(tab,row,msg,lv="warn")=>S.issues.push({tab,row,msg,lv});
+
+  raw.stops.forEach(r=>{
+    if(!r["정류장"]) return;
+    const lat=parseFloat(r["위도"]), lng=parseFloat(r["경도"]);
+    S.stops[r["정류장"]]={detail:r["상세위치"]||"", lat:isNaN(lat)?null:lat, lng:isNaN(lng)?null:lng};
+    if(isNaN(lat)||isNaN(lng)) issue("정류장",r._row,`‘${r["정류장"]}’ 좌표 없음 → 지도에 표시 안 됨`);
+  });
+  raw.days.forEach(r=>{
+    if(!r["요일"]) return;
+    const u=(r["유니폼"]||"").trim();
+    S.dayCfg[r["요일"]]={bus:r["차량"]||"", uniform: /핑크|pink/i.test(u)?"pink":/파랑|blue/i.test(u)?"blue":"gray", uniformLabel:u};
+  });
+  const seen={};
+  raw.base.forEach(r=>{
+    const day=r["요일"], name=r["이름"], kindRaw=r["구분"]||"버스";
+    if(!day||!name) return;
+    if(!WEEK.includes(day)) return issue("기본시간표",r._row,`요일 ‘${day}’ 인식 불가 (월~금 한 글자)`,"err");
+    const kind = /개인/.test(kindRaw)?"self" : /조건|확인/.test(kindRaw)?"tent" : "bus";
+    const e={day, session:r["회차"]||"픽업", time:parseTime(r["시간"]), place:r["정류장"], name, kind, row:r._row};
+    if(kind!=="self"){
+      if(e.time==null) issue("기본시간표",r._row,`${name}(${day}) 시간 ‘${r["시간"]}’ 인식 불가`,"err");
+      if(!S.stops[e.place]) issue("기본시간표",r._row,`${name}(${day}) 정류장 ‘${e.place}’가 정류장 탭에 없음`);
+      if(!S.sessionOrder.includes(e.session)) S.sessionOrder.push(e.session);
+    }
+    const k1=`${day}|${name}|${kind==="self"?"self":e.session}`;
+    if(seen[k1]) issue("기본시간표",r._row,`${name}(${day}·${kind==="self"?"개인픽업":e.session}) 중복 입력 (${seen[k1]}행과 겹침)`);
+    seen[k1]=r._row;
+    S.base.push(e);
+  });
+  // 같은 요일 버스+개인픽업 동시
+  const byDayKid={};
+  S.base.forEach(e=>{ const k=e.day+"|"+e.name; (byDayKid[k]=byDayKid[k]||new Set()).add(e.kind==="self"?"self":"bus"); });
+  Object.entries(byDayKid).forEach(([k,set])=>{ if(set.size>1){ const [d,n]=k.split("|"); issue("기본시간표","-",`${n}: ${d}요일에 버스와 개인픽업이 동시에 입력됨`); }});
+
+  const kidSet=new Set(S.base.map(e=>e.name));
+  raw.changes.forEach(r=>{
+    const type=(r["유형"]||"").replace(/\s/g,"");
+    if(!type && !r["시작일"]) return;
+    const start=parseDate(r["시작일"]), end=r["종료일"]?parseDate(r["종료일"]):start;
+    const c={start,end,name:r["이름"]||"",type,session:r["회차"]||"",place:r["정류장"]||"",time:parseTime(r["시간"]),timeRaw:r["시간"]||"",memo:r["메모"]||"",row:r._row};
+    if(!start) return issue("변경",r._row,`시작일 ‘${r["시작일"]}’ 인식 불가`,"err");
+    if(!end||end<start) return issue("변경",r._row,`종료일이 시작일보다 빠르거나 인식 불가`,"err");
+    if(!CHANGE_TYPES.includes(type)) return issue("변경",r._row,`유형 ‘${r["유형"]}’ 인식 불가 (${CHANGE_TYPES.join("·")})`,"err");
+    if(GLOBAL_TYPES.includes(type)){ if(c.name) issue("변경",r._row,`${type}은 이름을 비워야 전체에 적용됨 (현재: ${c.name})`); }
+    else{
+      if(!c.name) return issue("변경",r._row,`${type}은 이름이 필요함`,"err");
+      if(type!=="추가탑승" && !kidSet.has(c.name)) issue("변경",r._row,`‘${c.name}’이 기본시간표에 없음 (오타 확인)`);
+      if((type==="장소변경"||type==="추가탑승") && !c.place) return issue("변경",r._row,`${c.name} ${type}: 정류장 필요`,"err");
+      if((type==="시간변경"||type==="추가탑승") && c.time==null) return issue("변경",r._row,`${c.name} ${type}: 시간 필요`,"err");
+      if(c.place && !S.stops[c.place]) issue("변경",r._row,`${c.name}: 정류장 ‘${c.place}’가 정류장 탭에 없음`);
+    }
+    if(c.type==="추가탑승") kidSet.add(c.name);
+    S.changes.push(c);
+  });
+  S.kidNames=[...kidSet].sort((a,b)=>a.localeCompare(b,"ko"));
+}
+
+/* ===== 핵심: 특정 날짜의 노선 계산 = 기본시간표(요일) + 변경(일자) ===== */
+const dayCache = {};
+function computeDay(date){
+  const key=ymd(date);
+  if(dayCache[key]) return dayCache[key];
+  const wd=WEEK[date.getDay()];
+  const t=date.getTime();
+  const active=S.changes.filter(c=>c.start.getTime()<=t && t<=c.end.getTime());
+  let entries=S.base.filter(e=>e.day===wd).map(e=>({...e, changed:false, memo:""}));
+  const res={date, wd, cfg:S.dayCfg[wd]||{bus:"",uniform:"gray",uniformLabel:""}, cancelled:null, cancelledSessions:[], games:[], absent:[], applied:active, sessions:[], self:[]};
+  const sessMatch=(e,c)=>!c.session || e.session===c.session;
+
+  active.forEach(c=>{
+    if(c.type==="휴강"){
+      if(c.session){ res.cancelledSessions.push({session:c.session,memo:c.memo}); entries=entries.filter(e=>e.kind==="self"||e.session!==c.session); }
+      else res.cancelled={memo:c.memo};
+      return;
+    }
+    if(c.type==="경기"){ res.games.push({memo:c.memo}); return; }
+    const mine=entries.filter(e=>e.name===c.name && sessMatch(e,c));
+    if(c.type==="결석"){
+      entries=entries.filter(e=>!(e.name===c.name && (e.kind==="self"||sessMatch(e,c))));
+      res.absent.push({name:c.name, memo:c.memo, session:c.session});
+    } else if(c.type==="개인픽업"){
+      entries=entries.filter(e=>!(e.name===c.name && e.kind!=="self" && sessMatch(e,c)));
+      if(!entries.some(e=>e.name===c.name && e.kind==="self"))
+        entries.push({day:wd,name:c.name,kind:"self",changed:true,memo:c.memo||"개인픽업으로 변경"});
+    } else if(c.type==="장소변경"||c.type==="시간변경"){
+      mine.filter(e=>e.kind!=="self").forEach(e=>{
+        if(c.place) e.place=c.place;
+        if(c.time!=null) e.time=c.time;
+        e.changed=true; e.memo=c.memo||`${c.type}`;
+      });
+    } else if(c.type==="추가탑승"){
+      const session=c.session||"추가 픽업";
+      entries=entries.filter(e=>!(e.name===c.name && e.kind==="self"));
+      entries.push({day:wd,name:c.name,kind:"bus",session,time:c.time,place:c.place,changed:true,memo:c.memo||"추가 탑승"});
+    }
+  });
+  if(res.cancelled) entries=[];
+
+  const order=[...S.sessionOrder];
+  entries.forEach(e=>{ if(e.kind!=="self" && !order.includes(e.session)) order.push(e.session); });
+  order.forEach(sn=>{
+    const list=entries.filter(e=>e.kind!=="self" && e.session===sn);
+    if(!list.length) return;
+    const stopsMap={};
+    list.forEach(e=>{
+      const k=e.time+"|"+e.place;
+      (stopsMap[k]=stopsMap[k]||{time:e.time,place:e.place,detail:(S.stops[e.place]||{}).detail||"",kids:[]}).kids.push(e);
+    });
+    const stops=Object.values(stopsMap).sort((a,b)=>(a.time??0)-(b.time??0));
+    res.sessions.push({name:sn, stops});
+  });
+  res.self=entries.filter(e=>e.kind==="self");
+  res.noClass = !res.cancelled && !res.sessions.length && !res.self.length && !S.base.some(e=>e.day===wd);
+  return dayCache[key]=res;
+}
+
+/* ===== 데이터 로드 (구글시트 → 캐시 → 내장 데이터) ===== */
+const embedded = name => parseCSV(document.getElementById("csv-"+name).textContent.trim()+"\n");
+async function fetchTab(tab){
+  const url=`https://docs.google.com/spreadsheets/d/${encodeURIComponent(SHEET)}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(tab)}`;
+  const r=await fetch(url,{cache:"no-store"});
+  if(!r.ok) throw new Error(tab+" "+r.status);
+  const txt=await r.text();
+  if(/<html/i.test(txt.slice(0,200))) throw new Error(tab+" 공유 설정 확인 필요");
+  return txt;
+}
+async function loadData(){
+  let raw=null, source="", note="";
+  if(SHEET){
+    try{
+      const [a,b,c,d]=await Promise.all([TABS.stops,TABS.days,TABS.base,TABS.changes].map(fetchTab));
+      raw={stops:parseCSV(a),days:parseCSV(b),base:parseCSV(c),changes:parseCSV(d)};
+      source="sheet";
+      try{ localStorage.setItem("fctp-cache",JSON.stringify({at:Date.now(),a,b,c,d})); }catch(e){}
+    }catch(err){
+      note=String(err.message||err);
+      try{
+        const cc=JSON.parse(localStorage.getItem("fctp-cache")||"null");
+        if(cc){ raw={stops:parseCSV(cc.a),days:parseCSV(cc.b),base:parseCSV(cc.c),changes:parseCSV(cc.d)}; source="cache"; S.cacheAt=new Date(cc.at); }
+      }catch(e){}
+    }
+  }
+  if(!raw){
+    raw={stops:embedded("stops"),days:embedded("days"),base:embedded("base"),changes:embedded("changes")};
+    source="embedded";
+  }
+  if(IS_DEMO) raw.changes=raw.changes.concat(demoChanges());
+  ingest(raw);
+  S.source=source; S.loadedAt=new Date(); S.loadNote=note;
+  Object.keys(dayCache).forEach(k=>delete dayCache[k]);
+}
+function demoChanges(){
+  const m=mondayOf(selDate||new Date()), f=d=>ymd(addDays(m,d));
+  return parseCSV(`시작일,종료일,이름,유형,회차,정류장,시간,메모
+${f(0)},,이승현,결석,,,,감기
+${f(0)},,김유준,개인픽업,,,,어머니 픽업
+${f(1)},,박한빈,장소변경,저녁 픽업,중계역 2번출구,5:35,학원 일정
+${f(2)},,신준서,추가탑승,오후 픽업,해동검도,3:15,보강
+${f(3)},,,휴강,이른 픽업,,,구장 사정
+${f(4)},,,경기,,,,리그 원정 · 유니폼 2벌
+`).map((r,i)=>({...r,_row:"데모"+(i+1)}));
+}
+
+/* ===== 화면 상태 ===== */
+let selDate=null, currentKid=null, currentView="days";
+function initDate(){
+  const now=new Date(); const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const w=today.getDay();
+  selDate = w===0 ? addDays(today,1) : w===6 ? addDays(today,2) : today;
+  const p=parseDate(params.get("date")||""); if(p) selDate=p;
+}
+const todayKey = () => ymd(new Date());
+const weekDates = () => { const m=mondayOf(selDate); return [0,1,2,3,4].map(i=>addDays(m,i)); };
+const uColor = u => u==="blue"?"#2563eb":u==="pink"?"#ec4899":"#94a3b8";
 
 /* ===== 네비게이션 ===== */
-document.querySelectorAll(".nav-btn").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
-    btn.classList.add("active");
-    showView(btn.dataset.view);
-    document.getElementById("sidebar").classList.remove("open");
-  });
-});
+document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>{ showView(btn.dataset.view); $("sidebar").classList.remove("open"); }));
 function showView(v){
-  document.querySelectorAll(".view").forEach(s=>s.classList.remove("active"));
-  document.getElementById("view-"+v).classList.add("active");
-  if(v==="map") initMap();
+  currentView=v;
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
+  $("weekbar").style.display = v==="info" ? "none" : "";
+  renderWeekbar();
+  renderCurrent();
 }
-
-/* ===== 요일별 ===== */
-let currentDay = "월";
-const dayTabsEl = document.getElementById("dayTabs");
-DAYS.forEach(d=>{
-  const b = document.createElement("button");
-  b.className = "day-tab" + (d===currentDay?" active":"");
-  b.innerHTML = `<span class="dot" style="background:${DATA[d].uniform==='blue'?'#2563eb':'#ec4899'}"></span>${d}요일`;
-  b.onclick = ()=>{ currentDay=d; document.querySelectorAll("#dayTabs .day-tab").forEach(t=>t.classList.remove("active")); b.classList.add("active"); renderDay(); };
-  dayTabsEl.appendChild(b);
+document.addEventListener("click",e=>{
+  const k=e.target.closest("[data-kid]");
+  if(k && !k.classList.contains("kid-btn")) goKid(k.dataset.kid);
 });
 
-function kidChips(kids){
-  return kids.map(k=>`<span class="kid-chip${kTent(k)?' tentative':''}" onclick="goKid('${kName(k)}')">${kName(k)}${kTent(k)?' ?':''}</span>`).join("");
+/* ===== 주/날짜 바 ===== */
+function renderWeekbar(){
+  const dates=weekDates();
+  const wk=$("weekbar"); const sel=ymd(selDate);
+  let h=`<button class="wk-arrow" onclick="moveWeek(-1)" aria-label="이전 주">‹</button>`;
+  dates.forEach(d=>{
+    const r=computeDay(d), k=ymd(d);
+    const flag = r.applied.length ? `<i class="flag" title="변경 있음"></i>` : "";
+    const off = r.cancelled || r.noClass;
+    h+=`<button class="date-chip${k===sel?" active":""}${k===todayKey()?" today":""}${off?" off":""}" onclick="pickDate('${k}')">
+      ${flag}<b>${WEEK[d.getDay()]}</b><span>${md(d)}${r.cancelled?" 휴강":""}</span><i class="uline" style="background:${uColor(r.cfg.uniform)}"></i></button>`;
+  });
+  h+=`<button class="wk-arrow" onclick="moveWeek(1)" aria-label="다음 주">›</button>`;
+  h+=`<span class="week-label">${md(dates[0])} ~ ${md(dates[4])}</span>`;
+  if(mondayOf(selDate).getTime()!==mondayOf(new Date()).getTime()) h+=`<button class="btn" style="margin-left:4px" onclick="goToday()">이번 주</button>`;
+  wk.innerHTML=h;
+}
+function pickDate(k){ selDate=parseDate(k); renderAll(); }
+function moveWeek(n){ selDate=addDays(selDate,7*n); renderAll(); }
+function goToday(){ initDate(); renderAll(); }
+
+/* ===== 날짜별 ===== */
+function chip(e, hit){
+  const cls=["kid-chip"]; let suffix="";
+  if(e.kind==="tent"){ cls.push("tentative"); suffix=" ?"; }
+  if(e.changed) cls.push("changed");
+  if(hit && e.name===hit) cls.push("hit");
+  const title = e.memo ? ` title="${esc(e.memo)}"` : e.kind==="tent" ? ` title="확인 필요"` : "";
+  return `<span class="${cls.join(" ")}" data-kid="${esc(e.name)}"${title}>${esc(e.name)}${suffix}</span>`;
+}
+function dayAlertsHTML(r){
+  let h="";
+  if(r.cancelled) h+=`<div class="alert red">⛔ <div><b>${mdw(r.date)} 휴강</b>${r.cancelled.memo?` · ${esc(r.cancelled.memo)}`:""}</div></div>`;
+  r.cancelledSessions.forEach(c=>h+=`<div class="alert red">⛔ <div><b>${esc(c.session)} 휴강</b>${c.memo?` · ${esc(c.memo)}`:""}</div></div>`);
+  r.games.forEach(g=>h+=`<div class="alert blue">🏆 <div><b>경기일</b> · 유니폼 2벌 지참${g.memo?` · ${esc(g.memo)}`:""}</div></div>`);
+  const indiv=r.applied.filter(c=>!GLOBAL_TYPES.includes(c.type));
+  if(indiv.length) h+=`<div class="alert yellow">🔔 <div><b>이 날 변경 ${indiv.length}건</b><ul>${indiv.map(c=>`<li>${esc(c.name)} · ${esc(changeText(c))}${c.memo?` <span style="opacity:.75">(${esc(c.memo)})</span>`:""}</li>`).join("")}</ul></div></div>`;
+  return h;
+}
+function changeText(c){
+  switch(c.type){
+    case "장소변경": return `장소변경 → ${c.place}${c.time!=null?" "+fmtTime(c.time):""}${c.session?` (${c.session})`:""}`;
+    case "시간변경": return `시간변경 → ${fmtTime(c.time)}${c.session?` (${c.session})`:""}`;
+    case "추가탑승": return `추가탑승 → ${c.place} ${fmtTime(c.time)}`;
+    case "결석": case "개인픽업": return c.type+(c.session?` (${c.session})`:"");
+    case "휴강": return "휴강"+(c.session?` (${c.session})`:"");
+    default: return c.type;
+  }
 }
 function renderDay(){
-  const d = DATA[currentDay];
-  document.getElementById("dayMeta").innerHTML = `
-    <span class="badge gray">🚌 ${d.bus}</span>
-    <span class="badge ${d.uniform}">👕 ${UNIFORM_LABEL[d.uniform]}</span>`;
-  let html = "";
-  d.sessions.forEach(s=>{
-    html += `<div class="session-title">${s.name}</div><div class="timeline">`;
+  const r=computeDay(selDate);
+  $("dayTitle").textContent=`${selDate.getMonth()+1}월 ${selDate.getDate()}일 (${r.wd}) 픽업 노선`;
+  $("dayAlerts").innerHTML=dayAlertsHTML(r);
+  const meta=[];
+  if(r.cfg.bus) meta.push(`<span class="badge gray">🚌 ${esc(r.cfg.bus)}</span>`);
+  if(r.cfg.uniformLabel) meta.push(`<span class="badge ${r.cfg.uniform==="gray"?"gray":r.cfg.uniform}">👕 ${esc(r.cfg.uniformLabel)} 유니폼</span>`);
+  if(r.games.length) meta.push(`<span class="badge yellow">🏆 경기일 · 유니폼 2벌</span>`);
+  $("dayMeta").innerHTML=r.cancelled||r.noClass?"":meta.join("");
+  if(r.noClass){ $("dayContent").innerHTML=`<div class="empty"><b>수업 없는 날</b>등록된 픽업 노선이 없습니다.</div>`; return; }
+  if(r.cancelled){ $("dayContent").innerHTML=`<div class="empty"><b>휴강</b>이 날은 픽업이 운행되지 않습니다.</div>`; return; }
+  let h="";
+  r.sessions.forEach(s=>{
+    h+=`<div class="session-title">${esc(s.name)}</div><div class="timeline">`;
     s.stops.forEach(st=>{
-      html += `<div class="stop"><div class="stop-card">
-        <div class="stop-time">${st.time}</div>
-        <div class="stop-place">${st.place}${st.note?` <span style="color:var(--soft);font-weight:500;font-size:12px">· ${st.note}</span>`:""}</div>
-        <div class="stop-kids">${kidChips(st.kids)}</div>
+      h+=`<div class="stop"><div class="stop-card">
+        <div class="stop-time">${fmtTime(st.time)}</div>
+        <div class="stop-place">${esc(st.place)}${st.detail?` <span class="stop-detail">· ${esc(st.detail)}</span>`:""}</div>
+        <div class="stop-kids">${st.kids.map(e=>chip(e,currentKid)).join("")}</div>
       </div></div>`;
     });
-    html += `</div>`;
+    h+=`</div>`;
   });
-  html += `<div class="self-pickup"><span class="label">🚗 개인픽업</span><div class="stop-kids" style="margin-left:0">${kidChips(d.self)}</div></div>`;
-  document.getElementById("dayContent").innerHTML = html;
+  if(!r.sessions.length) h+=`<div class="empty"><b>버스 운행 없음</b>이 날은 버스 탑승 인원이 없습니다.</div>`;
+  if(r.self.length) h+=`<div class="self-pickup"><span class="label">🚗 개인픽업</span><div class="stop-kids" style="margin-left:0">${r.self.map(e=>chip(e,currentKid)).join("")}</div></div>`;
+  if(r.absent.length) h+=`<div class="self-pickup" style="margin-top:8px"><span class="label">🙅 결석</span><div class="stop-kids" style="margin-left:0">${r.absent.map(a=>`<span class="kid-chip absent" data-kid="${esc(a.name)}" title="${esc(a.memo)}">${esc(a.name)}</span>`).join("")}</div></div>`;
+  h+=`<div class="legend-bar">표시: <span class="kid-chip">기본</span><span class="kid-chip changed">그날 변경</span><span class="kid-chip tentative">확인 필요 ?</span><span class="kid-chip absent">결석</span></div>`;
+  $("dayContent").innerHTML=h;
 }
-renderDay();
 
 /* ===== 아이별 ===== */
-const kidIndex = {}; // name -> {day -> entry}
-DAYS.forEach(d=>{
-  DATA[d].sessions.forEach(s=>s.stops.forEach(st=>st.kids.forEach(k=>{
-    const n=kName(k);
-    kidIndex[n] = kidIndex[n]||{};
-    kidIndex[n][d] = kidIndex[n][d]||[];
-    kidIndex[n][d].push({type:"bus", time:st.time, place:st.place, session:s.name, tentative:kTent(k)});
-  })));
-  DATA[d].self.forEach(n=>{
-    kidIndex[n] = kidIndex[n]||{};
-    kidIndex[n][d] = kidIndex[n][d]||[];
-    kidIndex[n][d].push({type:"self"});
-  });
-});
-const kidNames = Object.keys(kidIndex).sort((a,b)=>a.localeCompare(b,"ko"));
-let currentKid = null;
-const kidGrid = document.getElementById("kidGrid");
-kidNames.forEach(n=>{
-  const b=document.createElement("button");
-  b.className="kid-btn"; b.textContent=n; b.dataset.kid=n;
-  b.onclick=()=>selectKid(n);
-  kidGrid.appendChild(b);
-});
-function goKid(n){
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="kids"));
-  showView("kids"); selectKid(n);
-  window.scrollTo({top:0,behavior:"smooth"});
+function kidDay(name, date){
+  const r=computeDay(date); const out=[];
+  if(r.noClass) return {r, items:[{type:"none"}]};
+  if(r.cancelled) return {r, items:[{type:"cancel",memo:r.cancelled.memo}]};
+  r.sessions.forEach(s=>s.stops.forEach(st=>st.kids.forEach(e=>{ if(e.name===name) out.push({type:"bus",session:s.name,time:st.time,place:st.place,detail:st.detail,e,multi:r.sessions.length>1}); })));
+  r.self.forEach(e=>{ if(e.name===name) out.push({type:"self",e}); });
+  r.absent.forEach(a=>{ if(a.name===name) out.push({type:"absent",memo:a.memo}); });
+  r.cancelledSessions.forEach(c=>{ if(S.base.some(b=>b.day===r.wd&&b.name===name&&b.session===c.session)) out.push({type:"cancel",memo:`${c.session} 휴강${c.memo?" · "+c.memo:""}`}); });
+  if(!out.length) out.push({type:"none"});
+  return {r, items:out};
 }
-function selectKid(n){
-  currentKid=n;
-  document.querySelectorAll(".kid-btn").forEach(b=>b.classList.toggle("active",b.dataset.kid===n));
-  let html = `<div class="week-grid">`;
-  DAYS.forEach(d=>{
-    const u = DATA[d].uniform;
-    const entries = kidIndex[n][d];
-    html += `<div class="week-col">
-      <div class="week-col-head u-${u}"><span>${d}요일</span><span>${u==="blue"?"파랑":"핑크"}</span></div>
-      <div class="week-col-body">`;
-    if(!entries){ html += `<div class="week-none">수업 없음</div>`; }
-    else entries.forEach(e=>{
-      if(e.type==="self"){ html += `<div class="week-tag"><span class="badge gray">🚗 개인픽업</span></div>`; }
-      else{
-        html += `<div style="margin-bottom:8px">
-          <div class="week-time">${e.time}</div>
-          <div class="week-place">${e.place}</div>
-          ${e.session!=="오후 픽업"?`<div class="week-tag"><span class="badge gray">${e.session}</span></div>`:""}
-          ${e.tentative?`<div class="week-tag"><span class="badge yellow">확인 필요</span></div>`:""}
+function renderKidGrid(){
+  const g=$("kidGrid");
+  g.innerHTML=S.kidNames.map(n=>`<button class="kid-btn${n===currentKid?" active":""}" data-kid="${esc(n)}">${esc(n)}</button>`).join("");
+  g.querySelectorAll(".kid-btn").forEach(b=>b.onclick=()=>selectKid(b.dataset.kid));
+}
+function selectKid(n){ currentKid=n; renderKidGrid(); renderKidDetail(); }
+function goKid(n){ currentKid=n; $("kidSearch").value=n; closeSuggest(); showView("kids"); window.scrollTo({top:0,behavior:"smooth"}); }
+function renderKidDetail(){
+  const n=currentKid; if(!n){ $("kidDetail").innerHTML=`<div class="empty"><b>아이를 선택하세요</b>상단 검색창에 이름을 입력하거나 위 목록에서 선택합니다.</div>`; return; }
+  let h=`<div class="week-grid">`;
+  weekDates().forEach(d=>{
+    const {r,items}=kidDay(n,d);
+    const u=r.cfg.uniform; const off=r.noClass||r.cancelled;
+    h+=`<div class="week-col${ymd(d)===todayKey()?" today":""}${off?" off":""}">
+      <div class="week-col-head u-${u}"><span>${mdw(d)}</span><span>${off?"":esc(r.cfg.uniformLabel||"")}</span></div><div class="week-col-body">`;
+    items.forEach(it=>{
+      if(it.type==="none") h+=`<div class="week-none">탑승 없음</div>`;
+      else if(it.type==="cancel") h+=`<div class="week-tag"><span class="badge" style="background:#fef2f2;color:#b91c1c;border-color:#fecaca">⛔ 휴강</span>${it.memo?`<div class="memo">${esc(it.memo)}</div>`:""}</div>`;
+      else if(it.type==="absent") h+=`<div class="week-tag"><span class="badge gray">🙅 결석</span>${it.memo?`<div class="memo">${esc(it.memo)}</div>`:""}</div>`;
+      else if(it.type==="self") h+=`<div class="week-tag"><span class="badge ${it.e.changed?"blue":"gray"}">🚗 개인픽업</span>${it.e.changed&&it.e.memo?`<div class="memo">${esc(it.e.memo)}</div>`:""}</div>`;
+      else h+=`<div style="margin-bottom:10px">
+          <div class="week-time">${fmtTime(it.time)}</div>
+          <div class="week-place">${esc(it.place)}</div>
+          ${it.detail?`<div class="week-detail">${esc(it.detail)}</div>`:""}
+          ${it.multi||it.e.changed?`<div class="week-tag"><span class="badge gray">${esc(it.session)}</span></div>`:""}
+          ${it.e.changed?`<div class="week-tag"><span class="badge blue">변경</span>${it.e.memo?`<div class="memo">${esc(it.e.memo)}</div>`:""}</div>`:""}
+          ${it.e.kind==="tent"?`<div class="week-tag"><span class="badge yellow">확인 필요</span></div>`:""}
         </div>`;
-      }
     });
-    html += `</div></div>`;
+    if(!off && r.games.length) h+=`<div class="week-tag"><span class="badge yellow">🏆 경기 · 유니폼 2벌</span></div>`;
+    h+=`</div></div>`;
   });
-  html += `</div>`;
-  document.getElementById("kidDetail").innerHTML = html;
+  $("kidDetail").innerHTML=h+`</div>`;
 }
-selectKid(kidNames[0]);
 
 /* ===== 정류장별 ===== */
-(function(){
-  const map = {}; // place -> [{day,time,kids}]
-  DAYS.forEach(d=>DATA[d].sessions.forEach(s=>s.stops.forEach(st=>{
-    map[st.place]=map[st.place]||[];
-    map[st.place].push({day:d, time:st.time, kids:st.kids.map(k=>kName(k)+(kTent(k)?"(?)":"")).join(", ")});
-  })));
-  const tbody = document.querySelector("#stopTable tbody");
+function renderStops(){
+  const f=($("stopFilter").value||"").trim();
+  const map={};
+  weekDates().forEach(d=>{
+    const r=computeDay(d);
+    r.sessions.forEach(s=>s.stops.forEach(st=>{
+      (map[st.place]=map[st.place]||[]).push({d, session:s.name, time:st.time, kids:st.kids});
+    }));
+  });
+  const tbody=document.querySelector("#stopTable tbody"); let h="";
   Object.keys(map).sort((a,b)=>a.localeCompare(b,"ko")).forEach(place=>{
-    map[place].forEach((row,i)=>{
-      const tr=document.createElement("tr");
-      tr.innerHTML = `${i===0?`<td rowspan="${map[place].length}" style="font-weight:700">${place}</td>`:""}
-        <td>${row.day}</td><td class="t">${row.time}</td><td class="kids">${row.kids}</td>`;
-      tbody.appendChild(tr);
+    let rows=map[place];
+    if(f && !place.includes(f)) rows=rows.filter(x=>x.kids.some(k=>k.name.includes(f)));
+    if(!rows.length) return;
+    rows.forEach((x,i)=>{
+      const detail=(S.stops[place]||{}).detail;
+      h+=`<tr>${i===0?`<td rowspan="${rows.length}" style="font-weight:700">${esc(place)}${detail?`<div class="week-detail">${esc(detail)}</div>`:""}</td>`:""}
+        <td>${mdw(x.d)}</td><td style="color:var(--muted)">${esc(x.session)}</td><td><span class="t">${fmtTime(x.time)}</span></td>
+        <td class="kids">${x.kids.map(k=>`<span class="${k.changed?"chg":""}" ${k.memo?`title="${esc(k.memo)}"`:""}>${esc(k.name)}${k.kind==="tent"?"(?)":""}${k.changed?"*":""}</span>`).join(", ")}</td></tr>`;
     });
   });
-})();
+  tbody.innerHTML=h||`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">해당하는 정류장이 없습니다.</td></tr>`;
+}
+$("stopFilter").addEventListener("input",renderStops);
 
 /* ===== 지도 ===== */
-let leafMap=null, mapLayer=null, routeLegend=null, mapDay="월";
-const mapTabsEl=document.getElementById("mapDayTabs");
-DAYS.forEach(d=>{
-  const b=document.createElement("button");
-  b.className="day-tab"+(d===mapDay?" active":"");
-  b.innerHTML=`<span class="dot" style="background:${DATA[d].uniform==='blue'?'#2563eb':'#ec4899'}"></span>${d}`;
-  b.onclick=()=>{mapDay=d; document.querySelectorAll("#mapDayTabs .day-tab").forEach(t=>t.classList.remove("active")); b.classList.add("active"); drawRoute();};
-  mapTabsEl.appendChild(b);
-});
+let leafMap=null, mapLayer=null, routeLegend=null;
 function initMap(){
-  if(leafMap){ setTimeout(()=>leafMap.invalidateSize(),50); return; }
-  leafMap = L.map("map").setView([37.644,127.077],14);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-    attribution:'&copy; OpenStreetMap', maxZoom:19
-  }).addTo(leafMap);
-  drawRoute();
+  if(typeof L==="undefined"){ $("map").innerHTML=`<div class="empty" style="height:100%"><b>지도를 불러오지 못했습니다</b>네트워크 상태를 확인해주세요.</div>`; return; }
+  if(!leafMap){
+    leafMap=L.map("map").setView([37.644,127.077],14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'&copy; OpenStreetMap',maxZoom:19}).addTo(leafMap);
+  }
+  setTimeout(()=>{ leafMap.invalidateSize(); drawRoute(); },50);
 }
 function drawRoute(){
   if(!leafMap) return;
   if(mapLayer) mapLayer.remove();
   if(routeLegend){ routeLegend.remove(); routeLegend=null; }
-  mapLayer = L.layerGroup().addTo(leafMap);
-  const d = DATA[mapDay];
-  const baseColor = d.uniform==="blue" ? "#2563eb" : "#db2777";
-  const lightColor = d.uniform==="blue" ? "#60a5fa" : "#f472b6";
-  const multi = d.sessions.length > 1;
-  const bounds=[];
-  d.sessions.forEach((s,si)=>{
-    const color = (multi && si===0) ? lightColor : baseColor;
-    const pts=[];
-    let order=1; // 회차별 번호 재시작
+  mapLayer=L.layerGroup().addTo(leafMap);
+  const r=computeDay(selDate);
+  $("mapTitle").textContent=`노선 지도 · ${mdw(selDate)}${r.cancelled?" 휴강":""}`;
+  const baseColor=r.cfg.uniform==="pink"?"#db2777":r.cfg.uniform==="blue"?"#2563eb":"#475569";
+  const lightColor=r.cfg.uniform==="pink"?"#f472b6":r.cfg.uniform==="blue"?"#60a5fa":"#94a3b8";
+  const multi=r.sessions.length>1, bounds=[];
+  r.sessions.forEach((s,si)=>{
+    const color=(multi&&si===0)?lightColor:baseColor;
+    const pts=[]; let order=1;
     s.stops.forEach(st=>{
-      const p = PLACES[st.place]; if(!p) return;
+      const p=S.stops[st.place]; if(!p||p.lat==null) return;
       pts.push([p.lat,p.lng]); bounds.push([p.lat,p.lng]);
-      const roundTag = multi ? `<span class="pin-round">${si+1}차</span>` : "";
-      const icon = L.divIcon({className:"", iconSize:[110,66], iconAnchor:[55,62],
-        html:`<div class="pin-wrap">
-          <div class="pin-badge" style="background:${color}">${roundTag}<span class="pin-num">${order}</span><span class="pin-time">${st.time}</span></div>
-          <div class="pin-stem"></div>
-          <div class="pin-ball">⚽</div>
-        </div>`});
-      L.marker([p.lat,p.lng],{icon, zIndexOffset:(si*10+order)*-10}).addTo(mapLayer)
-        .bindPopup(`<b>${multi?`[${si+1}차] `:""}${order}. ${st.place}</b><br>⏰ ${st.time} (${s.name})<br>👦 ${st.kids.map(k=>kName(k)+(kTent(k)?"(?)":"")).join(", ")}`);
+      const roundTag=multi?`<span class="pin-round">${si+1}차</span>`:"";
+      const hit=currentKid && st.kids.some(k=>k.name===currentKid);
+      const icon=L.divIcon({className:"",iconSize:[110,66],iconAnchor:[55,62],
+        html:`<div class="pin-wrap"><div class="pin-badge" style="background:${color}${hit?";outline:3px solid #0f172a":""}">${roundTag}<span class="pin-num">${order}</span><span class="pin-time">${fmtTime(st.time)}</span></div><div class="pin-stem"></div><div class="pin-ball">⚽</div></div>`});
+      L.marker([p.lat,p.lng],{icon,zIndexOffset:hit?1000:(si*10+order)*-10}).addTo(mapLayer)
+        .bindPopup(`<b>${multi?`[${si+1}차] `:""}${order}. ${esc(st.place)}</b>${st.detail?` · ${esc(st.detail)}`:""}<br>⏰ ${fmtTime(st.time)} (${esc(s.name)})<br>👦 ${st.kids.map(k=>esc(k.name)+(k.kind==="tent"?"(?)":"")+(k.changed?"*":"")).join(", ")}`);
       order++;
     });
-    if(pts.length>1) L.polyline(pts,{color, weight:4, opacity:.6, dashArray: si===0&&multi ? null : "8 8"}).addTo(mapLayer);
+    if(pts.length>1) L.polyline(pts,{color,weight:4,opacity:.6,dashArray:si===0&&multi?null:"8 8"}).addTo(mapLayer);
   });
-  // 회차 범례
   if(multi){
-    const legend = L.control({position:"bottomleft"});
-    legend.onAdd = function(){
-      const div = L.DomUtil.create("div","route-legend");
-      div.innerHTML = d.sessions.map((s,si)=>{
-        const c = si===0 ? lightColor : baseColor;
-        return `<div class="legend-row"><span class="legend-line" style="background:${c}"></span><b>${si+1}차</b>&nbsp;${s.name} <span class="legend-time">${s.stops[0].time} ~ ${s.stops[s.stops.length-1].time}</span></div>`;
-      }).join("");
+    const legend=L.control({position:"bottomleft"});
+    legend.onAdd=function(){
+      const div=L.DomUtil.create("div","route-legend");
+      div.innerHTML=r.sessions.map((s,si)=>`<div class="legend-row"><span class="legend-line" style="background:${si===0?lightColor:baseColor}"></span><b>${si+1}차</b>&nbsp;${esc(s.name)} <span class="legend-time">${fmtTime(s.stops[0].time)} ~ ${fmtTime(s.stops[s.stops.length-1].time)}</span></div>`).join("");
       return div;
     };
-    legend.addTo(leafMap);
-    routeLegend = legend;
+    legend.addTo(leafMap); routeLegend=legend;
   }
   if(bounds.length) leafMap.fitBounds(bounds,{padding:[52,52]});
 }
 
-/* ===== 계좌 복사 ===== */
-function copyAccount(btn){
-  const text = "농협 351-0885-292793 태풍축구클럽";
-  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(()=>{
-    btn.textContent="복사 완료 ✓"; setTimeout(()=>btn.textContent="계좌 복사",1600);
-  }).catch(()=>{ prompt("아래 내용을 복사하세요", text); });
+/* ===== 이름 검색 ===== */
+let hlIdx=-1;
+const searchEl=$("kidSearch"), suggestEl=$("suggest");
+function kidSummary(n){
+  const r=computeDay(selDate); let s="";
+  r.sessions.forEach(se=>se.stops.forEach(st=>{ if(st.kids.some(k=>k.name===n)) s=`${r.wd} ${fmtTime(st.time)} ${st.place}`; }));
+  if(!s && r.self.some(e=>e.name===n)) s=`${r.wd} 개인픽업`;
+  if(!s && r.absent.some(a=>a.name===n)) s=`${r.wd} 결석`;
+  return s||`${r.wd} 탑승 없음`;
 }
+function renderSuggest(){
+  const q=searchEl.value.trim();
+  if(!q){ closeSuggest(); return; }
+  const list=S.kidNames.filter(n=>n.includes(q)).slice(0,10);
+  hlIdx=list.length?0:-1;
+  suggestEl.innerHTML=list.length?list.map((n,i)=>`<button data-name="${esc(n)}" class="${i===0?"hl":""}"><span>${esc(n)}</span><small>${esc(kidSummary(n))}</small></button>`).join("")
+    :`<div style="padding:10px 12px;color:var(--muted);font-size:13px">‘${esc(q)}’ 이름이 없습니다</div>`;
+  suggestEl.classList.add("open");
+  suggestEl.querySelectorAll("button").forEach(b=>b.onmousedown=ev=>{ ev.preventDefault(); goKid(b.dataset.name); });
+}
+function closeSuggest(){ suggestEl.classList.remove("open"); }
+searchEl.addEventListener("input",renderSuggest);
+searchEl.addEventListener("focus",renderSuggest);
+searchEl.addEventListener("blur",()=>setTimeout(closeSuggest,120));
+searchEl.addEventListener("keydown",e=>{
+  const btns=[...suggestEl.querySelectorAll("button")];
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); if(!btns.length) return; hlIdx=(hlIdx+(e.key==="ArrowDown"?1:-1)+btns.length)%btns.length; btns.forEach((b,i)=>b.classList.toggle("hl",i===hlIdx)); }
+  else if(e.key==="Enter"){ if(btns[hlIdx]) goKid(btns[hlIdx].dataset.name); }
+  else if(e.key==="Escape") closeSuggest();
+});
+
+/* ===== 관리자 ===== */
+function renderAdmin(){
+  const dates=weekDates();
+  const appliedRows=[];
+  dates.forEach(d=>computeDay(d).applied.forEach(c=>appliedRows.push({d,c})));
+  const errs=S.issues.filter(i=>i.lv==="err").length, warns=S.issues.length-errs;
+  $("adminStats").innerHTML=[
+    ["데이터 출처", {sheet:"구글시트",cache:"시트 캐시",embedded:"내장 데이터"}[S.source]+(IS_DEMO?" + 데모":"")],
+    ["아이 / 정류장", `${S.kidNames.length} / ${Object.keys(S.stops).length}`],
+    ["이번 주 변경", `${appliedRows.length}건`],
+    ["입력 오류 / 주의", `${errs} / ${warns}`]
+  ].map(([k,v])=>`<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:${String(v).length>8?"15px":"20px"}">${esc(v)}</div></div>`).join("");
+  $("adminIssues").innerHTML = S.issues.length ? S.issues.map(i=>`<div class="issue"><span class="badge ${i.lv==="err"?"pink":"yellow"}">${i.lv==="err"?"오류":"주의"}</span><span><b>${esc(i.tab)}</b> ${i.row!=="-"?esc(i.row)+"행":""} · ${esc(i.msg)}</span></div>`).join("")
+    : `<div style="color:var(--green);font-weight:600;font-size:13.5px">✓ 문제 없음</div>`;
+  if(S.loadNote) $("adminIssues").insertAdjacentHTML("afterbegin",`<div class="issue"><span class="badge pink">연결</span><span>구글시트 불러오기 실패: ${esc(S.loadNote)} → ${S.source==="cache"?"마지막 캐시":"내장 데이터"} 사용 중</span></div>`);
+  document.querySelector("#appliedTable tbody").innerHTML = appliedRows.length ? appliedRows.map(({d,c})=>`<tr><td>${mdw(d)}</td><td>${esc(c.name||"전체")}</td><td><b>${esc(c.type)}</b></td><td>${esc(changeText(c))}</td><td style="color:var(--muted)">${esc(c.memo)}</td><td style="color:var(--soft)">${esc(c.row)}</td></tr>`).join("")
+    : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">선택한 주에 적용되는 변경이 없습니다.</td></tr>`;
+  $("noticeText").value=buildNotice(dates);
+}
+function buildNotice(dates){
+  const link=location.origin+location.pathname;
+  let t=`[태풍축구클럽 픽업 안내] ${mdw(dates[0])} ~ ${mdw(dates[4])}\n`;
+  let any=false;
+  dates.forEach(d=>{
+    const r=computeDay(d); if(!r.applied.length) return; any=true;
+    t+=`\n■ ${mdw(d)}\n`;
+    if(r.cancelled) t+=`- 휴강${r.cancelled.memo?` (${r.cancelled.memo})`:""}\n`;
+    r.applied.filter(c=>c.type==="휴강"&&c.session).forEach(c=>t+=`- ${c.session} 휴강${c.memo?` (${c.memo})`:""}\n`);
+    r.games.forEach(g=>t+=`- 경기일 · 유니폼 2벌 지참${g.memo?` (${g.memo})`:""}\n`);
+    if(!r.cancelled) r.applied.filter(c=>!GLOBAL_TYPES.includes(c.type)).forEach(c=>t+=`- ${c.name}: ${changeText(c)}${c.memo?` (${c.memo})`:""}\n`);
+  });
+  if(!any) t+=`\n이번 주는 기본 시간표대로 운행합니다.\n`;
+  t+=`\n이름 검색으로 우리 아이 탑승 시간·장소 확인 👉 ${link}`;
+  return t;
+}
+function copyText(text, btn, label){
+  (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>{
+    btn.textContent="복사 완료 ✓"; setTimeout(()=>btn.textContent=label,1600);
+  }).catch(()=>prompt("아래 내용을 복사하세요",text));
+}
+function copyNotice(btn){ copyText($("noticeText").value, btn, "공지문 복사"); }
+function copyAccount(btn){ copyText("농협 351-0885-292793 태풍축구클럽", btn, "계좌 복사"); }
+async function reloadData(){ await loadData(); renderStatus(); renderAll(); }
+
+/* ===== 렌더 ===== */
+function renderStatus(){
+  const t=S.loadedAt?`${S.loadedAt.getHours()}:${String(S.loadedAt.getMinutes()).padStart(2,"0")}`:"";
+  const map={sheet:["","실시간 시트 반영 · "+t],cache:["warn","시트 연결 실패 · 마지막 저장본"],embedded:[SHEET?"warn":"","기본 시간표 기준"]};
+  const [cls,txt]=map[S.source]||["warn",""];
+  $("dataStatus").innerHTML=`<span class="dot ${cls}"></span>${txt}${IS_DEMO?" · 데모 변경 포함":""}`;
+}
+function renderCurrent(){
+  if(currentView==="days") renderDay();
+  else if(currentView==="kids"){ renderKidGrid(); renderKidDetail(); }
+  else if(currentView==="stops") renderStops();
+  else if(currentView==="map") initMap();
+  else if(currentView==="admin") renderAdmin();
+}
+function renderAll(){ renderWeekbar(); renderCurrent(); }
+
+(async function boot(){
+  if(IS_ADMIN) $("adminNav").style.display="";
+  initDate();
+  await loadData();
+  renderStatus();
+  const kid=params.get("kid");
+  if(kid && S.kidNames.includes(kid)) goKid(kid);
+  else showView(params.get("view")||"days");
+})();
 </script>
 </body>
 </html>
