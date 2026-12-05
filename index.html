@@ -1228,7 +1228,7 @@ function showView(v){
   currentView=v;
   document.body.classList.toggle("sk", v!=="admin");
   document.querySelectorAll(".nav-btn").forEach(b=>{ b.classList.toggle("active",b.dataset.view===v); if(b.dataset.view===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
-  try{ const u=new URL(location.href); if(v==="days") u.searchParams.delete("view"); else u.searchParams.set("view",v); if(v==="kids"&&currentKid) u.searchParams.set("kid",currentKid); history.replaceState(null,"",u); }catch(e){}
+  try{ const u=new URL(location.href); if(v==="days") u.searchParams.delete("view"); else u.searchParams.set("view",v); if(v==="kids"&&currentKid) u.searchParams.set("kid",currentKid); else if(v!=="kids") u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){}
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
   $("weekbar").style.display = v==="info" ? "none" : "";
   renderWeekbar();
