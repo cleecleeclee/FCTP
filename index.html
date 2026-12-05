@@ -1661,7 +1661,7 @@ function renderEdStops(el){
   const rows=objs("정류장");
   const noXY=rows.filter(r=>!r["위도"]||!r["경도"]).length;
   el.innerHTML=`<div class="ed-toolbar"><span class="muted">${rows.length}곳 · 좌표 없음 ${noXY}곳</span>
-      <span style="flex:1"></span>${sugCount(rows)?`<button class="btn" onclick="fillSuggestXY()">📌 추천 좌표 채우기 (${sugCount(rows)}곳)</button>`:""}<button class="btn primary" onclick="addStop()">+ 정류장 추가</button></div>
+      <span style="flex:1"></span>${dupList(rows).length?`<button class="btn" onclick="mergeDupStops()">🔗 중복 정류장 합치기 (${dupList(rows).length}건)</button>`:""}${sugCount(rows)?`<button class="btn" onclick="fillSuggestXY()">📌 추천 좌표 채우기 (${sugCount(rows)}곳)</button>`:""}<button class="btn primary" onclick="addStop()">+ 정류장 추가</button></div>
     <p class="muted" style="margin:0 0 10px">이름을 바꾸면 노선·명단·변경에 쓰인 이름도 함께 바뀝니다. 다른 정류장과 같은 이름으로 바꾸면 <b>하나로 합쳐집니다</b> (표기가 다른 같은 장소 정리용).</p>
     <div class="table-wrap"><table class="ed-table"><thead><tr><th>정류장</th><th>상세위치</th><th>위도</th><th>경도</th><th>사용</th><th></th></tr></thead><tbody>
     ${rows.map((r,i)=>{ const ref=stopRefs(r["정류장"]); const no=!r["위도"]||!r["경도"];
@@ -1694,6 +1694,36 @@ function fillSuggestXY(){
   if(!done.length) return toast("채울 정류장이 없습니다");
   setObjs("정류장",rows); applyDraft();
   alert(`${done.length}곳에 추천 좌표를 채웠습니다 (아직 저장 전).\n\n${done.join("\n")}\n\n‘추정·확인 필요’ 항목은 [📍 지도에서 지정]으로 위치를 확인한 뒤 [시트에 저장]을 눌러주세요.`);
+}
+/* 표기만 다른 같은 장소 → 대표 이름 (노선·명단 사용 횟수가 많은 쪽 기준) */
+const STOP_MERGE = {
+  "현무 검도관":"현무검도",
+  "상계주공9단지상가":"상계주공9단지 상가",
+  "수암초":"수암초등학교",
+  "수암초 정문":"수암초등학교",
+};
+const dupList = rows => Object.entries(STOP_MERGE).filter(([a,b])=>rows.some(r=>r["정류장"]===a)&&rows.some(r=>r["정류장"]===b));
+function mergeDupStops(){
+  let rows=objs("정류장"); const list=dupList(rows); if(!list.length) return;
+  let route=objs("노선"), kids=objs("명단"), ch=objs("변경");
+  // 같은 요일·회차에 합칠 두 이름이 함께 있으면 중단 (정류장이 한 번에 두 번 생김)
+  for(const [a,b] of list){
+    const clash=route.find(r=>r["정류장"]===a&&route.some(x=>x!==r&&x["정류장"]===b&&x["요일"]===r["요일"]&&x["회차"]===r["회차"]));
+    if(clash) return alert(`${clash["요일"]}요일 ${clash["회차"]}에 ‘${a}’와 ‘${b}’가 함께 있어 자동으로 합칠 수 없습니다. 노선에서 먼저 정리해주세요.`);
+  }
+  const lines=list.map(([a,b])=>{ const f=stopRefs(a); return `· ${a} → ${b} (노선 ${f.route}곳 · 아이 ${f.roster}명)`; });
+  if(!confirm(`아래 정류장을 하나로 합칠까요? (저장 전 미리보기)\n\n${lines.join("\n")}`)) return;
+  for(const [a,b] of list){
+    route=route.map(r=>({...r,정류장:r["정류장"]===a?b:r["정류장"]}));
+    ch=ch.map(r=>({...r,정류장:r["정류장"]===a?b:r["정류장"]}));
+    kids=kids.map(k=>{ const o={...k}; DAYS.forEach(d=>{ o[d]=(o[d]||"").split(/\s*\/\s*/).filter(Boolean).map(t=>{ const m=t.match(/^([^@?？]+)(.*)$/); return m&&m[1].trim()===a?b+m[2]:t; }).join(" / "); }); return o; });
+    const s=rows.find(r=>r["정류장"]===a), t=rows.find(r=>r["정류장"]===b);
+    if(!t["위도"]&&s["위도"]){ t["위도"]=s["위도"]; t["경도"]=s["경도"]; }
+    if(!t["상세위치"]&&s["상세위치"]) t["상세위치"]=s["상세위치"];
+    rows=rows.filter(r=>r!==s);
+  }
+  setObjs("정류장",rows); setObjs("노선",route); setObjs("명단",kids); setObjs("변경",ch);
+  applyDraft(); toast(`${list.length}건 합쳤습니다 · [시트에 저장]을 눌러주세요`);
 }
 function setStop(i,k,v){ const rows=objs("정류장"); rows[i][k]=v.trim(); setObjs("정류장",rows); applyDraft(); }
 function addStop(){
