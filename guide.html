@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>태풍축구클럽 픽업 노선 · 사용 가이드</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Saira+Condensed:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* Hallmark · shape: document · genre: editorial · theme: Sport (same tokens as index.html) · redesign: full
- * nav: kept (anchor sidebar) · signature: ruled sheets, numbered steps on ink squares, volt only under ink · axes: light/display-condensed/chromatic-volt · posture: restrained · v2.0.0 */
+ * nav: tabs (overview first, details behind tabs) · signature: three-lane workflow diagram, admin in ink, parent outcome in volt · axes: light/display-condensed/chromatic-volt · posture: restrained · v2.0.0 */
 /* Hallmark · waive 37 · Pretendard carries every Korean glyph of the guide (정류장, 명단, 노선), Saira, Albert Sans and JetBrains Mono carry no Hangul · without it Korean text beside the Apps Script and PDF labels renders in a system face */
 :root {
   color-scheme: light;
@@ -34,22 +34,14 @@ body { background: var(--color-paper); color: var(--color-ink); font: 400 var(--
 ::selection { background: var(--color-accent); color: var(--color-ink); }
 .skip-link { position: absolute; left: var(--space-sm); top: -100px; z-index: 10; padding: var(--space-xs) var(--space-md); background: var(--color-ink); color: var(--color-paper); border-radius: var(--radius-card); text-decoration: none; font-size: var(--text-sm); }
 .skip-link:focus { top: var(--space-sm); }
-.layout { display: flex; min-height: 100vh; }
-aside { width: 240px; position: fixed; inset: 0 auto 0 0; overflow-y: auto; padding: var(--space-lg) var(--space-sm); background: var(--color-paper-2); border-right: var(--rule-bar) solid var(--color-rule-2); }
-.logo { display: flex; align-items: center; gap: var(--space-sm); padding: 0 var(--space-xs) var(--space-md); margin-bottom: var(--space-xs); border-bottom: var(--rule-hair) solid var(--color-rule); }
+main { max-width: 1120px; margin: 0 auto; padding: var(--space-xl) var(--space-xl) var(--space-2xl); }
+.brand { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-lg); font: 500 var(--text-sm)/1.3 var(--font-body); color: var(--color-ink-2); }
 .logo-mark { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); font: var(--display-weight) var(--text-sm)/1 var(--font-kr); }
-.logo b { display: block; font: var(--display-weight) var(--text-md)/1.2 var(--font-kr); }
-.logo span { font-size: var(--text-xs); color: var(--color-muted); }
-.nav-label { padding: var(--space-sm) var(--space-xs) var(--space-2xs); font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-muted); }
-aside a { display: flex; align-items: center; min-height: 36px; padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-card); color: var(--color-ink-2); text-decoration: none; font-size: var(--text-sm); transition: background-color var(--dur-micro) var(--ease-out); }
-aside a:hover { background: var(--color-paper-3); color: var(--color-ink); }
-aside a.active { background: var(--color-accent); color: var(--color-accent-ink); }
-main { margin-left: 240px; flex: 1; min-width: 0; max-width: 1080px; padding: var(--space-xl) var(--space-xl) var(--space-2xl); }
+.hrow { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--space-md); justify-content: space-between; }
 main:focus { outline: 0; }
-header { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--space-md); padding-bottom: var(--space-md); border-bottom: var(--rule-bar) solid var(--color-ink); }
+header { padding-bottom: var(--space-md); }
 header h1 { font: var(--display-weight) var(--text-3xl)/1.05 var(--font-kr); letter-spacing: -0.015em; }
 header p { margin-top: var(--space-xs); max-width: 60ch; color: var(--color-ink-2); }
-header .spacer { flex: 1; }
 .actions { display: flex; gap: var(--space-xs); }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: var(--space-xs) var(--space-md); border: var(--rule-bar) solid var(--color-ink); border-radius: var(--radius-card); background: transparent; color: var(--color-ink); font: 500 var(--text-sm)/1.2 var(--font-body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
 .btn:hover { background: var(--color-paper-3); }
@@ -95,26 +87,62 @@ code, kbd { padding: 0 var(--space-2xs); border: var(--rule-hair) solid var(--co
 .callout.warn { border-left-color: var(--color-warn); }
 .callout.danger { border-left-color: var(--color-error); }
 .callout.danger b:first-child { color: var(--color-error); }
-.flow { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0; border-top: var(--rule-bar) solid var(--color-rule-2); border-bottom: var(--rule-hair) solid var(--color-rule); }
-.flow .card { flex: 1; min-width: 150px; padding: var(--space-md) var(--space-sm); border-top: 0; border-left: var(--rule-hair) solid var(--color-rule); }
-.flow .card:first-child { border-left: 0; padding-left: 0; }
-.flow .card b { font: 700 var(--text-md)/1.3 var(--font-kr); }
-.flow .card small { display: block; margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
-.flow .num { display: block; margin-bottom: var(--space-2xs); font: var(--display-weight) var(--text-2xl)/1 var(--font-display); color: var(--color-ink); }
-.flow .card.on .num { display: inline-block; padding: 0 var(--space-2xs); background: var(--color-accent); border-radius: 2px; }
 .muted { color: var(--color-muted); }
+/* tabs */
+.tabs { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; background: var(--color-paper); border-top: var(--rule-bar) solid var(--color-ink); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.tabs [role="tab"] { min-height: 48px; padding: var(--space-xs) var(--space-lg); border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: transparent; color: var(--color-ink-2); font: 500 var(--text-md)/1.2 var(--font-body); cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+.tabs [role="tab"]:hover { background: var(--color-paper-3); color: var(--color-ink); }
+.tabs [role="tab"][aria-selected="true"] { color: var(--color-ink); font-weight: 700; border-bottom-color: var(--color-ink); }
+.tabs [role="tab"]:focus-visible { outline-offset: -3px; }
+.panel > section:first-child, .panel > .print-only + section { margin-top: var(--space-xl); }
+.print-only { display: none; }
+/* diagram */
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); margin-bottom: var(--space-sm); font-size: var(--text-xs); color: var(--color-ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.legend i { width: 18px; height: 12px; border-radius: 2px; border: var(--rule-bar) solid var(--color-ink); }
+.legend .lg-admin { background: var(--color-paper); }
+.legend .lg-sys { background: var(--color-paper-3); border-style: dashed; border-color: var(--color-rule-2); }
+.legend .lg-parent { background: var(--color-accent); }
+.legend .lg-dec { width: 12px; height: 12px; background: var(--color-paper); border-color: var(--color-warn); transform: rotate(45deg); }
+.diagram-wrap { overflow-x: auto; border-top: var(--rule-bar) solid var(--color-rule-2); border-bottom: var(--rule-bar) solid var(--color-rule-2); }
+.diagram { display: block; width: 100%; min-width: 860px; height: auto; font-family: var(--font-kr); }
+.diagram .lane { fill: var(--color-paper); }
+.diagram .lane.alt { fill: var(--color-paper-2); }
+.diagram .lane-rule { stroke: var(--color-rule); stroke-width: 1; }
+.diagram .lane-t { font: 800 15px var(--font-kr); fill: var(--color-ink); }
+.diagram .ln { fill: none; stroke: var(--color-ink); stroke-width: 2; }
+.diagram .ln.dash { stroke: var(--color-warn); stroke-dasharray: 6 5; }
+.diagram .ah { fill: var(--color-ink); }
+.diagram .lbl { font: 500 12px var(--font-kr); fill: var(--color-ink-2); }
+.diagram .n rect, .diagram .n path { stroke-width: 2; }
+.diagram .admin rect { fill: var(--color-paper); stroke: var(--color-ink); }
+.diagram .sys rect { fill: var(--color-paper-3); stroke: var(--color-rule-2); stroke-dasharray: 5 4; }
+.diagram .parent rect { fill: var(--color-accent); stroke: var(--color-ink); }
+.diagram .dec path { fill: var(--color-paper); stroke: var(--color-warn); }
+.diagram .nt { font: 800 15px var(--font-kr); fill: var(--color-ink); text-anchor: middle; }
+.diagram .nt.sm { font-size: 13px; }
+.diagram .ns { font: 500 11.5px var(--font-kr); fill: var(--color-ink-2); text-anchor: middle; }
+/* summary tables */
+table.sum td.st { font: var(--display-weight) var(--text-lg)/1.2 var(--font-kr); color: var(--color-ink); white-space: nowrap; }
+.who { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-xs); border-radius: 2px; font: 500 var(--text-xs)/1.3 var(--font-body); white-space: nowrap; }
+.w-admin { background: var(--color-ink); color: var(--color-paper); }
+.w-parent { background: var(--color-accent); color: var(--color-accent-ink); }
+td.yes { color: var(--color-ink); font-weight: 700; white-space: nowrap; }
+td.no { color: var(--color-error); font-weight: 500; }
+
 footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); font-size: var(--text-xs); }
 @media (max-width: 860px) {
-  aside { display: none; }
-  main { margin-left: 0; padding: var(--space-lg) var(--space-md) var(--space-xl); }
+  main { padding: var(--space-lg) var(--space-md) var(--space-xl); }
+  .tabs [role="tab"] { flex: 1 1 auto; padding: var(--space-xs) var(--space-sm); font-size: var(--text-sm); }
   header h1 { font-size: var(--text-2xl); }
   .g2, .g3 { grid-template-columns: 1fr; }
-  .flow .card { flex-basis: 100%; border-left: 0; padding-left: 0; border-top: var(--rule-hair) solid var(--color-rule); }
-  .flow .card:first-child { border-top: 0; }
 }
 @media print {
-  aside, .no-print, .skip-link { display: none !important; }
-  main { margin-left: 0; padding: 0; max-width: none; }
+  .no-print, .skip-link { display: none !important; }
+  .panel[hidden] { display: block !important; }
+  .print-only { display: block; }
+  main { padding: 0; max-width: none; }
+  .diagram { min-width: 0; }
   section { break-inside: avoid-page; margin-top: var(--space-xl); }
   body { background: var(--color-paper); }
 }
@@ -122,40 +150,114 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-<div class="layout">
-<aside aria-label="가이드 목차">
-  <div class="logo"><div class="logo-mark">태풍</div><div><b>픽업 노선 가이드</b><span>태풍축구클럽</span></div></div>
-  <div class="nav-label">시작</div>
-  <a href="#urls">주소 2개</a>
-  <a href="#flow">기본 흐름</a>
-  <div class="nav-label">관리자</div>
-  <a href="#login">로그인, 저장</a>
-  <a href="#tasks">상황별 처리</a>
-  <a href="#rules">명단 입력 규칙</a>
-  <a href="#stops">정류장, 좌표</a>
-  <a href="#notice">공지 올리기</a>
-  <div class="nav-label">보호자</div>
-  <a href="#parents">보호자 사용법</a>
-  <div class="nav-label">운영</div>
-  <a href="#ops">운영, 보안</a>
-  <a href="#trouble">문제 해결</a>
-  <a href="#todo">남은 정리 항목</a>
-</aside>
-
 <main id="main" tabindex="-1">
 <header>
-  <div>
-    <h1>픽업 노선 사용 가이드</h1>
-    <p>관리자는 <b>관리자 화면에서 수정 → 시트에 저장</b>, 보호자는 <b>단톡방 링크에서 이름 검색</b>. 이 두 가지가 전부입니다.</p>
+  <div class="brand"><div class="logo-mark">태풍</div><span>태풍축구클럽 선수반 픽업</span></div>
+  <div class="hrow">
+    <div>
+      <h1>픽업 노선 사용 가이드</h1>
+      <p>관리자는 <b>고치고, 저장하고, 공지</b>. 보호자는 <b>링크에서 이름 검색</b>.</p>
+    </div>
+    <div class="actions no-print"><a class="btn" href="guide.html" download="태풍축구클럽_픽업노선_사용가이드.html">다운로드</a>
+    <button class="btn primary" onclick="print()">인쇄 / PDF</button></div>
   </div>
-  <div class="spacer"></div>
-  <div class="actions no-print"><a class="btn" href="guide.html" download="태풍축구클럽_픽업노선_사용가이드.html">다운로드</a>
-  <button class="btn primary" onclick="print()">인쇄 / PDF</button></div>
 </header>
 
-<!-- 주소 -->
+<div class="tabs no-print" role="tablist" aria-label="가이드 구분">
+  <button role="tab" id="tab-overview" aria-controls="p-overview" aria-selected="true">한눈에 보기</button>
+  <button role="tab" id="tab-admin" aria-controls="p-admin" aria-selected="false" tabindex="-1">관리자 상세</button>
+  <button role="tab" id="tab-parents" aria-controls="p-parents" aria-selected="false" tabindex="-1">보호자</button>
+  <button role="tab" id="tab-ops" aria-controls="p-ops" aria-selected="false" tabindex="-1">운영·문제해결</button>
+</div>
+
+<div class="panel" role="tabpanel" id="p-overview" aria-labelledby="tab-overview">
+
+<section id="diagram">
+  <h2>전체 흐름</h2>
+  <p class="lead">관리자가 고치고 저장하면, 보호자는 같은 링크에서 새로고침만 하면 됩니다. 공지문만 사람이 확인하고 올립니다.</p>
+  <div class="legend" aria-hidden="true"><span><i class="lg-admin"></i>관리자 작업</span><span><i class="lg-sys"></i>자동 처리</span><span><i class="lg-parent"></i>보호자에게 보임</span><span><i class="lg-dec"></i>확인 지점</span></div>
+  <div class="diagram-wrap" tabindex="0" role="region" aria-label="워크플로 도식, 아래 요약표와 같은 내용">
+  <svg class="diagram" viewBox="0 0 1060 430" role="img" aria-labelledby="dgT dgD">
+    <title id="dgT">픽업 노선 운영 워크플로</title>
+    <desc id="dgD">1 관리자 로그인, 2 탭에서 수정, 3 내 화면 미리보기, 4 시트에 저장, 5 구글시트 기록, 6 입력 검사 오류 0건인지 확인, 아니면 2로 돌아감, 7 공지문 복사와 사실 확인, 8 보호자 화면 자동 갱신, 9 단톡방 공지 받음, 10 이름 검색으로 우리 아이 시간표 확인.</desc>
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs>
+    <!-- lanes -->
+    <rect class="lane" x="0" y="30" width="1060" height="130"/>
+    <rect class="lane alt" x="0" y="160" width="1060" height="120"/>
+    <rect class="lane" x="0" y="280" width="1060" height="130"/>
+    <text class="lane-t" x="16" y="100">관리자</text>
+    <text class="lane-t" x="16" y="225">자동</text>
+    <text class="lane-t" x="16" y="350">보호자</text>
+    <line class="lane-rule" x1="88" y1="30" x2="88" y2="410"/>
+    <!-- loop back: 6 no -> 2 -->
+    <path class="ln dash" d="M640 62 V14 H245 V62" marker-end="url(#ar)"/>
+    <text class="lbl" x="440" y="10">아니오: 오류 고치러 ②로</text>
+    <!-- edges -->
+    <path class="ln" d="M232 95 H244" marker-end="url(#ar)"/>
+    <path class="ln" d="M310 128 V188" marker-end="url(#ar)"/>
+    <path class="ln" d="M376 95 H404" marker-end="url(#ar)"/>
+    <path class="ln" d="M470 128 V188" marker-end="url(#ar)"/>
+    <path class="ln" d="M536 95 H580" marker-end="url(#ar)"/>
+    <text class="lbl" x="770" y="84">예</text>
+    <path class="ln" d="M700 95 H760" marker-end="url(#ar)"/>
+    <path class="ln" d="M536 220 H900" marker-end="url(#ar)"/>
+    <text class="lbl" x="600" y="212">시트를 바로 읽음</text>
+    <path class="ln" d="M826 128 V308" marker-end="url(#ar)"/>
+    <text class="lbl bg" x="836" y="300">단톡방 게시</text>
+    <path class="ln" d="M966 252 V308" marker-end="url(#ar)"/>
+    <path class="ln" d="M892 341 H900" marker-end="url(#ar)"/>
+    <!-- nodes: admin -->
+    <g class="n admin"><rect x="100" y="62" width="132" height="66"/><text x="166" y="90" class="nt">① 로그인</text><text x="166" y="111" class="ns">?admin=1, 비밀번호</text></g>
+    <g class="n admin"><rect x="244" y="62" width="132" height="66"/><text x="310" y="90" class="nt">② 탭에서 수정</text><text x="310" y="111" class="ns">명단·변경·노선·정류장</text></g>
+    <g class="n admin"><rect x="404" y="62" width="132" height="66"/><text x="470" y="90" class="nt">④ 시트에 저장</text><text x="470" y="111" class="ns">상단 저장 바 버튼</text></g>
+    <g class="n dec"><path d="M640 52 L700 95 L640 138 L580 95 Z"/><text x="640" y="91" class="nt sm">⑥ 오류</text><text x="640" y="109" class="nt sm">0건?</text></g>
+    <g class="n admin"><rect x="760" y="62" width="132" height="66"/><text x="826" y="90" class="nt">⑦ 공지문 복사</text><text x="826" y="111" class="ns">읽고 사실 확인</text></g>
+    <!-- nodes: system -->
+    <g class="n sys"><rect x="244" y="188" width="132" height="66"/><text x="310" y="216" class="nt">③ 미리보기</text><text x="310" y="237" class="ns">저장 전, 내 화면만</text></g>
+    <g class="n sys"><rect x="404" y="188" width="132" height="66"/><text x="470" y="216" class="nt">⑤ 시트 기록</text><text x="470" y="237" class="ns">_저장기록 탭에 남음</text></g>
+    <g class="n sys"><rect x="900" y="188" width="132" height="66"/><text x="966" y="216" class="nt">⑧ 화면 갱신</text><text x="966" y="237" class="ns">새로고침하면 반영</text></g>
+    <!-- nodes: parent -->
+    <g class="n parent"><rect x="760" y="308" width="132" height="66"/><text x="826" y="336" class="nt">⑨ 공지 받음</text><text x="826" y="357" class="ns">변경사항 + 링크</text></g>
+    <g class="n parent"><rect x="900" y="308" width="132" height="66"/><text x="966" y="336" class="nt">⑩ 이름 검색</text><text x="966" y="357" class="ns">우리 아이 시간표</text></g>
+  </svg>
+  </div>
+</section>
+
+<section id="summary">
+  <h2>단계별 요약</h2>
+  <p class="lead">누가, 어디서, 무엇을 하면, 누구에게 어떻게 보이는지.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="단계별 요약 표"><table class="sum">
+    <thead><tr><th>단계</th><th>누가</th><th>어디서</th><th>무엇을</th><th>결과: 누구에게 어떻게 보이나</th></tr></thead>
+    <tbody>
+      <tr><td class="st">①</td><td><span class="who w-admin">관리자</span></td><td>관리자 주소 <code>?admin=1</code></td><td>비밀번호로 로그인</td><td>편집 탭이 열림. <b>관리자에게만</b> 보임</td></tr>
+      <tr><td class="st">②③</td><td><span class="who w-admin">관리자</span></td><td>명단, 날짜별 변경, 노선, 정류장 탭</td><td>수정</td><td><b>관리자 본인 화면</b>에만 미리보기. 보호자에게는 아직 안 보임</td></tr>
+      <tr><td class="st">④⑤</td><td><span class="who w-admin">관리자</span></td><td>상단 저장 바</td><td><span class="ui dark">시트에 저장</span></td><td>구글시트에 기록, <code>_저장기록</code>에 남음. <b>보호자 화면은 새로고침하면 반영</b></td></tr>
+      <tr><td class="st">⑥</td><td><span class="who w-admin">관리자</span></td><td>현황·공지 탭</td><td>입력 검사 오류 0건 확인</td><td>오류가 있으면 ②로 돌아가 수정</td></tr>
+      <tr><td class="st">⑦</td><td><span class="who w-admin">관리자</span></td><td>현황·공지 탭</td><td><span class="ui">공지문 복사</span> → 직접 읽고 확인 → 단톡방 게시</td><td>보호자가 단톡방에서 <b>이번 주 변경사항과 링크</b>를 받음</td></tr>
+      <tr><td class="st">⑨⑩</td><td><span class="who w-parent">보호자</span></td><td>보호자 주소 (단톡방 링크)</td><td>아이 이름 검색, 링크 즐겨찾기</td><td>요일별 <b>탑승 시간, 정류장</b>, 그날 변경·결석·휴강 표시</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="effects">
+  <h2>무엇을 바꾸면, 보호자 화면에 어떻게</h2>
+  <p class="lead">공지문에 자동으로 안 들어가는 변경은 관리자가 공지문에 직접 적어야 합니다.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="무엇을 바꾸면, 보호자 화면에 어떻게 표"><table class="sum">
+    <thead><tr><th>상황</th><th>관리자 탭</th><th>보호자 화면</th><th>자동 공지문</th></tr></thead>
+    <tbody>
+      <tr><td><b>신규 등록</b></td><td>명단</td><td><span class="tag t-green">신규 등록</span> 또는 <span class="tag t-green">○부터 탑승</span></td><td class="yes">포함</td></tr>
+      <tr><td><b>정기 시간표 변경</b></td><td>명단</td><td><span class="tag t-blue">○ 일정 변경</span> (2주간)</td><td class="yes">포함</td></tr>
+      <tr><td><b>그날만 장소, 시간, 개인픽업, 추가탑승</b></td><td>날짜별 변경</td><td>그날만 <span class="tag t-blue">변경</span>, 노선표에서 이름 검은 바탕</td><td class="yes">포함</td></tr>
+      <tr><td><b>결석</b></td><td>날짜별 변경</td><td>그날 <span class="tag t-gray">결석</span></td><td class="yes">포함</td></tr>
+      <tr><td><b>휴강, 경기</b></td><td>날짜별 변경</td><td>그날 상단 안내 (<span class="tag t-red">휴강</span>, 경기일은 유니폼 2벌)</td><td class="yes">포함</td></tr>
+      <tr><td><b>정류장 도착 시간 변경</b></td><td>노선</td><td>그 정류장 아이 전원의 시간이 바뀜 (표시 없음)</td><td class="no">미포함: 공지문에 직접 추가</td></tr>
+      <tr><td><b>휴원, 퇴원</b></td><td>명단</td><td>노선에서 빠짐</td><td class="no">미포함</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
 <section id="urls">
-  <h2>주소 2개</h2>
+  <h2>주소</h2>
   <p class="lead">같은 페이지입니다. 뒤에 <code>?admin=1</code>이 붙으면 관리자 화면이 열립니다.</p>
   <div class="grid g2">
     <div class="card">
@@ -170,22 +272,10 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
     </div>
   </div>
 </section>
+</div>
 
-<!-- 흐름 -->
-<section id="flow">
-  <h2>기본 흐름</h2>
-  <p class="lead">구글시트를 직접 열 필요가 없습니다. 시트는 저장소 역할만 합니다.</p>
-  <div class="flow">
-    <div class="card"><span class="num">01</span><b>수정</b><small>관리자 화면 탭에서 편집</small></div>
-    <div class="card"><span class="num">02</span><b>미리보기</b><small>저장 전에도 화면 전체에 바로 반영</small></div>
-    <div class="card"><span class="num">03</span><b>시트에 저장</b><small>하단 바 버튼</small></div>
-    <div class="card"><span class="num">04</span><b>입력 검사</b><small>현황 탭, 오류 0건 확인</small></div>
-    <div class="card"><span class="num">05</span><b>공지문 복사</b><small>내용 확인 후 단톡방 게시</small></div>
-  </div>
-  <div class="callout info">보호자 화면은 저장 후 새로고침하면 반영됩니다. 시트가 응답하지 않으면 마지막으로 불러온 데이터를 보여줍니다.</div>
-</section>
-
-<!-- 로그인 -->
+<div class="panel" role="tabpanel" id="p-admin" aria-labelledby="tab-admin" hidden>
+<h2 class="print-only">관리자 상세</h2>
 <section id="login">
   <h2>로그인, 저장</h2>
   <div class="grid g2">
@@ -198,7 +288,7 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
       </ol>
     </div>
     <div class="card">
-      <h3>저장 바 (화면 하단)</h3>
+      <h3>저장 바 (편집 화면 상단)</h3>
       <ul class="dots">
         <li>수정하면 <b>저장 안 된 변경</b>과 바뀐 탭 이름이 표시됩니다.</li>
         <li><span class="ui dark">시트에 저장</span>: 시트에 기록</li>
@@ -209,12 +299,10 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
   </div>
   <div class="callout warn">저장하지 않고 창을 닫으면 수정 내용이 사라집니다. 다른 관리자가 그사이 저장했다면 <b>충돌 안내</b>가 뜨고 저장되지 않습니다. 이때는 <span class="ui">다시 불러오기</span> 후 다시 수정하세요.</div>
 </section>
-
-<!-- 상황별 -->
 <section id="tasks">
   <h2>상황별 처리</h2>
   <p class="lead">관리자 화면 탭: <span class="ui">현황, 공지</span> <span class="ui">명단</span> <span class="ui">날짜별 변경</span> <span class="ui">노선</span> <span class="ui">정류장</span></p>
-  <div class="table-wrap"><table>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="상황별 처리 표"><table>
     <thead><tr><th style="width:150px">상황</th><th style="width:110px">탭</th><th>방법</th></tr></thead>
     <tbody>
       <tr><td><b>신규 등록</b></td><td>명단</td><td><span class="ui">+ 아이 추가</span> → 이름 입력 → 요일마다 탈 정류장 선택(개인픽업·저녁운동은 체크) → <span class="ui dark">적용</span>. <b>등록일</b>을 넣으면 그날부터 노선에 나타납니다.</td></tr>
@@ -231,12 +319,19 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
   </table></div>
   <div class="callout info">모든 수정은 <b>미리보기</b>로 바로 반영되니, 저장 전에 보호자 화면(이름 검색, 요일, 장소)에서 결과를 확인할 수 있습니다.</div>
 </section>
-
-<!-- 입력 규칙 -->
+<section id="notice">
+  <h2>공지 올리기</h2>
+  <ol class="steps card">
+    <li><b>현황, 공지</b> 탭 → <b>입력 검사</b>에서 오류 0건 확인 (없는 정류장 이름, 중복 탑승 등)</li>
+    <li>주를 선택하면 그 주의 변경 목록과 공지문이 자동 작성됩니다.</li>
+    <li><span class="ui dark">공지문 복사</span> → <b>내용을 직접 읽고 사실 확인</b> → 단톡방 게시</li>
+  </ol>
+  <div class="callout danger">공지문은 시트 내용으로 자동 생성됩니다. 보호자에게 나가는 글이므로 게시 전 담당자가 이름·날짜·시간을 반드시 확인하세요.</div>
+</section>
 <section id="rules">
   <h2>명단 요일 칸 입력 규칙</h2>
   <p class="lead">아이 추가·수정 창에서 고르면 자동으로 입력됩니다. 직접 볼 때 참고하세요.</p>
-  <div class="table-wrap"><table>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="명단 요일 칸 입력 규칙 표"><table>
     <thead><tr><th style="width:200px">칸 값</th><th>의미</th></tr></thead>
     <tbody>
       <tr><td><code>중계역</code></td><td>그 요일 노선의 ‘중계역’ 정류장에서 탑승</td></tr>
@@ -249,8 +344,6 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
     </tbody>
   </table></div>
 </section>
-
-<!-- 정류장 -->
 <section id="stops">
   <h2>정류장, 좌표</h2>
   <div class="grid g2">
@@ -275,7 +368,7 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
   <div class="card mt">
     <h3>추천 좌표 채우기 <span class="tag t-yellow">1회 작업 필요</span></h3>
     <p class="muted mb">좌표가 없던 10곳의 추천 좌표를 관리자 화면에 넣어두었습니다. 정류장 탭의 <span class="ui">추천 좌표 채우기</span>를 누르면 아래 값이 채워집니다(저장 전). <b>‘추정’·‘확인 필요’</b>는 지도에서 위치를 확인한 뒤 <span class="ui dark">시트에 저장</span>하세요.</p>
-    <div class="table-wrap"><table>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="정류장, 좌표 표"><table>
       <thead><tr><th>정류장</th><th>위도, 경도</th><th>근거</th><th>신뢰도</th></tr></thead>
       <tbody>
         <tr><td><b>도깨비시장</b></td><td>37.62252, 127.07607</td><td>OSM ‘공릉동 도깨비시장’ 중심</td><td><span class="tag t-green">확인</span></td></tr>
@@ -291,19 +384,9 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
     <div class="callout info">표기만 다른 같은 장소(<code>현무 검도관</code> → <code>현무검도</code>, <code>상계주공9단지상가</code> → <code>상계주공9단지 상가</code>, <code>수암초</code>와 <code>수암초 정문</code> → <code>수암초등학교</code>)는 12/5 <b>중복 정류장 합치기</b>로 하나로 정리했습니다. 새로 생기면 정류장 탭의 같은 버튼으로 합칩니다. <code>도깨비시장</code>과 <code>도깨비시장 입구신호등</code>은 탑승 지점이 다를 수 있어 그대로 두었습니다.</div>
   </div>
 </section>
+</div>
 
-<!-- 공지 -->
-<section id="notice">
-  <h2>공지 올리기</h2>
-  <ol class="steps card">
-    <li><b>현황, 공지</b> 탭 → <b>입력 검사</b>에서 오류 0건 확인 (없는 정류장 이름, 중복 탑승 등)</li>
-    <li>주를 선택하면 그 주의 변경 목록과 공지문이 자동 작성됩니다.</li>
-    <li><span class="ui dark">공지문 복사</span> → <b>내용을 직접 읽고 사실 확인</b> → 단톡방 게시</li>
-  </ol>
-  <div class="callout danger">공지문은 시트 내용으로 자동 생성됩니다. 보호자에게 나가는 글이므로 게시 전 담당자가 이름·날짜·시간을 반드시 확인하세요.</div>
-</section>
-
-<!-- 보호자 -->
+<div class="panel" role="tabpanel" id="p-parents" aria-labelledby="tab-parents" hidden>
 <section id="parents">
   <h2>보호자 사용법</h2>
   <p class="lead">단톡방 공지에 그대로 붙여도 되는 내용입니다.</p>
@@ -325,8 +408,9 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
     </ul>
   </div>
 </section>
+</div>
 
-<!-- 운영 -->
+<div class="panel" role="tabpanel" id="p-ops" aria-labelledby="tab-ops" hidden>
 <section id="ops">
   <h2>운영, 보안</h2>
   <div class="grid g2">
@@ -350,11 +434,9 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
     </div>
   </div>
 </section>
-
-<!-- 문제 해결 -->
 <section id="trouble">
   <h2>문제 해결</h2>
-  <div class="table-wrap"><table>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="문제 해결 표"><table>
     <thead><tr><th style="width:260px">증상</th><th>조치</th></tr></thead>
     <tbody>
       <tr><td><b>“비밀번호가 맞지 않습니다”</b></td><td>시트 소유자에게 현재 비밀번호 확인. 필요하면 [픽업 관리] 메뉴에서 재설정.</td></tr>
@@ -366,8 +448,6 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
     </tbody>
   </table></div>
 </section>
-
-<!-- 남은 항목 -->
 <section id="todo">
   <h2>남은 정리 항목</h2>
   <div class="card">
@@ -377,15 +457,32 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
     </ol>
   </div>
 </section>
+</div>
 
 <footer>태풍축구클럽 픽업 노선, 사용 가이드, 2026-12 기준. 좌표 근거: OpenStreetMap(ODbL) 및 공개 주소 정보: 실제 탑승 지점은 현장 확인이 필요합니다.</footer>
 </main>
-</div>
 <script>
 function cp(btn){
   const t=btn.parentElement.querySelector("span").textContent.trim();
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{btn.textContent="복사됨";setTimeout(()=>btn.textContent="복사",1500)}).catch(()=>prompt("복사하세요",t));
 }
+(function(){
+  const tabs=[...document.querySelectorAll('[role="tab"]')];
+  const keyOf=t=>t.id.replace("tab-","");
+  function show(key,focus){
+    tabs.forEach(t=>{ const on=keyOf(t)===key; t.setAttribute("aria-selected",on); t.tabIndex=on?0:-1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden=!on; if(on&&focus) t.focus(); });
+    history.replaceState(null,"","#"+key);
+  }
+  tabs.forEach((t,i)=>{
+    t.addEventListener("click",()=>show(keyOf(t)));
+    t.addEventListener("keydown",e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(d){ e.preventDefault(); show(keyOf(tabs[(i+d+tabs.length)%tabs.length]),true); } });
+  });
+  // 예전 앵커(#tasks 등)로 들어오면 해당 탭을 열고 그 위치로 이동
+  const h=location.hash.slice(1);
+  if(h){ const tab=tabs.find(t=>keyOf(t)===h); const el=!tab&&document.getElementById(h);
+    if(tab) show(h); else if(el){ const pn=el.closest(".panel"); if(pn){ show(pn.id.replace("p-","")); el.scrollIntoView(); } } }
+})();
 </script>
 </body>
 </html>
