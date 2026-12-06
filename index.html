@@ -309,6 +309,7 @@ body.sk .day-row .input { min-height: 36px; padding: var(--space-2xs) var(--spac
 body.sk .toast { padding: var(--space-sm) var(--space-md); background: var(--color-ink); color: var(--color-paper); border-radius: var(--radius-card); box-shadow: none; font: 500 var(--text-sm)/1.4 var(--font-body); }
 body.sk .toast.err { background: var(--color-error); color: var(--color-paper); }
 body.sk .toast.ok { background: var(--color-accent); color: var(--color-accent-ink); outline: var(--rule-hair) solid var(--color-ink); }
+body.modal-open .toast { bottom: auto; top: calc(var(--space-md) + env(safe-area-inset-top)); }
 body.sk .main { min-width: 0; }
 body.sk #view-admin .table-wrap, body.sk #view-admin .route-card { max-width: 100%; overflow-x: auto; }
 body.sk #view-admin .ed-table { min-width: 760px; }
@@ -316,6 +317,148 @@ body.sk #view-admin .ed-table { min-width: 760px; }
   body.sk .stat:nth-child(odd) { border-left: 0; padding-left: 0; }
   body.sk .stat:nth-child(n+3) { border-top: var(--rule-hair) solid var(--color-rule); }
   body.sk .admin-grid { gap: var(--space-lg); }
+}
+
+/* ---------- mobile title ---------- */
+.mtop { display: none; }
+/* ---------- calendar (month / week) ---------- */
+body.sk .cal { margin-bottom: var(--space-lg); border-top: var(--rule-bar) solid var(--color-rule-2); }
+body.sk .cal-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-xs) 0; }
+body.sk .cal-title { font: var(--display-weight) var(--text-xl)/1.1 var(--font-kr); min-width: 7.5em; text-align: center; }
+body.sk .cal-head .wk-arrow { width: 44px; height: 44px; }
+body.sk .cal-sp { flex: 1; }
+body.sk .seg { display: inline-flex; border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-card); overflow: hidden; }
+body.sk .seg button { min-height: 40px; padding: 0 var(--space-md); border: 0; background: var(--color-paper); color: var(--color-ink-2); font: 500 var(--text-sm)/1 var(--font-body); cursor: pointer; }
+body.sk .seg button + button { border-left: var(--rule-hair) solid var(--color-ink); }
+body.sk .seg button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }
+body.sk .seg button:focus-visible { outline-offset: -3px; }
+body.sk .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: var(--rule-hair) solid var(--color-rule); border-left: var(--rule-hair) solid var(--color-rule); }
+body.sk .cal-dow { padding: var(--space-2xs) 0; text-align: center; font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-muted); border-right: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
+body.sk .cal-dow.we { color: var(--color-ink-2); }
+body.sk .cal-cell { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); min-height: 64px; padding: var(--space-2xs) var(--space-xs); border: 0; border-right: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); background: var(--color-paper); color: var(--color-ink); text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); min-width: 0; }
+body.sk .cal-grid.wk .cal-cell { min-height: 76px; }
+body.sk .cal-cell:hover { background: var(--color-paper-3); }
+body.sk .cal-cell b { font: var(--display-weight) var(--text-md)/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+body.sk .cal-cell .uline { width: 18px; height: 3px; margin: 0; }
+body.sk .cal-cell .cs { font: 500 11px/1.25 var(--font-outlier); color: var(--color-ink-2); overflow-wrap: anywhere; }
+body.sk .cal-cell.out { background: var(--color-paper-2); }
+body.sk .cal-cell.out b { color: var(--color-muted); }
+body.sk .cal-cell.off b { color: var(--color-muted); }
+body.sk .cal-cell.ride .cs { color: var(--color-ink); font-weight: 700; }
+body.sk .cal-cell.today b::after { content: "오늘"; margin-left: var(--space-2xs); padding: 0 var(--space-2xs); border-radius: 2px; background: var(--color-ink); color: var(--color-paper); font: 500 10px/1.5 var(--font-body); vertical-align: 2px; }
+body.sk .cal-cell.active { background: var(--color-accent); outline: var(--rule-bar) solid var(--color-ink); outline-offset: -2px; z-index: 1; }
+body.sk .cal-cell.active b, body.sk .cal-cell.active .cs { color: var(--color-accent-ink); }
+body.sk .cal-cell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; z-index: 2; }
+body.sk .cal-note { margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+/* ---------- selected child's day (top card) ---------- */
+body.sk .kt { margin-bottom: var(--space-md); border: var(--rule-bar) solid var(--color-ink); border-radius: var(--radius-card); background: var(--color-paper); }
+body.sk .kt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); background: var(--color-ink); color: var(--color-paper); }
+body.sk .kt-name { font: var(--display-weight) var(--text-2xl)/1.1 var(--font-kr); }
+body.sk .kt-date { font: 500 var(--text-sm)/1.4 var(--font-body); opacity: .85; }
+body.sk .kt-x { width: 44px; height: 44px; flex-shrink: 0; border: var(--rule-hair) solid var(--color-paper); border-radius: var(--radius-card); background: transparent; color: var(--color-paper); font-size: var(--text-lg); cursor: pointer; }
+body.sk .kt-x:hover { background: var(--color-ink-2); }
+body.sk .kt-row { display: flex; gap: var(--space-md); padding: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+body.sk .kt-time { flex-shrink: 0; min-width: 84px; padding: var(--space-2xs) var(--space-xs); border-radius: 2px; background: var(--color-accent); color: var(--color-accent-ink); font: 500 var(--text-2xl)/1.1 var(--font-outlier); text-align: center; align-self: flex-start; }
+body.sk .kt-time.sm { font: 700 var(--text-md)/1.6 var(--font-kr); background: var(--color-paper-2); }
+body.sk .kt-body { min-width: 0; flex: 1; }
+body.sk .kt-place { font: 700 var(--text-xl)/1.25 var(--font-kr); overflow-wrap: break-word; }
+body.sk .kt-sub { margin-top: var(--space-3xs); font-size: var(--text-sm); color: var(--color-ink-2); }
+body.sk .kt-with { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-top: var(--space-sm); }
+body.sk .kt-with .k { margin-right: var(--space-2xs); font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-muted); }
+body.sk .empty-row .kt-place { font: 500 var(--text-md)/1.4 var(--font-body); color: var(--color-muted); }
+body.sk .kt-foot { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); padding: var(--space-xs) var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); font-size: var(--text-xs); color: var(--color-ink-2); }
+body.sk .kt-foot .uline { display: inline-block; width: 14px; height: 3px; margin: 0 var(--space-2xs) 2px 0; vertical-align: middle; }
+body.sk .kt-foot .warn { color: var(--color-warn); }
+body.sk .kt-act { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); }
+/* ---------- route legs ---------- */
+body.sk .pin-origin { padding: var(--space-3xs) var(--space-xs); border: var(--rule-bar) solid var(--color-paper); border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); font: 700 12px/1.3 var(--font-kr); white-space: nowrap; outline: var(--rule-hair) solid var(--color-ink); }
+body.sk .pin-dot.origin { border-radius: 0; background: var(--color-ink); }
+body.sk .leg-tag { display: inline-block; padding: 0 var(--space-2xs); border: var(--rule-hair) solid var(--color-ink); border-radius: 2px; background: var(--color-paper); color: var(--color-ink); font: 500 11px/1.5 var(--font-kr); white-space: nowrap; }
+body.sk .lg-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-lg); margin-top: var(--space-lg); }
+body.sk .lg-card { border-top: var(--rule-bar) solid var(--color-rule-2); padding-top: var(--space-sm); }
+body.sk .lg-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-xs); margin-bottom: var(--space-sm); font: 700 var(--text-lg)/1.3 var(--font-kr); }
+body.sk .lg-head .muted { font: 500 var(--text-sm)/1.3 var(--font-body); }
+body.sk .lg-list { list-style: none; margin: 0; padding: 0; }
+body.sk .lg-node { display: flex; gap: var(--space-sm); align-items: flex-start; }
+body.sk .lg-node b { font: 700 var(--text-md)/1.35 var(--font-kr); }
+body.sk .lg-node small { display: block; font-size: var(--text-xs); color: var(--color-muted); }
+body.sk .lg-t { font: 500 var(--text-md)/1.35 var(--font-outlier); }
+body.sk .lg-num, body.sk .lg-dot { flex-shrink: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 2px; background: var(--color-ink); color: var(--color-paper); font: 500 var(--text-xs)/1 var(--font-outlier); }
+body.sk .lg-dot { background: var(--color-paper); border: var(--rule-bar) solid var(--color-ink); }
+body.sk .lg-leg { margin-left: 11px; padding: var(--space-xs) 0 var(--space-xs) var(--space-md); border-left: var(--rule-bar) solid var(--color-ink); font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-ink-2); }
+body.sk .lg-plan { margin-left: var(--space-2xs); color: var(--color-muted); }
+body.sk .lg-plan.tight { color: var(--color-error); font-weight: 700; }
+body.sk .lg-sum { margin-top: var(--space-sm); font: 500 var(--text-sm)/1.4 var(--font-body); color: var(--color-ink); }
+body.sk .lg-sum.warn { color: var(--color-warn); }
+@media (max-width: 860px) {
+  body.sk .mtop { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); }
+  body.sk .mtop .menu-toggle { margin-bottom: 0; }
+  body.sk .mtitle { font: var(--display-weight) var(--text-lg)/1.2 var(--font-kr); letter-spacing: -0.01em; }
+  body.sk .cal-title { min-width: 0; font-size: var(--text-lg); }
+  body.sk .cal-head .seg { order: 5; width: 100%; }
+  body.sk .seg button { flex: 1; min-height: 44px; }
+  body.sk .cal-sp { display: none; }
+  body.sk .cal-cell { min-height: 56px; padding: var(--space-3xs) var(--space-2xs); }
+  body.sk .cal-cell .cs { font-size: 10px; }
+  body.sk .cal-cell.today b::after { display: none; }
+  body.sk .cal-cell.today b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+  body.sk .kt-row { gap: var(--space-sm); padding: var(--space-sm); }
+  body.sk .kt-time { min-width: 72px; font-size: var(--text-xl); }
+  body.sk .kt-place { font-size: var(--text-lg); }
+}
+
+/* ---------- admin quick actions (mobile first) ---------- */
+body.sk .quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-bottom: var(--space-lg); border-top: var(--rule-bar) solid var(--color-ink); border-left: var(--rule-hair) solid var(--color-rule); }
+body.sk .q-btn { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); min-height: 76px; padding: var(--space-sm) var(--space-md); border: 0; border-right: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); background: var(--color-paper); color: var(--color-ink); text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+body.sk .q-btn:hover { background: var(--color-accent); }
+body.sk .q-btn b { font: 700 var(--text-lg)/1.2 var(--font-kr); }
+body.sk .q-btn small { font-size: var(--text-xs); color: var(--color-ink-2); }
+body.sk .modal-box.sheet { max-width: 640px; }
+body.sk .q-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+body.sk .q-f { display: flex; flex-direction: column; gap: var(--space-2xs); font: 500 var(--text-sm)/1.4 var(--font-body); color: var(--color-ink-2); margin-bottom: var(--space-sm); }
+body.sk .q-fields .q-f { margin-bottom: 0; }
+body.sk .q-f[hidden] { display: none; }
+body.sk .q-f small { color: var(--color-muted); font-size: var(--text-xs); }
+body.sk .q-f .input { width: 100%; min-width: 0; }
+body.sk .input.big { font: 500 var(--text-xl)/1.2 var(--font-outlier); }
+body.sk .q-help { margin: var(--space-xs) 0 var(--space-sm); font-size: var(--text-xs); color: var(--color-muted); }
+body.sk .q-day { margin: 0 0 var(--space-sm); padding: var(--space-sm) 0 0; border: 0; border-top: var(--rule-hair) solid var(--color-rule); }
+body.sk .q-day legend { padding: 0; font: 800 var(--text-lg)/1.3 var(--font-kr); color: var(--color-ink); }
+body.sk .q-day legend small { font: 500 var(--text-xs)/1 var(--font-body); color: var(--color-muted); }
+body.sk .q-sess { margin: var(--space-xs) 0 var(--space-2xs); font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-muted); }
+body.sk .q-opts { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
+body.sk .q-opt { min-height: 44px; padding: var(--space-2xs) var(--space-sm); border: var(--rule-hair) solid var(--color-field); border-radius: var(--radius-card); background: var(--color-paper); color: var(--color-ink); font: 500 var(--text-sm)/1.3 var(--font-kr); cursor: pointer; text-align: left; }
+body.sk .q-opt .t { font-family: var(--font-outlier); }
+body.sk .q-opt:hover { border-color: var(--color-ink); }
+body.sk .q-opt[aria-pressed="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+body.sk .q-opt.ride[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-ink); color: var(--color-accent-ink); font-weight: 700; }
+body.sk .q-keep { margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-warn); }
+body.sk .q-list, body.sk .m-list { display: flex; flex-direction: column; border-top: var(--rule-hair) solid var(--color-rule); }
+body.sk .q-item { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); min-height: 56px; padding: var(--space-xs) var(--space-2xs); border: 0; border-bottom: var(--rule-hair) solid var(--color-rule); background: transparent; color: var(--color-ink); text-align: left; cursor: pointer; width: 100%; }
+body.sk .q-item[hidden] { display: none; }
+body.sk .q-item:hover { background: var(--color-paper-3); }
+body.sk .q-item b { font: 700 var(--text-md)/1.3 var(--font-kr); }
+body.sk .q-item b .t { font: 500 var(--text-md)/1.3 var(--font-outlier); margin-right: var(--space-2xs); }
+body.sk .q-item small { font-size: var(--text-xs); color: var(--color-ink-2); line-height: 1.45; }
+body.sk .q-item.off b { color: var(--color-muted); }
+body.sk .sheet-foot { position: sticky; bottom: calc(-1 * var(--space-lg)); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin: var(--space-md) calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg)); padding: var(--space-sm) var(--space-lg); background: var(--color-paper); border-top: var(--rule-bar) solid var(--color-ink); }
+body.sk .m-only { display: none; }
+body.sk .q-add { width: 100%; margin-bottom: var(--space-md); }
+body.sk .m-day { margin-bottom: var(--space-lg); }
+body.sk .m-dh { font: 800 var(--text-lg)/1.3 var(--font-kr); padding-bottom: var(--space-2xs); border-bottom: var(--rule-bar) solid var(--color-rule-2); }
+body.sk .m-info { margin: var(--space-sm) 0; }
+body.sk .branch-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); margin-bottom: var(--space-sm); }
+@media (max-width: 860px) {
+  body.sk .quick { grid-template-columns: 1fr 1fr; }
+  body.sk .q-btn { min-height: 88px; padding: var(--space-sm); }
+  body.sk .m-only { display: block; }
+  body.sk .d-only { display: none !important; }
+  body.sk .modal { padding: 0; }
+  body.sk .modal-box.sheet { min-height: 100dvh; max-width: none; border: 0; border-radius: 0; padding: var(--space-md) var(--space-md) 0; }
+  body.sk .modal-box.sheet .sheet-foot { bottom: 0; margin: var(--space-md) calc(-1 * var(--space-md)) 0; padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom)); }
+  body.sk .modal-box.sheet .sheet-foot .btn { flex: 1; }
+  body.sk .q-fields { grid-template-columns: 1fr; }
+  body.sk .save-bar { position: sticky; top: 0; }
 }
 
 /* ---------- UX Pro Max pass: targets, keyboard, states ---------- */
@@ -667,19 +810,15 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
     <div class="nav-label">보기</div>
     <button class="nav-btn active" data-view="days">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      날짜별 노선
+      날짜별 시간표
     </button>
     <button class="nav-btn" data-view="kids">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       아이별 스케줄
     </button>
-    <button class="nav-btn" data-view="stops">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-      정류장별 정리
-    </button>
     <button class="nav-btn" data-view="map">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-      노선 지도
+      노선별 보기
     </button>
     <button class="nav-btn" data-view="info">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -691,6 +830,10 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         관리자
       </button>
+    <button class="nav-btn" data-view="stops">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      정류장별 정리
+    </button>
     </div>
     <div class="sidebar-foot">
       픽업·수업 문의는 <strong>개인톡</strong>으로 부탁드립니다.
@@ -698,7 +841,10 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
   </aside>
 
   <main class="main" id="main" tabindex="-1">
-    <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>
+    <div class="mtop">
+      <button class="menu-toggle" aria-controls="sidebar" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>
+      <span class="mtitle">태풍FC 버스 시간표</span>
+    </div>
 
     <!-- 공통 상단: 이름 검색 + 데이터 상태 -->
     <div class="topbar">
@@ -711,14 +857,17 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
       <div class="data-status" id="dataStatus" role="status" aria-live="polite"><span class="dot warn"></span>불러오는 중…</div>
     </div>
 
-    <!-- 공통 상단: 주/날짜 선택 -->
-    <div class="weekbar" id="weekbar"></div>
+    <!-- 선택한 아이의 그날 (날짜별 화면 맨 위) -->
+    <div id="kidToday" aria-live="polite"></div>
+
+    <!-- 공통 상단: 달력 (월간/주간) -->
+    <div class="cal" id="weekbar"></div>
 
     <!-- 날짜별 -->
     <section class="view active" id="view-days">
       <div class="page-head">
         <h2 id="dayTitle">날짜별 픽업 노선</h2>
-        <p>결석, 개인픽업, 장소와 시간 변경까지 반영한 그날의 노선입니다. 이름을 누르면 그 아이의 주간 일정으로 갑니다.</p>
+        <p>결석, 개인픽업, 장소와 시간 변경까지 반영한 그날의 전체 노선입니다. 이름을 누르면 그 아이 기준으로 바뀝니다.</p>
       </div>
       <div id="dayAlerts"></div>
       <div class="day-meta" id="dayMeta"></div>
@@ -757,10 +906,11 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
     <!-- 지도 -->
     <section class="view" id="view-map">
       <div class="page-head">
-        <h2 id="mapTitle">노선 지도</h2>
-        <p>선택한 날의 노선을 픽업 순서대로 표시합니다. 핀을 누르면 시간과 탑승 아이가 나옵니다.</p>
+        <h2 id="mapTitle">노선별 보기</h2>
+        <p>출발지(상계점, 별내점)에서 정류장까지 이동 경로와 구간별 예상 소요시간입니다. 핀을 누르면 시간과 탑승 아이가 나옵니다.</p>
       </div>
       <div id="map"></div>
+      <div id="routeLegs"></div>
       <p class="map-note">핀은 <b>대략적인 위치</b>입니다. 정확한 승차 지점은 정류장 이름 옆 상세위치(예: 정문, 2번출구)를 따라주세요.</p>
     </section>
 
@@ -801,6 +951,7 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
         <p>명단·날짜별 변경·노선·정류장을 이 화면에서 수정하고 시트에 저장합니다. 입력 검사와 단톡방 공지문도 여기서 확인합니다.</p>
       </div>
       <div id="edSaveBar" class="save-bar" style="display:none"></div>
+      <div id="edQuick"></div>
       <div id="edLogin"></div>
       <div class="sub-tabs" id="edTabs" style="display:none"></div>
       <div id="edPane" style="display:none"></div>
@@ -1002,6 +1153,13 @@ const TABS = { stops:"정류장", route:"노선", roster:"명단", changes:"변�
 const UNIFORM = { 월:"blue", 화:"pink", 수:"blue", 목:"pink", 금:"blue" };
 const UNIFORM_LABEL = { blue:"파랑", pink:"핑크" };
 const DAYS = ["월","화","수","목","금","토","일"];
+/* 출발지(지점). 좌표는 주소 기준 추정값: 정류장 탭에 같은 이름(상계점, 별내점) 행을 만들고 [지도에서 지정]하면 그 좌표가 우선 */
+const BRANCHES = {
+  상계점: { addr:"서울특별시 노원구 덕릉로 805 당고개스포츠클럽 2층", lat:37.67041, lng:127.08128 },
+  별내점: { addr:"경기도 남양주시 덕송2로6번길 16-71 옥상층", lat:37.66780, lng:127.11600 }
+};
+const BRANCH_NAMES = Object.keys(BRANCHES), DEFAULT_BRANCH = "상계점";
+const branchPos = n => { const st=S.stops&&S.stops[n]; if(st&&st.lat!=null) return {lat:st.lat,lng:st.lng,est:false}; const b=BRANCHES[n]; return b?{lat:b.lat,lng:b.lng,est:true}:null; };
 const isRide = e => e.kind==="bus" || e.kind==="tent";
 
 const params = new URLSearchParams(location.search);
@@ -1083,17 +1241,20 @@ function ingest(raw){
   raw.route.forEach(r=>{
     const day=r["요일"], place=r["정류장"]; if(!day||!place) return;
     if(!WEEK.includes(day)) return issue("노선",r._row,`요일 ‘${day}’ 인식 불가 (월~금 한 글자)`,"err");
-    const s={day, session:r["회차"]||"픽업", time:parseTime(r["시간"]), place, bus:r["차량"]||"", venue:r["훈련장소"]||"", note:r["안내"]||"", row:r._row};
+    const origin=(r["출발지"]||"").trim()||DEFAULT_BRANCH;
+    if(!BRANCH_NAMES.includes(origin)) issue("노선",r._row,`${day} ${place}: 출발지 ‘${origin}’ 인식 불가 (${BRANCH_NAMES.join("·")})`);
+    const s={day, session:r["회차"]||"픽업", time:parseTime(r["시간"]), place, bus:r["차량"]||"", venue:r["훈련장소"]||"", note:r["안내"]||"", origin, row:r._row};
     if(s.time==null) issue("노선",r._row,`${day} ${place}: 시간 ‘${r["시간"]}’ 인식 불가`,"err");
     if(!S.stops[place]) issue("노선",r._row,`정류장 ‘${place}’가 정류장 탭에 없음`);
     if(!S.sessionOrder.includes(s.session)) S.sessionOrder.push(s.session);
     S.route.push(s);
-    const cfg=S.dayCfg[day]=S.dayCfg[day]||{bus:"",buses:{},uniform:UNIFORM[day]||"gray"};
+    const cfg=S.dayCfg[day]=S.dayCfg[day]||{bus:"",buses:{},origins:{},uniform:UNIFORM[day]||"gray"};
+    if(!cfg.origins[s.session]) cfg.origins[s.session]=origin;
     if(s.bus){ cfg.buses[s.session]=s.bus; if(!cfg.bus) cfg.bus=s.bus; }
     if(s.venue && !cfg.venue) cfg.venue=s.venue;
     if(s.note && !cfg.note) cfg.note=s.note;
   });
-  Object.keys(UNIFORM).forEach(d=>{ S.dayCfg[d]=S.dayCfg[d]||{bus:"",buses:{},uniform:UNIFORM[d]}; });
+  Object.keys(UNIFORM).forEach(d=>{ S.dayCfg[d]=S.dayCfg[d]||{bus:"",buses:{},origins:{},uniform:UNIFORM[d]}; });
   Object.values(S.dayCfg).forEach(c=>{ c.uniformLabel=UNIFORM_LABEL[c.uniform]||""; const b=[...new Set(Object.values(c.buses))]; c.bus=b.join(" / "); });
 
   /* 명단: 아이 1명 = 1행. 요일 칸에 정류장명 / 개인 / 빈칸, 끝에 ? = 확인 필요 */
@@ -1218,7 +1379,7 @@ function computeDay(date){
       (stopsMap[k]=stopsMap[k]||{time:e.time,place:e.place,detail:(S.stops[e.place]||{}).detail||"",kids:[]}).kids.push(e);
     });
     const stops=Object.values(stopsMap).sort((a,b)=>(a.time??0)-(b.time??0));
-    res.sessions.push({name:sn, stops});
+    res.sessions.push({name:sn, stops, origin:(res.cfg.origins||{})[sn]||DEFAULT_BRANCH});
   });
   res.self=entries.filter(e=>e.kind==="self");
   res.evening=entries.filter(e=>e.kind==="evening");
@@ -1297,12 +1458,13 @@ const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n)
 /* ===== 네비게이션 ===== */
 document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>{ showView(btn.dataset.view); $("sidebar").classList.remove("open"); }));
 function showView(v){
+  if(v==="stops" && !IS_ADMIN) v="days";
   currentView=v;
   document.body.classList.add("sk");
   document.querySelectorAll(".nav-btn").forEach(b=>{ b.classList.toggle("active",b.dataset.view===v); if(b.dataset.view===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
-  try{ const u=new URL(location.href); if(v==="days") u.searchParams.delete("view"); else u.searchParams.set("view",v); if(v==="kids"&&currentKid) u.searchParams.set("kid",currentKid); else if(v!=="kids") u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){}
+  try{ const u=new URL(location.href); if(v==="days") u.searchParams.delete("view"); else u.searchParams.set("view",v); if(currentKid&&(v==="kids"||v==="days")) u.searchParams.set("kid",currentKid); else u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){}
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
-  $("weekbar").style.display = v==="info" ? "none" : "";
+  $("weekbar").style.display = (v==="info"||v==="admin") ? "none" : "";
   renderWeekbar();
   renderCurrent();
 }
@@ -1316,27 +1478,102 @@ document.addEventListener("keydown",e=>{
   if(k){ e.preventDefault(); goKid(k.dataset.kid); }
 });
 
-/* ===== 주/날짜 바 ===== */
-function renderWeekbar(){
-  const dates=weekDates();
-  const wk=$("weekbar"); const sel=ymd(selDate);
-  let h=`<button class="wk-arrow" onclick="moveWeek(-1)" aria-label="이전 주">‹</button>`;
-  dates.forEach(d=>{
-    const r=computeDay(d), k=ymd(d);
-    const flag = r.applied.length ? `<i class="flag">변경</i>` : "";
-    const off = r.cancelled || r.noClass;
-    const ul=r.cfg.uniformLabel?`, ${r.cfg.uniformLabel} 유니폼`:"";
-    h+=`<button class="date-chip${k===sel?" active":""}${k===todayKey()?" today":""}${off?" off":""}" onclick="pickDate('${k}')"${k===sel?' aria-current="date"':""}>
-      ${flag}<b>${WEEK[d.getDay()]}</b><span>${md(d)}${r.cancelled?" 휴강":""}</span><i class="uline" style="background:${uColor(r.cfg.uniform)}"></i><span class="visually-hidden">${k===todayKey()?" 오늘":""}${ul}</span></button>`;
-  });
-  h+=`<button class="wk-arrow" onclick="moveWeek(1)" aria-label="다음 주">›</button>`;
-  h+=`<span class="week-label">${md(dates[0])} ~ ${md(dates[dates.length-1])}</span>`;
-  if(mondayOf(selDate).getTime()!==mondayOf(new Date()).getTime()) h+=`<button class="btn" style="margin-left:4px" onclick="goToday()">이번 주</button>`;
-  wk.innerHTML=h;
+/* ===== 달력 (월간 / 주간) ===== */
+let calMode = localStorage.getItem("fctp-cal")==="week" ? "week" : "month";
+function kidCellText(n, d){
+  const {r,items}=kidDay(n,d);
+  if(r.noClass) return "";
+  const t=items.map(it=>it.type==="bus"?fmtTime(it.time):it.type==="self"?"개인":it.type==="absent"?"결석":it.type==="cancel"?"휴강":it.type==="evening"?"저녁":"").filter(Boolean);
+  return t.join(" ");
 }
-function pickDate(k){ selDate=parseDate(k); renderAll(); }
+function calCell(d, inMonth){
+  const r=computeDay(d), k=ymd(d), sel=ymd(selDate), off=r.cancelled||r.noClass;
+  let sub="";
+  if(currentKid){ sub=kidCellText(currentKid,d); }
+  else if(r.cancelled) sub="휴강";
+  else if(!r.noClass) sub=r.applied.filter(c=>!GLOBAL_TYPES.includes(c.type)).length?`변경 ${r.applied.filter(c=>!GLOBAL_TYPES.includes(c.type)).length}`:(r.games.length?"경기":"");
+  const cls=["cal-cell"]; if(!inMonth) cls.push("out"); if(k===sel) cls.push("active"); if(k===todayKey()) cls.push("today"); if(off) cls.push("off"); if(currentKid&&sub) cls.push("ride");
+  const ul=(!off&&r.cfg.uniformLabel)?`<i class="uline" style="background:${uColor(r.cfg.uniform)}"></i>`:"";
+  return `<button class="${cls.join(" ")}" onclick="pickDate('${k}')"${k===sel?' aria-current="date"':""}><span class="visually-hidden">${d.getMonth()+1}월 </span><b>${d.getDate()}</b><span class="visually-hidden">일 ${r.wd}요일${k===todayKey()?", 오늘":""}${r.cfg.uniformLabel&&!off?`, ${r.cfg.uniformLabel} 유니폼`:""}${r.noClass?", 수업 없음":""}${sub?", ":""}</span>${ul}<span class="cs">${esc(sub)}</span></button>`;
+}
+function renderWeekbar(){
+  const wk=$("weekbar"); const sel=selDate;
+  let days=[], title="";
+  if(calMode==="month"){
+    const first=new Date(sel.getFullYear(),sel.getMonth(),1), last=new Date(sel.getFullYear(),sel.getMonth()+1,0);
+    let d=mondayOf(first); const end=addDays(mondayOf(last),6);
+    while(d<=end){ days.push(d); d=addDays(d,1); }
+    title=`${sel.getFullYear()}년 ${sel.getMonth()+1}월`;
+  } else {
+    const m=mondayOf(sel); days=[0,1,2,3,4,5,6].map(i=>addDays(m,i));
+    title=`${md(days[0])} ~ ${md(days[6])}`;
+  }
+  const unit=calMode==="month"?"달":"주";
+  const isNow = calMode==="month" ? (sel.getMonth()===new Date().getMonth()&&sel.getFullYear()===new Date().getFullYear()) : mondayOf(sel).getTime()===mondayOf(new Date()).getTime();
+  wk.innerHTML=`<div class="cal-head">
+      <button class="wk-arrow" onclick="moveCal(-1)" aria-label="이전 ${unit}">‹</button>
+      <div class="cal-title" aria-live="polite">${title}</div>
+      <button class="wk-arrow" onclick="moveCal(1)" aria-label="다음 ${unit}">›</button>
+      ${isNow?"":`<button class="btn sm" onclick="goToday()">오늘</button>`}
+      <span class="cal-sp"></span>
+      <div class="seg" role="group" aria-label="달력 보기 방식">
+        <button aria-pressed="${calMode==="month"}" onclick="setCalMode('month')">월간</button><button aria-pressed="${calMode==="week"}" onclick="setCalMode('week')">주간</button>
+      </div>
+    </div>
+    <div class="cal-grid${calMode==="week"?" wk":""}">${DAYS.map(w=>`<span class="cal-dow${w==="토"||w==="일"?" we":""}" aria-hidden="true">${w}</span>`).join("")}${days.map(d=>calCell(d, calMode==="week"||d.getMonth()===sel.getMonth())).join("")}</div>
+    ${currentKid?`<p class="cal-note">${esc(currentKid)} 탑승 시간을 날짜마다 표시합니다.</p>`:""}`;
+}
+function setCalMode(m){ calMode=m; localStorage.setItem("fctp-cal",m); renderWeekbar(); }
+function moveCal(n){
+  if(calMode==="month"){ const d=new Date(selDate.getFullYear(),selDate.getMonth()+n,1); selDate=firstRideDay(d,true); }
+  else selDate=addDays(selDate,7*n);
+  renderAll();
+}
+function firstRideDay(d, sameMonth){ for(let i=0;i<31;i++){ const x=addDays(d,i); if(sameMonth&&x.getMonth()!==d.getMonth()) break; if(S.route.some(s=>s.day===WEEK[x.getDay()])) return x; } return d; }
+function pickDate(k){
+  selDate=parseDate(k); renderAll();
+  if(currentView==="days"){
+    const target=currentKid?$("kidToday"):$("dayTitle");
+    if(target){ const top=target.getBoundingClientRect().top; if(currentKid? top<0 : top>innerHeight*0.6) target.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); }
+  }
+}
 function moveWeek(n){ selDate=addDays(selDate,7*n); renderAll(); }
 function goToday(){ initDate(); renderAll(); }
+
+/* ===== 선택한 아이의 그날 (맨 위 카드) ===== */
+function renderKidToday(){
+  const el=$("kidToday");
+  if(!currentKid || currentView!=="days"){ el.innerHTML=""; return; }
+  const n=currentKid, {r,items}=kidDay(n,selDate);
+  let rows="";
+  items.forEach(it=>{
+    if(it.type==="bus"){
+      const st=r.sessions.find(x=>x.name===it.session).stops.find(x=>x.place===it.place&&x.time===it.time);
+      const mates=st?st.kids.filter(k=>k.name!==n):[];
+      rows+=`<div class="kt-row"><div class="kt-time">${fmtTime(it.time)}</div><div class="kt-body">
+        <div class="kt-place">${esc(it.place)}</div>
+        <div class="kt-sub">${it.detail?esc(it.detail)+", ":""}${esc(it.session)}${it.e.changed?` <span class="badge blue">변경 · ${esc(it.e.memo)}</span>`:""}${it.e.kind==="tent"?` <span class="badge yellow">확인 필요</span>`:""}</div>
+        <div class="kt-with"><span class="k">같이 타는 친구</span>${mates.length?mates.map(e=>chip(e,null)).join(""):`<span class="muted">없음</span>`}</div>
+      </div></div>`;
+    }
+    else if(it.type==="self") rows+=`<div class="kt-row"><div class="kt-time sm">개인</div><div class="kt-body"><div class="kt-place">개인픽업</div>${it.e.changed?`<div class="kt-sub">${esc(it.e.memo)}</div>`:""}</div></div>`;
+    else if(it.type==="evening") rows+=`<div class="kt-row"><div class="kt-time sm">저녁</div><div class="kt-body"><div class="kt-place">저녁운동</div></div></div>`;
+    else if(it.type==="absent") rows+=`<div class="kt-row"><div class="kt-time sm">결석</div><div class="kt-body"><div class="kt-place">결석</div>${it.memo?`<div class="kt-sub">${esc(it.memo)}</div>`:""}</div></div>`;
+    else if(it.type==="cancel") rows+=`<div class="kt-row"><div class="kt-time sm">휴강</div><div class="kt-body"><div class="kt-place">휴강</div>${it.memo?`<div class="kt-sub">${esc(it.memo)}</div>`:""}</div></div>`;
+    else if(it.type==="pending") rows+=`<div class="kt-row empty-row"><div class="kt-body"><div class="kt-place">${mdw(it.from)}부터 탑승 시작</div></div></div>`;
+    else rows+=`<div class="kt-row empty-row"><div class="kt-body"><div class="kt-place">${r.noClass?"수업 없는 날":"이 날은 탑승 없음"}</div></div></div>`;
+  });
+  const off=r.noClass||r.cancelled; const f=[];
+  if(!off){ if(r.cfg.uniformLabel) f.push(`<span><i class="uline" style="background:${uColor(r.cfg.uniform)}"></i>${esc(r.cfg.uniformLabel)} 유니폼</span>`); if(r.cfg.venue) f.push(`<span>${esc(r.cfg.venue)}</span>`); if(r.games.length) f.push(`<b class="warn">경기일, 유니폼 2벌</b>`); if(r.cfg.note) f.push(`<span class="warn">${esc(r.cfg.note)}</span>`); }
+  el.innerHTML=`<div class="kt">
+    <div class="kt-head"><div><div class="kt-name">${esc(n)}</div><div class="kt-date">${selDate.getMonth()+1}월 ${selDate.getDate()}일 (${r.wd})</div></div>
+      <button class="kt-x" onclick="clearKid()" aria-label="${esc(n)} 선택 해제">✕</button></div>
+    ${rows}
+    ${f.length?`<div class="kt-foot">${f.join("")}</div>`:""}
+    <div class="kt-act"><button class="btn" onclick="showView('kids')">주간 일정 보기</button><button class="btn" onclick="copyKidLink(this)">우리 아이 링크 복사</button></div>
+  </div>`;
+}
+function clearKid(){ currentKid=null; $("kidSearch").value=""; try{ const u=new URL(location.href); u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){} renderAll(); }
 
 /* ===== 날짜별 ===== */
 function chip(e, hit){
@@ -1430,8 +1667,8 @@ function renderKidGrid(){
   g.innerHTML=S.kidNames.map(n=>`<button class="kid-btn${n===currentKid?" active":""}" data-kid="${esc(n)}">${esc(n)}</button>`).join("");
   g.querySelectorAll(".kid-btn").forEach(b=>b.onclick=()=>selectKid(b.dataset.kid));
 }
-function selectKid(n){ currentKid=n; renderKidGrid(); renderKidDetail(); try{ const u=new URL(location.href); u.searchParams.set("kid",n); history.replaceState(null,"",u); }catch(e){} }
-function goKid(n){ currentKid=n; $("kidSearch").value=n; closeSuggest(); showView("kids"); window.scrollTo({top:0,behavior:"smooth"}); }
+function selectKid(n){ currentKid=n; $("kidSearch").value=n; renderWeekbar(); renderKidGrid(); renderKidDetail(); try{ const u=new URL(location.href); u.searchParams.set("kid",n); history.replaceState(null,"",u); }catch(e){} }
+function goKid(n){ currentKid=n; $("kidSearch").value=n; closeSuggest(); showView("days"); window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
 function renderKidDetail(){
   const n=currentKid; if(!n){ $("kidDetail").innerHTML=`<div class="empty"><b>아이를 선택하세요</b>상단 검색창에 이름을 입력하거나 위 목록에서 선택합니다.</div>`; return; }
   const kid=S.roster.find(k=>k.name===n)||{};
@@ -1505,44 +1742,108 @@ function initMap(){
   }
   setTimeout(()=>{ leafMap.invalidateSize(); drawRoute(); },50);
 }
-function drawRoute(){
+/* 도로 경로·소요시간: OpenStreetMap 기반 OSRM(차량, 교통 미반영). 결과는 이 기기에 7일 캐시 */
+const OSRM="https://router.project-osrm.org/route/v1/driving/";
+async function roadRoute(pts){
+  const key="fctp-osrm:"+pts.map(p=>p[1].toFixed(5)+","+p[0].toFixed(5)).join(";");
+  try{ const c=JSON.parse(localStorage.getItem(key)||"null"); if(c&&Date.now()-c.at<7*864e5) return c.v; }catch(e){}
+  const ctl=new AbortController(); const tm=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch(OSRM+pts.map(p=>p[1]+","+p[0]).join(";")+"?overview=full&geometries=geojson",{signal:ctl.signal});
+    const j=await r.json(); if(j.code!=="Ok") throw new Error(j.code);
+    const v={legs:j.routes[0].legs.map(l=>({sec:l.duration,m:l.distance})), line:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]])};
+    try{ localStorage.setItem(key,JSON.stringify({at:Date.now(),v})); }catch(e){}
+    return v;
+  }catch(e){ return null; } finally{ clearTimeout(tm); }
+}
+const mins = sec => Math.max(1,Math.round(sec/60));
+let drawSeq=0;
+async function drawRoute(){
   if(!leafMap) return;
+  const seq=++drawSeq;
   if(mapLayer) mapLayer.remove();
   if(routeLegend){ routeLegend.remove(); routeLegend=null; }
   mapLayer=L.layerGroup().addTo(leafMap);
   const r=computeDay(selDate);
-  $("mapTitle").textContent=`${mdw(selDate)} 노선 지도${r.cancelled?" (휴강)":""}`;
+  $("mapTitle").textContent=`${mdw(selDate)} 노선별 보기${r.cancelled?" (휴강)":""}`;
   const baseColor=cssv(r.cfg.uniform==="pink"?"--u-pink":r.cfg.uniform==="blue"?"--u-blue":"--u-gray");
   const lightColor=cssv(r.cfg.uniform==="pink"?"--u-pink-2":r.cfg.uniform==="blue"?"--u-blue-2":"--u-gray-2");
   const multi=r.sessions.length>1, bounds=[];
+  const legsEl=$("routeLegs");
+  if(!r.sessions.length){ legsEl.innerHTML=`<div class="empty"><b>${r.cancelled?"휴강":r.noClass?"수업 없는 날":"버스 운행 없음"}</b>달력에서 다른 날짜를 고르세요.</div>`; }
+  const plans=[];
+  // 출발지 마커 (그날 쓰는 지점만)
+  const usedBranches=[...new Set(r.sessions.map(s=>s.origin))];
+  usedBranches.forEach(bn=>{
+    const bp=branchPos(bn); if(!bp) return; bounds.push([bp.lat,bp.lng]);
+    const icon=L.divIcon({className:"",iconSize:[120,40],iconAnchor:[60,36],html:`<div class="pin-wrap"><div class="pin-origin">${esc(bn)} 출발</div><div class="pin-stem"></div><div class="pin-dot origin"></div></div>`});
+    L.marker([bp.lat,bp.lng],{icon,zIndexOffset:2000}).addTo(mapLayer).bindPopup(`<b>${esc(bn)}</b><br>${esc(BRANCHES[bn].addr)}${bp.est?"<br><small>위치는 주소 기준 추정</small>":""}`);
+  });
   r.sessions.forEach((s,si)=>{
     const color=(multi&&si===0)?lightColor:baseColor;
-    const pts=[]; let order=1;
-    s.stops.forEach(st=>{
-      const p=S.stops[st.place]; if(!p||p.lat==null) return;
-      pts.push([p.lat,p.lng]); bounds.push([p.lat,p.lng]);
+    const bp=branchPos(s.origin);
+    const stops=s.stops.filter(st=>{ const p=S.stops[st.place]; return p&&p.lat!=null; });
+    const pts=(bp?[[bp.lat,bp.lng]]:[]).concat(stops.map(st=>[S.stops[st.place].lat,S.stops[st.place].lng]));
+    const plan={s,si,color,bp,stops,pts,legs:null,line:null,missing:s.stops.length-stops.length};
+    plans.push(plan);
+    stops.forEach((st,i)=>{
+      const p=S.stops[st.place]; bounds.push([p.lat,p.lng]);
       const roundTag=multi?`<span class="pin-round">${si+1}차</span>`:"";
       const hit=currentKid && st.kids.some(k=>k.name===currentKid);
       const icon=L.divIcon({className:"",iconSize:[110,66],iconAnchor:[55,62],
-        html:`<div class="pin-wrap"><div class="pin-badge${hit?" hit":""}" style="--pin:${color}">${roundTag}<span class="pin-num">${order}</span><span class="pin-time">${fmtTime(st.time)}</span></div><div class="pin-stem"></div><div class="pin-dot"></div></div>`});
-      L.marker([p.lat,p.lng],{icon,zIndexOffset:hit?1000:(si*10+order)*-10}).addTo(mapLayer)
-        .bindPopup(`<b>${multi?`[${si+1}차] `:""}${order}. ${esc(st.place)}</b>${st.detail?`<br>${esc(st.detail)}`:""}<br>${fmtTime(st.time)} (${esc(s.name)})<br>탑승: ${st.kids.map(k=>esc(k.name)+(k.kind==="tent"?"(?)":"")+(k.changed?"*":"")).join(", ")}`);
-      order++;
+        html:`<div class="pin-wrap"><div class="pin-badge${hit?" hit":""}" style="--pin:${color}">${roundTag}<span class="pin-num">${i+1}</span><span class="pin-time">${fmtTime(st.time)}</span></div><div class="pin-stem"></div><div class="pin-dot"></div></div>`});
+      L.marker([p.lat,p.lng],{icon,zIndexOffset:hit?1000:(si*10+i)*-10}).addTo(mapLayer)
+        .bindPopup(`<b>${multi?`[${si+1}차] `:""}${i+1}. ${esc(st.place)}</b>${st.detail?`<br>${esc(st.detail)}`:""}<br>${fmtTime(st.time)} (${esc(s.name)})<br>탑승: ${st.kids.map(k=>esc(k.name)+(k.kind==="tent"?"(?)":"")+(k.changed?"*":"")).join(", ")}`);
     });
-    if(pts.length>1) L.polyline(pts,{color,weight:4,opacity:.6,dashArray:si===0&&multi?null:"8 8"}).addTo(mapLayer);
+    plan.fallback=pts.length>1?L.polyline(pts,{color,weight:3,opacity:.5,dashArray:"6 8"}).addTo(mapLayer):null;
   });
   if(multi){
     const legend=L.control({position:"bottomleft"});
-    legend.onAdd=function(){
-      const div=L.DomUtil.create("div","route-legend");
-      div.innerHTML=r.sessions.map((s,si)=>`<div class="legend-row"><span class="legend-line" style="background:${si===0?lightColor:baseColor}"></span><b>${si+1}차</b>&nbsp;${esc(s.name)} <span class="legend-time">${fmtTime(s.stops[0].time)} ~ ${fmtTime(s.stops[s.stops.length-1].time)}</span></div>`).join("");
-      return div;
-    };
+    legend.onAdd=function(){ const div=L.DomUtil.create("div","route-legend");
+      div.innerHTML=r.sessions.map((s,si)=>`<div class="legend-row"><span class="legend-line" style="background:${si===0?lightColor:baseColor}"></span><b>${si+1}차</b>&nbsp;${esc(s.name)} <span class="legend-time">${fmtTime(s.stops[0].time)} ~ ${fmtTime(s.stops[s.stops.length-1].time)}</span></div>`).join(""); return div; };
     legend.addTo(leafMap); routeLegend=legend;
   }
   if(bounds.length) leafMap.fitBounds(bounds,{padding:[52,52]});
+  if(r.sessions.length) renderLegs(plans, true);
+  // 도로 경로 계산 (비동기)
+  for(const pl of plans){
+    if(pl.pts.length<2) continue;
+    const rr=await roadRoute(pl.pts); if(seq!==drawSeq) return;
+    if(!rr) continue;
+    pl.legs=rr.legs; pl.line=rr.line;
+    if(pl.fallback) pl.fallback.remove();
+    L.polyline(rr.line,{color:pl.color,weight:5,opacity:.75}).addTo(mapLayer);
+    // 구간 소요시간 라벨 (구간 중간)
+    rr.legs.forEach((lg,i)=>{
+      const a=pl.pts[i], b=pl.pts[i+1]; const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      L.marker(mid,{interactive:false,icon:L.divIcon({className:"",iconSize:[60,22],iconAnchor:[30,11],html:`<div class="leg-tag">약 ${mins(lg.sec)}분</div>`})}).addTo(mapLayer);
+    });
+  }
+  if(seq===drawSeq && r.sessions.length) renderLegs(plans, false);
 }
-
+function renderLegs(plans, loading){
+  const h=plans.map(pl=>{
+    const {s,si,bp,stops}=pl; const hasOrigin=!!bp;
+    let rows=""; let total=0, depart=null;
+    if(hasOrigin){
+      const b=BRANCHES[s.origin];
+      rows+=`<li class="lg-node origin"><span class="lg-dot"></span><div><b>${esc(s.origin)} 출발</b><small>${esc(b?b.addr:"")}${bp.est?" (위치 추정)":""}</small></div></li>`;
+    }
+    stops.forEach((st,i)=>{
+      const li=hasOrigin?i:i-1; const lg=pl.legs&&li>=0?pl.legs[li]:null;
+      if(hasOrigin||i>0){
+        let txt=loading?"계산 중…":lg?`약 ${mins(lg.sec)}분 · ${(lg.m/1000).toFixed(1)}km`:"경로 계산 불가";
+        if(lg){ total+=lg.sec; if(i>0){ const gap=stops[i].time-stops[i-1].time; if(gap>=0) txt+=` <span class="lg-plan${gap<mins(lg.sec)?" tight":""}">시간표 ${gap}분</span>`; } else if(st.time!=null){ depart=st.time-mins(lg.sec); } }
+        rows+=`<li class="lg-leg"><span>${txt}</span></li>`;
+      }
+      rows+=`<li class="lg-node"><span class="lg-num">${i+1}</span><div><b><span class="lg-t">${fmtTime(st.time)}</span> ${esc(st.place)}</b><small>${st.kids.length}명 탑승${st.detail?", "+esc(st.detail):""}</small></div></li>`;
+    });
+    const sum = pl.legs ? `출발 → 마지막 정류장 약 ${mins(total)}분${depart!=null?`, 예상 출발 ${fmtTime(depart)}`:""}` : "";
+    return `<div class="lg-card"><div class="lg-head"><span class="legend-line" style="background:${pl.color}"></span><b>${plans.length>1?`${si+1}차 `:""}${esc(s.name)}</b><span class="muted">${esc(s.origin)} 출발</span></div>
+      <ol class="lg-list">${rows}</ol>${sum?`<p class="lg-sum">${sum}</p>`:""}${pl.missing?`<p class="lg-sum warn">좌표 없는 정류장 ${pl.missing}곳은 지도와 계산에서 빠졌습니다.</p>`:""}</div>`;
+  }).join("");
+  $("routeLegs").innerHTML=`<div class="lg-wrap">${h}</div><p class="map-note">소요시간은 OpenStreetMap 도로 기준 차량 이동 <b>예상치</b>입니다(교통·신호·승하차 시간 미반영). 실제 도착은 시간표를 따라주세요.</p>`;
+}
 /* ===== 이름 검색 ===== */
 let hlIdx=-1;
 const searchEl=$("kidSearch"), suggestEl=$("suggest");
@@ -1645,6 +1946,7 @@ function renderStatus(){
   $("dataStatus").innerHTML=`<span class="dot ${cls}"></span><span class="st ${cls}">${txt}${IS_DEMO?", 데모 변경 포함":""}</span>`;
 }
 function renderCurrent(){
+  renderKidToday();
   if(currentView==="days") renderDay();
   else if(currentView==="kids"){ renderKidGrid(); renderKidDetail(); }
   else if(currentView==="stops") renderStops();
@@ -1660,7 +1962,7 @@ const ED = { on:false, key:"", base:null, draft:null, sub:"overview", busy:false
 const ED_TABS = ["명단","변경","노선","정류장"];
 const REQ_COLS = {
   정류장:["정류장","상세위치","위도","경도"],
-  노선:["요일","회차","시간","정류장","차량","훈련장소","안내"],
+  노선:["요일","회차","시간","정류장","차량","훈련장소","안내","출발지"],
   명단:["이름","월","화","수","목","금","토","일","상태","등록일","수정일","메모"],
   변경:["시작일","종료일","이름","유형","회차","정류장","시간","메모"]
 };
@@ -1826,7 +2128,8 @@ function renderEdRoster(el){
       <input class="input" placeholder="이름 찾기" value="${esc(q)}" oninput="ED.rosterQ=this.value;renderEdRoster($('edPane'))" id="rosterQ">
       <span class="muted">${rows.filter(r=>!/휴원|퇴원|중단/.test(r["상태"])).length}명 재원 · 전체 ${rows.length}명</span>
       <span style="flex:1"></span><button class="btn primary" onclick="openKid(-1)">+ 아이 추가</button></div>
-    <div class="table-wrap"><table class="ed-table"><thead><tr><th>이름</th><th>상태</th>${DAYS.map(d=>`<th>${d}</th>`).join("")}<th>등록일</th><th><span class="visually-hidden">작업</span></th></tr></thead><tbody>
+    <div class="m-only">${rosterCardsM(rows,list)}</div>
+    <div class="table-wrap d-only"><table class="ed-table"><thead><tr><th>이름</th><th>상태</th>${DAYS.map(d=>`<th>${d}</th>`).join("")}<th>등록일</th><th><span class="visually-hidden">작업</span></th></tr></thead><tbody>
     ${list.map(r=>{ const i=rows.indexOf(r); const off=/휴원|퇴원|중단/.test(r["상태"]);
       return `<tr class="${off?"off":""}"><td><b>${esc(r["이름"])}</b>${r["메모"]?`<div class="muted" style="font-size:11.5px">${esc(r["메모"])}</div>`:""}</td>
       <td><span class="badge ${off?"gray":"green"}">${esc(r["상태"]||"재원")}</span></td>
@@ -1964,8 +2267,8 @@ function purgeChanges(){
 /* ================= 노선 ================= */
 function renderEdRoute(el){
   const rows=objs("노선");
-  const stopNames=Object.keys(S.stops);
-  let h=`<p class="muted" style="margin-bottom:10px">시간을 바꾸면 그 정류장을 쓰는 아이 전원의 탑승 시간이 함께 바뀝니다. 같은 요일 픽업이 여러 번이거나 차량이 여러 대면 회차로 구분하세요 (예: 오후 픽업 · 저녁 픽업 · 1호차 · 2호차).</p>
+  const stopNames=Object.keys(S.stops).filter(n=>!BRANCH_NAMES.includes(n));
+  let h=`<div class="m-only">${routeCardsM(rows)}</div><div class="d-only"><p class="muted" style="margin-bottom:10px">시간을 바꾸면 그 정류장을 쓰는 아이 전원의 탑승 시간이 함께 바뀝니다. 같은 요일 픽업이 여러 번이거나 차량이 여러 대면 회차로 구분하세요 (예: 오후 픽업 · 저녁 픽업 · 1호차 · 2호차).</p>
     <datalist id="sessList">${[...new Set(rows.map(r=>r["회차"]).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join("")}</datalist>`;
   DAYS.forEach(d=>{
     const idx=rows.map((r,i)=>({r,i})).filter(x=>x.r["요일"]===d)
@@ -1975,22 +2278,24 @@ function renderEdRoute(el){
     h+=`<div class="card route-card"><div class="route-head"><b>${d}요일</b>
         <label>훈련장소 <input class="input" value="${esc(venue)}" onchange="this.isConnected&&setDayInfo('${d}','훈련장소',this.value)" placeholder="예: 상계근린공원"></label>
         <label>안내 <input class="input" value="${esc(note)}" onchange="this.isConnected&&setDayInfo('${d}','안내',this.value)" placeholder="예: 주말 시간 변동 가능" style="min-width:240px"></label></div>
-      <table class="ed-table compact"><thead><tr><th>회차</th><th>시간</th><th>정류장</th><th>차량</th><th>탑승</th><th><span class="visually-hidden">작업</span></th></tr></thead><tbody>
+      <table class="ed-table compact"><thead><tr><th>회차</th><th>시간</th><th>정류장</th><th>출발지</th><th>차량</th><th>탑승</th><th><span class="visually-hidden">작업</span></th></tr></thead><tbody>
       ${idx.map(({r,i})=>{ const n=S.base.filter(e=>e.day===d&&e.place===r["정류장"]&&e.session===(r["회차"]||"픽업")&&isRide(e)).length;
         return `<tr><td><input class="input" list="sessList" value="${esc(r["회차"])}" onchange="this.isConnected&&setRoute(${i},'회차',this.value)" style="width:110px"></td>
         <td><input class="input" type="time" value="${esc(toHHMM(r["시간"]))}" onchange="this.isConnected&&setRoute(${i},'시간',this.value)" style="width:110px"></td>
         <td><select class="input" onchange="this.isConnected&&setRoute(${i},'정류장',this.value)">${(stopNames.includes(r["정류장"])?"":opt(r["정류장"],r["정류장"]+" (정류장 탭에 없음)",true))+stopNames.map(p=>opt(p,p,p===r["정류장"])).join("")}</select></td>
+        <td><select class="input" onchange="this.isConnected&&setRoute(${i},'출발지',this.value)" style="width:110px">${BRANCH_NAMES.map(b=>opt(b,b,(r["출발지"]||DEFAULT_BRANCH)===b)).join("")}</select></td>
         <td><input class="input" value="${esc(r["차량"])}" onchange="this.isConnected&&setRoute(${i},'차량',this.value)" style="width:120px"></td>
         <td class="muted">${n}명</td>
-        <td><button class="btn sm danger" onclick="delRoute(${i},${n})" aria-label="${esc(r["정류장"])} 정류장 노선에서 삭제">삭제</button></td></tr>`; }).join("")||`<tr><td colspan="6" class="muted">이 요일은 노선이 없습니다.</td></tr>`}
+        <td><button class="btn sm danger" onclick="delRoute(${i},${n})" aria-label="${esc(r["정류장"])} 정류장 노선에서 삭제">삭제</button></td></tr>`; }).join("")||`<tr><td colspan="7" class="muted">이 요일은 노선이 없습니다.</td></tr>`}
       </tbody></table>
       <button class="btn sm" style="margin-top:8px" onclick="addRoute('${d}')">+ ${d}요일 정류장 추가</button></div>`;
   });
-  el.innerHTML=h;
+  el.innerHTML=h+`</div>`;
 }
 function toHHMM(s){ const m=parseTime(s); return m==null?"":`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; }
 function setRoute(i,k,v){
   const rows=objs("노선"); const old=rows[i][k]; rows[i][k]=v;
+  if(k==="출발지"){ const d=rows[i]["요일"], ss=rows[i]["회차"]; rows.forEach(r=>{ if(r["요일"]===d&&r["회차"]===ss) r["출발지"]=v; }); }
   if(k==="정류장" && old && old!==v){
     // 명단에서 이 요일·정류장을 쓰던 아이들도 새 정류장으로
     const d=rows[i]["요일"]; const kids=objs("명단");
@@ -2006,7 +2311,8 @@ function setDayInfo(d,k,v){
 }
 function addRoute(d){
   const rows=objs("노선"); const sess=sessionsOf(d);
-  rows.push({요일:d,회차:sess[sess.length-1]||"오후 픽업",시간:"",정류장:Object.keys(S.stops)[0]||"",차량:"",훈련장소:"",안내:""});
+  const ss=sess[sess.length-1]||"오후 픽업";
+  rows.push({요일:d,회차:ss,시간:"",정류장:Object.keys(S.stops).filter(n=>!BRANCH_NAMES.includes(n))[0]||"",차량:"",훈련장소:"",안내:"",출발지:(S.dayCfg[d]&&S.dayCfg[d].origins[ss])||DEFAULT_BRANCH});
   setObjs("노선",sortRoute(rows)); applyDraft();
 }
 function delRoute(i,n){
@@ -2021,6 +2327,193 @@ function sortRoute(rows){
   return rows.sort((a,b)=>DAYS.indexOf(a["요일"])-DAYS.indexOf(b["요일"])||so.indexOf(a["회차"])-so.indexOf(b["회차"])||(parseTime(a["시간"])??0)-(parseTime(b["시간"])??0));
 }
 
+
+/* ================= 빠른 작업 (모바일 우선) ================= */
+const qDays = () => DAYS.filter(d=>routeOf(d).length);
+function quickSave(){ closeModal(); applyDraft(); edSave(); }
+function sheetFoot(saveFn, extra=""){
+  return `<div class="sheet-foot">${extra}<span style="flex:1"></span><button class="btn" onclick="closeModal()">취소</button><button class="btn primary" onclick="${saveFn}">시트에 저장</button></div>`;
+}
+/* 요일별 탑승 선택: 회차마다 정류장 1곳, 또는 개인픽업, 또는 안 탐 */
+function qDayOpts(d, st){
+  const route=routeOf(d), sess=sessionsOf(d);
+  const pressed=v=>v==="none"?(!st.rides.length&&!st.self):v==="self"?!!st.self:st.rides.includes(v);
+  const b=(v,label,cls="")=>`<button type="button" class="q-opt ${cls}" data-v="${esc(v)}" aria-pressed="${pressed(v)}" onclick="qToggle(this)">${label}</button>`;
+  let h=`<div class="q-opts">${b("none","안 탐")}${b("self","개인픽업")}</div>`;
+  sess.forEach(ss=>{
+    h+=`${sess.length>1?`<div class="q-sess">${esc(ss)}</div>`:""}<div class="q-opts" data-sess="${esc(ss)}">`+
+      route.filter(r=>r.session===ss).map(r=>b(`${r.session}|${r.place}`,`<span class="t">${fmtTime(r.time)}</span> ${esc(r.place)}`,"ride")).join("")+`</div>`;
+  });
+  return h;
+}
+function qToggle(btn){
+  const box=btn.closest(".q-day"); const v=btn.dataset.v; const on=btn.getAttribute("aria-pressed")!=="true";
+  const all=[...box.querySelectorAll(".q-opt")];
+  if(v==="none"){ all.forEach(x=>x.setAttribute("aria-pressed",x===btn)); return; }
+  if(v==="self"){ all.forEach(x=>{ if(x!==btn) x.setAttribute("aria-pressed","false"); }); btn.setAttribute("aria-pressed",on); }
+  else{
+    const ss=v.split("|")[0];
+    all.forEach(x=>{ const xv=x.dataset.v; if(xv==="none"||xv==="self"||(xv!==v&&xv.split("|")[0]===ss)) x.setAttribute("aria-pressed","false"); });
+    btn.setAttribute("aria-pressed",on);
+  }
+  if(!all.some(x=>x.getAttribute("aria-pressed")==="true")) box.querySelector('[data-v="none"]').setAttribute("aria-pressed","true");
+}
+function qKid(i){
+  const rows=objs("명단"); const isNew=i<0;
+  const r=isNew?{이름:"",상태:"재원",등록일:todayStr()}:rows[i];
+  let h=`<h3>${isNew?"아이 추가":esc(r["이름"])+" 일정 수정"}</h3>
+    <div class="q-fields">
+      <label class="q-f">이름<input class="input" id="q_name" value="${esc(r["이름"])}" placeholder="예: 홍길동" autocomplete="off"></label>
+      ${isNew?`<label class="q-f">탑승 시작일<input class="input" type="date" id="q_from" value="${esc(normDate(r["등록일"]))}"></label>`
+        :`<div class="q-f"><span>상태</span><div class="q-opts" id="q_status">${["재원","휴원","퇴원"].map(x=>`<button type="button" class="q-opt" aria-pressed="${(r["상태"]||"재원")===x}" onclick="[...this.parentNode.children].forEach(b=>b.setAttribute('aria-pressed',b===this))">${x}</button>`).join("")}</div></div>`}
+    </div>
+    <p class="q-help">요일마다 탈 정류장을 누르세요. 시간은 노선 기준으로 자동입니다.</p>`;
+  qDays().forEach(d=>{
+    const st=parseCell(d,r[d]);
+    h+=`<fieldset class="q-day" data-day="${d}"><legend>${d}요일${UNIFORM_LABEL[UNIFORM[d]]?` <small>${UNIFORM_LABEL[UNIFORM[d]]} 유니폼</small>`:""}</legend>${qDayOpts(d,st)}
+      ${st.evening||st.tent||st.bad.length?`<p class="q-keep">유지: ${[st.evening?"저녁운동":"",st.tent?"확인 필요":"",st.bad.length?"노선에 없는 값 "+esc(st.bad.join(", ")):""].filter(Boolean).join(", ")}</p>`:""}</fieldset>`;
+  });
+  h+=sheetFoot(`qKidSave(${i})`, isNew?"":`<button class="btn" onclick="closeModal();openKid(${i})">자세히 편집</button>`);
+  openModal(h,false,true);
+  if(isNew) setTimeout(()=>{ const f=$("q_name"); if(f) f.focus(); },80);
+}
+function qKidSave(i){
+  const rows=objs("명단"); const isNew=i<0;
+  const name=$("q_name").value.trim();
+  if(!name) return alert("이름을 입력하세요.");
+  if(rows.some((x,j)=>j!==i&&x["이름"]===name)) return alert("같은 이름이 이미 있습니다. 동명이인은 ‘이름A’처럼 구분해주세요.");
+  const old=isNew?{}:{...rows[i]}; const r=isNew?{상태:"재원",등록일:$("q_from").value||todayStr(),수정일:"",메모:""}:{...rows[i]};
+  r["이름"]=name;
+  if(!isNew){ const sb=document.querySelector('#q_status [aria-pressed="true"]'); if(sb) r["상태"]=sb.textContent; }
+  document.querySelectorAll(".q-day").forEach(box=>{
+    const d=box.dataset.day; const prev=parseCell(d,old[d]);
+    const on=[...box.querySelectorAll('.q-opt[aria-pressed="true"]')].map(b=>b.dataset.v);
+    const st={rides:on.filter(v=>v.includes("|")), self:on.includes("self")?"__all":null, evening:prev.evening, tent:prev.tent, bad:prev.bad};
+    r[d]=buildCell(d,st);
+  });
+  if(!isNew && DAYS.some(d=>(old[d]||"")!==(r[d]||""))) r["수정일"]=todayStr();
+  if(isNew && !DAYS.some(d=>r[d])) { if(!confirm("탈 요일을 하나도 고르지 않았습니다. 그래도 저장할까요?")) return; }
+  if(isNew) rows.push(r); else rows[i]=r;
+  rows.sort((a,b)=>a["이름"].localeCompare(b["이름"],"ko"));
+  setObjs("명단",rows); quickSave();
+}
+function qPickKid(){
+  const rows=objs("명단");
+  openModal(`<h3>누구의 일정을 바꿀까요?</h3>
+    <label class="q-f">이름 찾기<input class="input" id="q_find" type="search" placeholder="이름 일부" oninput="qFilterKids(this.value)" autocomplete="off"></label>
+    <div class="q-list" id="q_kids">${rows.map((r,i)=>`<button class="q-item" data-n="${esc(r["이름"])}" onclick="qKid(${i})"><b>${esc(r["이름"])}</b><small>${esc(kidLine(r))}</small></button>`).join("")}</div>
+    <div class="sheet-foot"><span style="flex:1"></span><button class="btn" onclick="closeModal()">닫기</button></div>`,false,true);
+  setTimeout(()=>{ const f=$("q_find"); if(f) f.focus(); },80);
+}
+function qFilterKids(q){ document.querySelectorAll("#q_kids .q-item").forEach(b=>b.hidden=!!q&&!b.dataset.n.includes(q.trim())); }
+function kidLine(r){
+  if(/휴원|퇴원|중단/.test(r["상태"])) return r["상태"];
+  return DAYS.filter(d=>r[d]).map(d=>{ const st=parseCell(d,r[d]); const p=st.rides.map(v=>{ const [ss,pl]=v.split("|"); const f=routeOf(d).find(x=>x.session===ss&&x.place===pl); return `${fmtTime(f&&f.time)} ${pl}`; }); if(st.self) p.push("개인"); if(st.evening) p.push("저녁"); return `${d} ${p.join(", ")}`; }).join(" · ")||"탑승 요일 없음";
+}
+function rosterCardsM(rows,list){
+  return `<div class="m-list">${list.map(r=>{ const i=rows.indexOf(r); const off=/휴원|퇴원|중단/.test(r["상태"]);
+    return `<button class="q-item${off?" off":""}" onclick="qKid(${i})"><b>${esc(r["이름"])}${off?` <span class="badge gray">${esc(r["상태"])}</span>`:""}</b><small>${esc(kidLine(r))}</small></button>`; }).join("")}</div>`;
+}
+/* 그날만 변경 */
+function qChange(){
+  const types=CHANGE_TYPES;
+  openModal(`<h3>그날만 변경</h3>
+    <div class="q-f"><span>유형</span><div class="q-opts" id="q_ctype">${types.map((t,i)=>`<button type="button" class="q-opt" aria-pressed="${i===0}" data-t="${t}" onclick="[...this.parentNode.children].forEach(b=>b.setAttribute('aria-pressed',b===this));qChForm()">${t}</button>`).join("")}</div></div>
+    <div class="q-fields">
+      <label class="q-f">날짜<input class="input" type="date" id="q_cs" value="${ymd(selDate)}" onchange="qChForm()"></label>
+      <label class="q-f">끝나는 날 <small>(하루면 비움)</small><input class="input" type="date" id="q_ce"></label>
+      <label class="q-f" id="qf_name">이름<select class="input" id="q_cn">${opt("","선택")}${S.kidNames.map(n=>opt(n,n,n===currentKid)).join("")}</select></label>
+      <label class="q-f" id="qf_sess">회차<select class="input" id="q_css"></select></label>
+      <label class="q-f" id="qf_place">정류장<select class="input" id="q_cp"></select></label>
+      <label class="q-f" id="qf_time">시간 <small>(비우면 노선 기준)</small><input class="input" type="time" id="q_ct"></label>
+      <label class="q-f">메모<input class="input" id="q_cm" placeholder="예: 감기, 학원 일정"></label>
+    </div>
+    <p class="q-help" id="q_chint"></p>
+    ${sheetFoot("qChangeSave()")}`,false,true);
+  qChForm();
+}
+function qChForm(){
+  const t=document.querySelector('#q_ctype [aria-pressed="true"]').dataset.t;
+  const d=parseDate($("q_cs").value), wd=d?WEEK[d.getDay()]:null, g=GLOBAL_TYPES.includes(t);
+  $("qf_name").hidden=g; $("qf_sess").hidden=t==="경기"; $("qf_place").hidden=!(t==="장소변경"||t==="추가탑승"); $("qf_time").hidden=!(t==="시간변경"||t==="장소변경"||t==="추가탑승");
+  const sess=wd?sessionsOf(wd):[];
+  $("q_css").innerHTML=opt("",t==="휴강"?"하루 전체":"해당 요일 전체")+sess.map(x=>opt(x,x)).join("");
+  $("q_cp").innerHTML=opt("","선택")+(wd?routeOf(wd):[]).map(x=>opt(x.place,`${fmtTime(x.time)} ${x.place}${sess.length>1?" · "+x.session:""}`)).join("");
+  $("q_chint").textContent=(wd?`${wd}요일. `:"")+({결석:"그날 노선에서 빠지고 결석으로 표시됩니다.",개인픽업:"그날 버스 대신 개인픽업으로 표시됩니다.",장소변경:"정류장만 고르면 시간은 노선 기준으로 맞춰집니다.",시간변경:"그날만 다른 시간으로 표시됩니다.",추가탑승:"평소 안 타는 날 탑승합니다.",휴강:"회차를 고르면 그 회차만, 비우면 하루 전체 휴강입니다.",경기:"경기일 안내와 유니폼 2벌 안내가 표시됩니다."}[t]||"");
+}
+function qChangeSave(){
+  const t=document.querySelector('#q_ctype [aria-pressed="true"]').dataset.t;
+  const st=$("q_cs").value, en=$("q_ce").value, g=GLOBAL_TYPES.includes(t);
+  if(!st) return alert("날짜를 고르세요."); if(en&&en<st) return alert("끝나는 날이 시작일보다 빠릅니다.");
+  const name=g?"":$("q_cn").value; if(!g&&!name) return alert("이름을 고르세요.");
+  const place=(t==="장소변경"||t==="추가탑승")?$("q_cp").value:""; if((t==="장소변경"||t==="추가탑승")&&!place) return alert("정류장을 고르세요.");
+  const time=(t==="시간변경"||t==="장소변경"||t==="추가탑승")?$("q_ct").value:""; if(t==="시간변경"&&!time) return alert("시간을 입력하세요.");
+  const rows=objs("변경"); rows.push({시작일:st,종료일:en,이름:name,유형:t,회차:t==="경기"?"":$("q_css").value,정류장:place,시간:time,메모:$("q_cm").value.trim()});
+  setObjs("변경",rows); quickSave();
+}
+/* 정류장·시간 추가 / 수정 */
+function qRoute(i){
+  const rows=objs("노선"); const isNew=i<0; const r=isNew?null:rows[i];
+  const stopNames=Object.keys(S.stops).filter(n=>!BRANCH_NAMES.includes(n)).sort((a,b)=>a.localeCompare(b,"ko"));
+  const allSess=[...new Set(rows.map(x=>x["회차"]).filter(Boolean))];
+  const curOrigin=r?(r["출발지"]||DEFAULT_BRANCH):DEFAULT_BRANCH;
+  openModal(`<h3>${isNew?"정류장·시간 추가":`${esc(r["요일"])}요일 ${esc(r["정류장"])} 수정`}</h3>
+    ${isNew?`<div class="q-f"><span>요일 <small>(여러 개 선택 가능)</small></span><div class="q-opts" id="q_rd">${DAYS.map(d=>`<button type="button" class="q-opt" aria-pressed="${d===WEEK[selDate.getDay()]}" data-d="${d}" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')">${d}</button>`).join("")}</div></div>`:""}
+    <div class="q-fields">
+      <label class="q-f">시간<input class="input big" type="time" id="q_rt" value="${r?esc(toHHMM(r["시간"])):""}"></label>
+      <label class="q-f">회차<input class="input" id="q_rs" list="q_sessList" value="${esc(r?r["회차"]:(allSess[0]||"오후 픽업"))}" placeholder="예: 오후 픽업"><datalist id="q_sessList">${allSess.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>
+      <label class="q-f">정류장<select class="input" id="q_rp" onchange="$('qf_newstop').hidden=this.value!=='__new'">${stopNames.map(n=>opt(n,n,r&&r["정류장"]===n)).join("")}${opt("__new","＋ 새 정류장 입력",false)}</select></label>
+      <label class="q-f" id="qf_newstop" hidden>새 정류장 이름<input class="input" id="q_rnew" placeholder="예: 중계역 3번출구"></label>
+      <label class="q-f">차량 <small>(선택)</small><input class="input" id="q_rb" value="${esc(r?r["차량"]:"")}" placeholder="예: 1호차"></label>
+    </div>
+    <div class="q-f"><span>출발지</span><div class="q-opts" id="q_ro">${BRANCH_NAMES.map(b=>`<button type="button" class="q-opt" aria-pressed="${b===curOrigin}" data-b="${b}" onclick="[...this.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===this))">${b}</button>`).join("")}</div></div>
+    <p class="q-help">출발지는 같은 요일·회차 전체에 적용됩니다. 새 정류장은 저장 뒤 정류장 탭에서 위치를 지정하세요.</p>
+    ${sheetFoot(`qRouteSave(${i})`, isNew?"":`<button class="btn danger" onclick="qRouteDel(${i})">삭제</button>`)}`,false,true);
+}
+function qRouteSave(i){
+  const rows=objs("노선"); const isNew=i<0;
+  const time=$("q_rt").value; if(!time) return alert("시간을 입력하세요.");
+  const sess=$("q_rs").value.trim()||"오후 픽업";
+  let place=$("q_rp").value; const origin=document.querySelector('#q_ro [aria-pressed="true"]').dataset.b;
+  if(place==="__new"){ place=$("q_rnew").value.trim(); if(!place) return alert("새 정류장 이름을 입력하세요.");
+    const st=objs("정류장"); if(!st.some(x=>x["정류장"]===place)){ st.push({정류장:place,상세위치:"",위도:"",경도:""}); setObjs("정류장",st); } }
+  const days=isNew?[...document.querySelectorAll('#q_rd [aria-pressed="true"]')].map(b=>b.dataset.d):[rows[i]["요일"]];
+  if(!days.length) return alert("요일을 고르세요.");
+  if(isNew){
+    for(const d of days){ if(rows.some(x=>x["요일"]===d&&x["회차"]===sess&&x["정류장"]===place)) return alert(`${d}요일 ${sess}에 ‘${place}’가 이미 있습니다. 목록에서 눌러 시간을 수정하세요.`); }
+    days.forEach(d=>rows.push({요일:d,회차:sess,시간:time,정류장:place,차량:$("q_rb").value.trim(),훈련장소:"",안내:"",출발지:origin}));
+  } else {
+    const oldPlace=rows[i]["정류장"]; Object.assign(rows[i],{회차:sess,시간:time,정류장:place,차량:$("q_rb").value.trim()});
+    if(oldPlace!==place){ const d=rows[i]["요일"]; const kids=objs("명단"); let n=0;
+      kids.forEach(kr=>{ const toks=(kr[d]||"").split(/\s*\/\s*/); kr[d]=toks.map(t=>{ const m=t.match(/^([^@?？]+)(.*)$/); if(m&&m[1].trim()===oldPlace){ n++; return place+m[2]; } return t; }).join(" / "); });
+      if(n && confirm(`${d}요일 ‘${oldPlace}’에 타던 아이 ${n}명도 ‘${place}’로 함께 바꿀까요?`)) setObjs("명단",kids); }
+  }
+  days.forEach(d=>rows.forEach(x=>{ if(x["요일"]===d&&x["회차"]===sess) x["출발지"]=origin; }));
+  setObjs("노선",sortRoute(rows)); quickSave();
+}
+function qRouteDel(i){
+  const rows=objs("노선"); const r=rows[i];
+  const n=S.base.filter(e=>e.day===r["요일"]&&e.place===r["정류장"]&&e.session===(r["회차"]||"픽업")&&isRide(e)).length;
+  closeModal(); delRoute(i,n);
+}
+function routeCardsM(rows){
+  let h=`<button class="btn primary q-add" onclick="qRoute(-1)">+ 정류장·시간 추가</button>`;
+  DAYS.forEach(d=>{
+    const idx=rows.map((r,i)=>({r,i})).filter(x=>x.r["요일"]===d).sort((a,b)=>(parseTime(a.r["시간"])??0)-(parseTime(b.r["시간"])??0));
+    if(!idx.length) return;
+    const venue=(rows.find(r=>r["요일"]===d&&r["훈련장소"])||{})["훈련장소"]||"", note=(rows.find(r=>r["요일"]===d&&r["안내"])||{})["안내"]||"";
+    h+=`<div class="m-day"><div class="m-dh">${d}요일</div><div class="q-fields m-info"><label class="q-f">훈련장소<input class="input" value="${esc(venue)}" onchange="this.isConnected&&setDayInfo('${d}','훈련장소',this.value)" placeholder="예: 상계근린공원"></label><label class="q-f">안내<input class="input" value="${esc(note)}" onchange="this.isConnected&&setDayInfo('${d}','안내',this.value)" placeholder="예: 주말 시간 변동 가능"></label></div><div class="m-list">${idx.map(({r,i})=>{ const n=S.base.filter(e=>e.day===d&&e.place===r["정류장"]&&e.session===(r["회차"]||"픽업")&&isRide(e)).length;
+      return `<button class="q-item" onclick="qRoute(${i})"><b><span class="t">${esc(toHHMM(r["시간"]))}</span> ${esc(r["정류장"])}</b><small>${esc(r["회차"]||"픽업")}, ${esc(r["출발지"]||DEFAULT_BRANCH)} 출발, ${n}명</small></button>`; }).join("")}</div></div>`;
+  });
+  return h;
+}
+/* 출발지 위치 지정: 정류장 탭에 지점 행을 만들고 지도 지정 */
+function pickBranch(b){
+  const rows=objs("정류장"); let i=rows.findIndex(r=>r["정류장"]===b);
+  if(i<0){ const bp=BRANCHES[b]; rows.push({정류장:b,상세위치:bp.addr,위도:String(bp.lat),경도:String(bp.lng)}); setObjs("정류장",rows); i=rows.length-1; }
+  pickXY(i);
+}
+
 /* ================= 정류장 ================= */
 function stopRefs(name){
   const r=objs("노선").filter(x=>x["정류장"]===name).length;
@@ -2032,6 +2525,7 @@ function renderEdStops(el){
   const noXY=rows.filter(r=>!r["위도"]||!r["경도"]).length;
   el.innerHTML=`<div class="ed-toolbar"><span class="muted">${rows.length}곳 · 좌표 없음 ${noXY}곳</span>
       <span style="flex:1"></span>${dupList(rows).length?`<button class="btn" onclick="mergeDupStops()">중복 정류장 합치기 (${dupList(rows).length}건)</button>`:""}${sugCount(rows)?`<button class="btn" onclick="fillSuggestXY()">추천 좌표 채우기 (${sugCount(rows)}곳)</button>`:""}<button class="btn primary" onclick="addStop()">+ 정류장 추가</button></div>
+    <div class="branch-row"><span class="muted">출발지 위치</span>${BRANCH_NAMES.map(b=>{ const has=rows.some(r=>r["정류장"]===b&&r["위도"]); return `<button class="btn sm${has?"":" primary"}" onclick="pickBranch('${b}')">${b} ${has?"위치 수정":"위치 지정 (현재 추정)"}</button>`; }).join("")}</div>
     <p class="muted" style="margin:0 0 10px">이름을 바꾸면 노선·명단·변경에 쓰인 이름도 함께 바뀝니다. 다른 정류장과 같은 이름으로 바꾸면 <b>하나로 합쳐집니다</b> (표기가 다른 같은 장소 정리용).</p>
     <div class="table-wrap"><table class="ed-table"><thead><tr><th>정류장</th><th>상세위치</th><th>위도</th><th>경도</th><th>사용</th><th><span class="visually-hidden">작업</span></th></tr></thead><tbody>
     ${rows.map((r,i)=>{ const ref=stopRefs(r["정류장"]); const no=!r["위도"]||!r["경도"];
@@ -2165,12 +2659,12 @@ function applyXY(){
 }
 
 /* ----- 모달 ----- */
-function openModal(html, wide){
+function openModal(html, wide, sheet){
   let m=$("modal"); if(!m){ m=document.createElement("div"); m.id="modal"; m.className="modal"; m.innerHTML=`<div class="modal-box" role="dialog" aria-modal="true"></div>`; document.body.appendChild(m); m.addEventListener("mousedown",e=>{ if(e.target===m) closeModal(); }); }
-  m.querySelector(".modal-box").className="modal-box"+(wide?" wide":"");
-  const box=m.querySelector(".modal-box"); box.innerHTML=html; const h=box.querySelector("h3"); if(h){ h.id="modalTitle"; box.setAttribute("aria-labelledby","modalTitle"); } m.classList.add("open");
+  m.querySelector(".modal-box").className="modal-box"+(wide?" wide":"")+(sheet?" sheet":"");
+  const box=m.querySelector(".modal-box"); box.innerHTML=html; const h=box.querySelector("h3"); if(h){ h.id="modalTitle"; box.setAttribute("aria-labelledby","modalTitle"); } m.classList.add("open"); document.body.classList.add("modal-open");
 }
-function closeModal(){ const m=$("modal"); if(m) m.classList.remove("open"); if(pickMap){ pickMap.remove(); pickMap=null; pickMarker=null; } }
+function closeModal(){ const m=$("modal"); if(m) m.classList.remove("open"); document.body.classList.remove("modal-open"); if(pickMap){ pickMap.remove(); pickMap=null; pickMarker=null; } }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
 
 /* ----- 관리자 화면 틀 ----- */
@@ -2199,6 +2693,7 @@ function renderAdminShell(){
     login.innerHTML=`<div class="alert yellow"><div><b>관리자 화면에서 바로 편집하려면 설정이 1회 필요합니다.</b> 아래 ‘시트 연결 · 편집 기능 설정’의 Apps Script 설치를 완료한 뒤 웹 앱 URL을 알려주세요. 그 전까지는 구글시트에서 직접 수정합니다.</div></div>`;
     tabs.style.display="none"; pane.style.display="none"; ov.style.display=""; return false;
   }
+  $("edQuick").innerHTML="";
   if(!ED.on){
     login.innerHTML=`<div class="card login-card"><h3>관리자 로그인</h3>
       <p class="muted" style="margin-bottom:10px">로그인하면 명단·변경·노선·정류장을 이 화면에서 바로 수정하고 시트에 저장할 수 있습니다.</p>
@@ -2210,6 +2705,12 @@ function renderAdminShell(){
     tabs.style.display="none"; pane.style.display="none"; ov.style.display=""; return false;
   }
   login.innerHTML="";
+  $("edQuick").innerHTML=`<div class="quick" role="group" aria-label="빠른 작업">
+    <button class="q-btn" onclick="qKid(-1)"><b>아이 추가</b><small>이름, 요일별 정류장</small></button>
+    <button class="q-btn" onclick="qPickKid()"><b>아이 일정 수정</b><small>요일·정류장 바꾸기, 휴원</small></button>
+    <button class="q-btn" onclick="qChange()"><b>그날만 변경</b><small>결석, 개인픽업, 장소·시간, 휴강</small></button>
+    <button class="q-btn" onclick="qRoute(-1)"><b>정류장·시간 추가</b><small>요일, 회차, 시간, 출발지</small></button>
+  </div>`;
   tabs.style.display="";
   const labels={overview:"현황 · 공지",명단:"명단",변경:"날짜별 변경",노선:"노선",정류장:"정류장"};
   tabs.innerHTML=Object.entries(labels).map(([k,v])=>`<button class="sub-tab${ED.sub===k?" active":""}" onclick="setSub('${k}')">${v}${k!=="overview"&&isDirty(k)?` <i class="dirty-dot"></i>`:""}</button>`).join("")+`<span style="flex:1"></span><span id="edIssueMini"></span>`;
@@ -2229,7 +2730,7 @@ function renderAdminShell(){
   initDate();
   renderStatus();
   const kid=params.get("kid");
-  if(kid && S.kidNames.includes(kid)) goKid(kid);
+  if(kid && S.kidNames.includes(kid)){ currentKid=kid; $("kidSearch").value=kid; showView(params.get("view")==="kids"?"kids":"days"); }
   else showView(params.get("view")||"days");
   if(savedKey){ ED.key=savedKey; try{ const j=await api({action:"read"}); edLoad(j.data); }catch(e){ ED.key=""; sessionStorage.removeItem("fctp-admin-key"); localStorage.removeItem("fctp-admin-key"); renderAdmin(); } }
 })();
