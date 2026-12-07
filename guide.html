@@ -254,7 +254,8 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
       <tr><td><b>결석</b></td><td>그날만 변경 / 날짜별 변경</td><td>그날 <span class="tag t-gray">결석</span></td><td class="yes">포함</td></tr>
       <tr><td><b>휴강, 경기</b></td><td>그날만 변경 / 날짜별 변경</td><td>그날 상단 안내 (<span class="tag t-red">휴강</span>, 경기일은 유니폼 2벌)</td><td class="yes">포함</td></tr>
       <tr><td><b>정류장 도착 시간 변경</b></td><td>노선 탭 목록에서 그 줄 누르기</td><td>그 정류장 아이 전원의 시간이 바뀜 (표시 없음)</td><td class="no">미포함: 공지문에 직접 추가</td></tr>
-      <tr><td><b>출발지(훈련장소) 변경</b></td><td>노선 탭 요일별 [상계점]/[별내점]</td><td>훈련장소 이름, 노선별 보기 출발점과 소요시간</td><td class="no">미포함: 공지문에 직접 추가</td></tr>
+      <tr><td><b>출발지 변경</b></td><td>노선 탭 요일별 출발지 [상계점]/[별내점]</td><td>노선별 보기의 출발점과 소요시간</td><td class="no">미포함: 공지문에 직접 추가</td></tr>
+      <tr><td><b>훈련장소 변경</b></td><td>노선 탭 요일별 훈련장소 버튼</td><td>그날 훈련장소 이름 (선택한 이름 그대로)</td><td class="no">미포함: 공지문에 직접 추가</td></tr>
       <tr><td><b>휴원, 퇴원</b></td><td>아이 일정 수정 (상태) / 명단</td><td>노선에서 빠짐</td><td class="no">미포함</td></tr>
     </tbody>
   </table></div>
@@ -320,7 +321,7 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
       <tr><td><b>휴강, 경기</b></td><td><span class="ui">그날만 변경</span> → <code>휴강</code> / <code>경기</code> → 날짜(휴강은 회차도), 메모. 이름 없이 <b>전체</b> 적용</td><td>날짜별 변경</td></tr>
       <tr><td><b>정류장, 시간 추가</b></td><td><span class="ui">정류장·시간 추가</span> → 요일(여러 개 가능) → 시간, 회차, 정류장(<span class="ui">＋ 새 정류장 입력</span> 가능), 차량 → 저장</td><td>노선 → <span class="ui">+ ○요일 정류장 추가</span></td></tr>
       <tr><td><b>도착 시간 변경</b></td><td>노선 탭 목록에서 그 줄 누르기 → 시간 수정. 그 정류장 아이 전원에 반영</td><td>노선 → 해당 요일 표에서 시간 수정</td></tr>
-      <tr><td><b>출발지(훈련장소)</b></td><td colspan="2">노선 탭 요일마다 <span class="ui">상계점</span> / <span class="ui">별내점</span> 버튼. 그 요일 노선 전체의 출발지와 훈련장소가 함께 바뀌고, 새로 추가하는 노선도 따릅니다. 고르지 않은 요일은 상계점 출발로 계산합니다.</td></tr>
+      <tr><td><b>출발지, 훈련장소</b></td><td colspan="2">노선 탭 요일마다 버튼 두 줄로 따로 고릅니다.<br><b>출발지</b>(버스가 떠나는 곳): <span class="ui">상계점</span> <span class="ui">별내점</span>. 그 요일 노선 전체와 새로 추가하는 노선에 적용됩니다. 고르지 않으면 상계점 출발로 계산합니다.<br><b>훈련장소</b>(보호자 화면에 그대로 표시): <span class="ui">상계점</span> <span class="ui">별내점</span> <span class="ui">상계근린공원</span> <span class="ui">마들스타디움</span> <span class="ui">수락산구장</span>과 시트에 이미 있는 이름. 다시 누르면 선택이 풀립니다.</td></tr>
       <tr><td><b>지난 변경 정리</b></td><td colspan="2">날짜별 변경 → <span class="ui">30일 지난 변경 정리</span>: 끝난 예외를 목록에서 비웁니다.</td></tr>
     </tbody>
   </table></div>
@@ -476,7 +477,6 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
   <div class="card">
     <ol class="steps">
       <li><b>추정 좌표 현장 확인</b>: 추천 좌표는 12/5 시트 저장 완료. ‘추정·확인 필요’ 정류장(특히 ‘상계동 성당’, ‘공릉 스타벅스’)은 지도에서 실제 탑승 지점 확인</li>
-      <li><b>훈련장소 이름 확인</b>: 노선 탭에서 출발지 버튼을 누르면 훈련장소가 ‘상계점/별내점’으로 바뀝니다. 기존 이름(상계근린공원 등)을 보호자에게 계속 보여줄지 결정</li>
       <li><b>빠듯한 구간 점검</b>: 노선별 보기에서 빨간색 ‘시간표 N분’ 구간의 시간 조정 검토</li>
       <li><b>첫 공지</b>: <span class="ui">첫 안내 문구 포함</span> 켜고 공지문 복사 → 담당자 확인 → 단톡방에 보호자용 링크와 함께 게시</li>
     </ol>

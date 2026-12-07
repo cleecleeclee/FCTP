@@ -430,6 +430,7 @@ body.sk .q-opts { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-t
 body.sk .route-head .o-pick, body.sk .m-info .o-pick { margin: 0; }
 body.sk .route-head .o-pick { flex-direction: row; align-items: center; gap: var(--space-xs); }
 body.sk .route-head .o-pick .q-opts { margin-top: 0; }
+body.sk .route-head { flex-wrap: wrap; row-gap: var(--space-xs); }
 body.sk .q-opt { min-height: 44px; padding: var(--space-2xs) var(--space-sm); border: var(--rule-hair) solid var(--color-field); border-radius: var(--radius-card); background: var(--color-paper); color: var(--color-ink); font: 500 var(--text-sm)/1.3 var(--font-kr); cursor: pointer; text-align: left; }
 body.sk .q-opt .t { font-family: var(--font-outlier); }
 body.sk .q-opt:hover { border-color: var(--color-ink); }
@@ -1162,9 +1163,12 @@ const BRANCHES = {
   별내점: { addr:"경기도 남양주시 덕송2로6번길 16-71 옥상층", lat:37.66780, lng:127.11600 }
 };
 const BRANCH_NAMES = Object.keys(BRANCHES), DEFAULT_BRANCH = "상계점";
-/* 훈련장소 글자에서 지점 추정 (예: "태풍풋살장 별내점" → 별내점, "상계근린공원" → 상계점) */
-const branchOf = t => { t=String(t||""); return BRANCH_NAMES.find(b=>t.includes(b)) || BRANCH_NAMES.find(b=>t.includes(b.replace(/점$/,""))) || ""; };
-/* 요일 출발지: 출발지 열 → 훈련장소 → 기본(상계점) */
+/* 출발지(버스가 떠나는 지점)와 훈련장소(그날 훈련하는 곳)는 별개.
+   출발지 열이 비어 있을 때만, 훈련장소에 지점 이름이 그대로 들어 있으면 그 지점으로 봄 (예: "태풍풋살장 별내점" → 별내점). 상계근린공원 등은 추정하지 않음 */
+const branchOf = t => { t=String(t||""); return BRANCH_NAMES.find(b=>t.includes(b)) || ""; };
+/* 훈련장소 선택지: 메인 장소(지점) + 자주 쓰는 구장. 시트에 있는 다른 이름도 함께 보여줌 */
+const VENUES = ["상계점","별내점","상계근린공원","마들스타디움","수락산구장"];
+/* 요일 출발지: 출발지 열 → 훈련장소에 적힌 지점 → 기본(상계점) */
 const dayOriginOf = (rows,d) => { const a=rows.filter(r=>r["요일"]===d); const o=a.map(r=>(r["출발지"]||"").trim()).find(Boolean); if(o) return o; return branchOf((a.find(r=>r["훈련장소"])||{})["훈련장소"]); };
 const branchPos = n => { const st=S.stops&&S.stops[n]; if(st&&st.lat!=null) return {lat:st.lat,lng:st.lng,est:false}; const b=BRANCHES[n]; return b?{lat:b.lat,lng:b.lng,est:true}:null; };
 const isRide = e => e.kind==="bus" || e.kind==="tent";
@@ -2472,7 +2476,7 @@ function qRoute(i){
       <label class="q-f" id="qf_newstop" hidden>새 정류장 이름<input class="input" id="q_rnew" placeholder="예: 중계역 3번출구"></label>
       <label class="q-f">차량 <small>(선택)</small><input class="input" id="q_rb" value="${esc(r?r["차량"]:"")}" placeholder="예: 1호차"></label>
     </div>
-    <p class="q-help">출발지는 노선 탭의 요일별 [상계점/별내점]을 따릅니다. 새 정류장은 저장 뒤 정류장 탭에서 위치를 지정하세요.</p>
+    <p class="q-help">출발지·훈련장소는 노선 탭의 요일별 버튼을 따릅니다. 새 정류장은 저장 뒤 정류장 탭에서 위치를 지정하세요.</p>
     ${sheetFoot(`qRouteSave(${i})`, isNew?"":`<button class="btn danger" onclick="qRouteDel(${i})">삭제</button>`)}`,false,true);
 }
 function qRouteSave(i){
@@ -2500,16 +2504,21 @@ function qRouteDel(i){
   const n=S.base.filter(e=>e.day===r["요일"]&&e.place===r["정류장"]&&e.session===(r["회차"]||"픽업")&&isRide(e)).length;
   closeModal(); delRoute(i,n);
 }
-/* 요일 출발지(훈련장소): 지점 버튼 선택. 고르면 그 요일 노선 전체 출발지·훈련장소가 함께 바뀜 */
+/* 요일별 출발지·훈련장소: 버튼으로 선택 (직접 입력 없음) */
 function originPick(d,rows){
   const cur=dayOriginOf(rows,d);
-  return `<div class="q-f o-pick"><span>출발지 (훈련장소)</span><div class="q-opts" role="group" aria-label="${d}요일 출발지">${BRANCH_NAMES.map(b=>`<button type="button" class="q-opt ride" aria-pressed="${b===cur}" onclick="setDayOrigin('${d}','${b}')">${b}</button>`).join("")}</div>${cur?"":`<small>선택 안 하면 ${DEFAULT_BRANCH} 출발</small>`}</div>`;
+  const venue=(rows.find(r=>r["요일"]===d&&r["훈련장소"])||{})["훈련장소"]||"";
+  const extra=[...new Set(objs("노선").map(r=>(r["훈련장소"]||"").trim()).filter(v=>v&&!VENUES.includes(v)))];
+  const vlist=[...VENUES,...extra];
+  return `<div class="q-f o-pick"><span>출발지 <small>(버스 출발)</small></span><div class="q-opts" role="group" aria-label="${d}요일 출발지">${BRANCH_NAMES.map(b=>`<button type="button" class="q-opt ride" aria-pressed="${b===cur}" onclick="setDayOrigin('${d}','${b}')">${b}</button>`).join("")}</div>${cur?"":`<small>선택 안 하면 ${DEFAULT_BRANCH} 출발</small>`}</div>
+    <div class="q-f o-pick"><span>훈련장소 <small>(보호자 화면 표시)</small></span><div class="q-opts" role="group" aria-label="${d}요일 훈련장소">${vlist.map(v=>`<button type="button" class="q-opt" aria-pressed="${v===venue}" onclick="setDayVenue('${d}',this.getAttribute('aria-pressed')==='true'?'':this.dataset.v)" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div></div>`;
 }
 function setDayOrigin(d,b){
-  const rows=objs("노선"); let first=true;
-  rows.forEach(r=>{ if(r["요일"]===d){ r["출발지"]=b; r["훈련장소"]=first?b:""; first=false; } });
+  const rows=objs("노선");
+  rows.forEach(r=>{ if(r["요일"]===d) r["출발지"]=b; });
   setObjs("노선",rows); applyDraft();
 }
+function setDayVenue(d,v){ setDayInfo(d,"훈련장소",v); }
 function routeCardsM(rows){
   let h=`<button class="btn primary q-add" onclick="qRoute(-1)">+ 정류장·시간 추가</button>`;
   DAYS.forEach(d=>{
