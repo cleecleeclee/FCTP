@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>태풍축구클럽 선수반 픽업 안내</title>
 <meta name="description" content="태풍축구클럽 선수반 픽업 안내: 아이 이름으로 요일별 탑승 시간과 정류장을 확인합니다.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f55e6">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="태풍FC">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=Albert+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -800,6 +808,30 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
     .weekbar .btn{display:none}
   }
   .week-col-head.u-gray{background:var(--color-paper-2);color:var(--muted)}
+  /* 앱 설치 안내 */
+  body.sk .install{display:flex;align-items:center;gap:var(--space-sm);padding:var(--space-sm);margin-bottom:var(--space-md);border:var(--rule-hair) solid var(--color-rule);border-radius:var(--radius-card);background:var(--color-paper-2)}
+  body.sk .install[hidden], body.sk .nav-btn[hidden]{display:none}
+  body.sk .install img{width:44px;height:44px;border-radius:10px;flex:none}
+  body.sk .install .txt{min-width:0;flex:1}
+  body.sk .install b{display:block;font:700 var(--text-sm)/1.35 var(--font-kr);color:var(--color-ink)}
+  body.sk .install .txt span{display:block;font:400 var(--text-xs)/1.45 var(--font-body);color:var(--color-muted)}
+  body.sk .install .acts{display:flex;gap:var(--space-2xs);flex:none;align-items:center}
+  body.sk .install .x{width:36px;height:36px;border:0;background:transparent;color:var(--color-muted);font-size:20px;line-height:1;cursor:pointer;border-radius:var(--radius-card)}
+  body.sk .install .x:hover{background:var(--color-paper-3)}
+  @media(max-width:520px){body.sk .install{flex-wrap:wrap}body.sk .install .acts{width:100%;justify-content:flex-end}}
+  .pwa-ov{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:2500;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+  .pwa-dlg{width:min(440px,100%);max-height:calc(100% - 24px);overflow:auto;background:#fff;color:#0f172a;border-radius:16px;padding:20px 20px calc(16px + env(safe-area-inset-bottom));font-family:"Pretendard",sans-serif;box-shadow:0 10px 30px -8px rgba(15,23,42,.3)}
+  @media(min-width:700px){.pwa-ov{align-items:center}}
+  .pwa-dlg h3{margin:0 0 4px;font-size:19px;font-weight:800}
+  .pwa-dlg p{margin:0;color:#64748b;font-size:14px}
+  .pwa-dlg ol{margin:14px 0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+  .pwa-dlg li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;font-size:15px;counter-increment:s}
+  .pwa-dlg li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:#1f55e6;color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+  .pwa-dlg kbd{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;font:600 13px/1.6 "Pretendard",sans-serif}
+  .pwa-dlg .tip{margin-top:4px;padding:10px 12px;border-radius:10px;background:#eef4ff;color:#1a44b8;font-size:13px}
+  .pwa-dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .pwa-dlg button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;font:600 15px "Pretendard",sans-serif;cursor:pointer;color:#0f172a}
+  .pwa-dlg button.pri{background:#1f55e6;border-color:#1f55e6;color:#fff}
 </style>
 </head>
 <body class="sk">
@@ -839,6 +871,10 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
       정류장별 정리
     </button>
     </div>
+    <button class="nav-btn" id="installNav" onclick="PWA.help()" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+      앱으로 설치
+    </button>
     <div class="sidebar-foot">
       픽업·수업 문의는 <strong>개인톡</strong>으로 부탁드립니다.
     </div>
@@ -849,6 +885,9 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
       <button class="menu-toggle" aria-controls="sidebar" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>
       <span class="mtitle">태풍FC 버스 시간표</span>
     </div>
+
+    <!-- 앱 설치 안내 (설치 전·카톡 안에서만 보임) -->
+    <div class="install" id="installBar" role="region" aria-label="앱 설치 안내" hidden></div>
 
     <!-- 공통 상단: 이름 검색 + 데이터 상태 -->
     <div class="topbar">
@@ -1585,7 +1624,7 @@ function renderKidToday(){
     <div class="kt-act"><button class="btn" onclick="showView('kids')">주간 일정 보기</button><button class="btn" onclick="copyKidLink(this)">우리 아이 링크 복사</button></div>
   </div>`;
 }
-function clearKid(){ currentKid=null; $("kidSearch").value=""; try{ const u=new URL(location.href); u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){} renderAll(); }
+function clearKid(){ currentKid=null; try{ localStorage.removeItem("fctp-kid"); }catch(e){} $("kidSearch").value=""; try{ const u=new URL(location.href); u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){} renderAll(); }
 
 /* ===== 날짜별 ===== */
 function chip(e, hit){
@@ -1679,8 +1718,8 @@ function renderKidGrid(){
   g.innerHTML=S.kidNames.map(n=>`<button class="kid-btn${n===currentKid?" active":""}" data-kid="${esc(n)}">${esc(n)}</button>`).join("");
   g.querySelectorAll(".kid-btn").forEach(b=>b.onclick=()=>selectKid(b.dataset.kid));
 }
-function selectKid(n){ currentKid=n; $("kidSearch").value=n; renderWeekbar(); renderKidGrid(); renderKidDetail(); try{ const u=new URL(location.href); u.searchParams.set("kid",n); history.replaceState(null,"",u); }catch(e){} }
-function goKid(n){ currentKid=n; $("kidSearch").value=n; closeSuggest(); showView("days"); window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
+function selectKid(n){ currentKid=n; try{ localStorage.setItem("fctp-kid",n); }catch(e){} $("kidSearch").value=n; renderWeekbar(); renderKidGrid(); renderKidDetail(); try{ const u=new URL(location.href); u.searchParams.set("kid",n); history.replaceState(null,"",u); }catch(e){} }
+function goKid(n){ currentKid=n; try{ localStorage.setItem("fctp-kid",n); }catch(e){} $("kidSearch").value=n; closeSuggest(); showView("days"); window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
 function renderKidDetail(){
   const n=currentKid; if(!n){ $("kidDetail").innerHTML=`<div class="empty"><b>아이를 선택하세요</b>상단 검색창에 이름을 입력하거나 위 목록에서 선택합니다.</div>`; return; }
   const kid=S.roster.find(k=>k.name===n)||{};
@@ -2745,14 +2784,87 @@ function renderAdminShell(){
   return true;
 }
 
+/* ===== 앱(PWA): 홈 화면 설치 안내 · 오프라인 =====
+   - 카카오톡 등 앱 안 브라우저에서는 설치가 안 되므로 외부 브라우저로 여는 버튼을 보여줌
+   - 안드로이드 Chrome: 설치 버튼 / iPhone Safari: 공유 → 홈 화면에 추가 안내 */
+const PWA = (()=>{
+  const ua = navigator.userAgent||"";
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  const isAndroid = /Android/i.test(ua);
+  const isKakao = /KAKAOTALK/i.test(ua);
+  const appName = isKakao?"카카오톡":/NAVER\(inapp/i.test(ua)?"네이버 앱":/Instagram/i.test(ua)?"인스타그램":/FBAN|FBAV|FB_IAB/i.test(ua)?"페이스북":/Line\//i.test(ua)?"라인":/BAND\//i.test(ua)?"밴드":/DaumApps/i.test(ua)?"다음 앱":"";
+  const inApp = !!appName;
+  const isSamsung = /SamsungBrowser/i.test(ua);
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+  const launched = standalone() || params.get("source")==="pwa";
+  let deferred = null;
+  const dismissed = () => { try{ return Date.now()-(+localStorage.getItem("fctp-install-dismiss")||0) < 14*864e5; }catch(e){ return false; } };
+  const ICON = '<img src="icons/icon-192.png" alt="" width="44" height="44">';
+
+  function render(){
+    const bar=$("installBar"), nav=$("installNav"); if(!bar) return;
+    if(standalone() || IS_ADMIN){ bar.hidden=true; if(nav) nav.hidden=true; return; }
+    if(nav) nav.hidden=false;
+    let t="", d="", acts="";
+    if(inApp){ t=`${appName} 안에서는 앱 설치가 안 돼요`; d=isIOS?"Safari로 열면 홈 화면에 추가할 수 있어요":"Chrome으로 열면 홈 화면에 추가할 수 있어요"; acts=`<button class="btn primary" onclick="PWA.external()">${isIOS?"Safari로 열기":"Chrome으로 열기"}</button>`; }
+    else if(deferred){ t="태풍FC를 앱으로 설치하세요"; d="홈 화면 아이콘으로 바로 열리고, 인터넷이 약해도 마지막 시간표가 보여요"; acts=`<button class="btn primary" onclick="PWA.install()">설치</button>`; }
+    else if(isIOS || isAndroid){ t="홈 화면에 추가하면 앱처럼 열려요"; d=isIOS?"Safari 공유 버튼 → 홈 화면에 추가":"브라우저 메뉴 → 홈 화면에 추가"; acts=`<button class="btn" onclick="PWA.help()">방법 보기</button>`; }
+    if(!t || dismissed()){ bar.hidden=true; return; }
+    bar.innerHTML=`${ICON}<div class="txt"><b>${t}</b><span>${d}</span></div><div class="acts">${acts}<button class="x" onclick="PWA.dismiss()" aria-label="안내 닫기">×</button></div>`;
+    bar.hidden=false;
+  }
+  function dialog(html){
+    close();
+    const ov=document.createElement("div"); ov.className="pwa-ov"; ov.id="pwaOv";
+    ov.innerHTML=`<div class="pwa-dlg" role="dialog" aria-modal="true" aria-labelledby="pwaT">${html}<div class="row"><button class="pri" onclick="PWA.close()">확인</button></div></div>`;
+    ov.addEventListener("click",e=>{ if(e.target===ov) close(); });
+    document.body.appendChild(ov); setTimeout(()=>{ const b=ov.querySelector("button.pri"); b&&b.focus(); },30);
+  }
+  function close(){ const o=$("pwaOv"); if(o) o.remove(); }
+  const tip = `<div class="tip">아이 이름을 한 번 검색해 두면, 다음부터 앱을 열 때 그 아이 시간표가 바로 나옵니다.</div>`;
+  function help(){
+    if(standalone()) return dialog(`<h3 id="pwaT">이미 앱으로 열려 있어요</h3><p>홈 화면의 태풍FC 아이콘으로 열면 됩니다.</p>`);
+    if(inApp) return external();
+    if(deferred) return install();
+    if(isIOS) return dialog(`<h3 id="pwaT">iPhone 홈 화면에 추가</h3><p>Safari에서 진행해 주세요.</p><ol><li><span>아래(또는 위) <kbd>공유 ⬆︎</kbd> 버튼 누르기</span></li><li><span><kbd>홈 화면에 추가</kbd> 선택 (안 보이면 목록을 아래로)</span></li><li><span>오른쪽 위 <kbd>추가</kbd> 누르기</span></li></ol>${tip}`);
+    if(isSamsung) return dialog(`<h3 id="pwaT">홈 화면에 추가 (삼성 인터넷)</h3><ol><li><span>아래 <kbd>≡</kbd> 메뉴 누르기</span></li><li><span><kbd>현재 페이지 추가</kbd> → <kbd>홈 화면</kbd></span></li></ol>${tip}`);
+    if(isAndroid) return dialog(`<h3 id="pwaT">홈 화면에 추가 (Chrome)</h3><ol><li><span>오른쪽 위 <kbd>⋮</kbd> 메뉴 누르기</span></li><li><span><kbd>앱 설치</kbd> 또는 <kbd>홈 화면에 추가</kbd></span></li><li><span><kbd>설치</kbd>·<kbd>추가</kbd> 누르기</span></li></ol>${tip}`);
+    dialog(`<h3 id="pwaT">휴대폰에서 설치하세요</h3><p>휴대폰으로 이 주소를 열고 홈 화면에 추가하면 앱처럼 쓸 수 있습니다. PC Chrome·Edge는 주소창 오른쪽 설치 아이콘으로도 설치됩니다.</p>`);
+  }
+  async function install(){
+    if(!deferred) return help();
+    deferred.prompt();
+    try{ const r=await deferred.userChoice; if(r.outcome==="accepted") toast("홈 화면에 추가하고 있어요","ok"); }catch(e){}
+    deferred=null; render();
+  }
+  function external(){
+    const url=location.href.replace(/([?&])source=pwa&?/,"$1").replace(/[?&]$/,"");
+    if(isKakao){ location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(url); return; }
+    if(isAndroid){ const u=new URL(url); location.href=`intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;end`; return; }
+    dialog(`<h3 id="pwaT">Safari로 열기</h3><p>${appName} 화면에서는 바로 열 수 없어요.</p><ol><li><span>오른쪽 위(또는 아래) <kbd>···</kbd> 메뉴 누르기</span></li><li><span><kbd>Safari로 열기</kbd> 또는 <kbd>기본 브라우저로 열기</kbd></span></li></ol><div class="row" style="justify-content:flex-start;margin-top:0"><button onclick="copyText(location.href,this,'주소 복사')">주소 복사</button></div>`);
+  }
+  function dismiss(){ try{ localStorage.setItem("fctp-install-dismiss",String(Date.now())); }catch(e){} $("installBar").hidden=true; }
+
+  window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferred=e; render(); });
+  window.addEventListener("appinstalled",()=>{ deferred=null; render(); toast("홈 화면에 태풍FC 앱을 추가했어요","ok"); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
+  if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  }
+  return {render, help, install, external, dismiss, close, launched, standalone};
+})();
+
 (async function boot(){
+  PWA.render();
   if(IS_ADMIN) $("adminNav").style.display="";
   const savedKey = IS_ADMIN && WRITE_URL && (sessionStorage.getItem("fctp-admin-key")||localStorage.getItem("fctp-admin-key"));
   selDate=new Date();
   await loadData();
   initDate();
   renderStatus();
-  const kid=params.get("kid");
+  let kid=params.get("kid");
+  /* 홈 화면 앱으로 열면 마지막에 본 아이를 바로 보여줌 */
+  if(!kid && PWA.launched){ try{ kid=localStorage.getItem("fctp-kid"); }catch(e){} }
   if(kid && S.kidNames.includes(kid)){ currentKid=kid; $("kidSearch").value=kid; showView(params.get("view")==="kids"?"kids":"days"); }
   else showView(params.get("view")||"days");
   if(savedKey){ ED.key=savedKey; try{ const j=await api({action:"read"}); edLoad(j.data); }catch(e){ ED.key=""; sessionStorage.removeItem("fctp-admin-key"); localStorage.removeItem("fctp-admin-key"); renderAdmin(); } }
