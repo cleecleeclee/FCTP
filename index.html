@@ -1620,7 +1620,7 @@ function calCell(d, inMonth){
   return `<button class="${cls.join(" ")}" onclick="pickDate('${k}')"${k===sel?' aria-current="date"':""}><span class="visually-hidden">${d.getMonth()+1}월 </span><b>${d.getDate()}</b><span class="visually-hidden">일 ${r.wd}요일${k===todayKey()?", 오늘":""}${r.cfg.uniformLabel&&!off?`, ${r.cfg.uniformLabel} 유니폼`:""}${r.noClass?", 수업 없음":""}${sub?", ":""}</span>${ul}<span class="cs">${esc(sub)}</span></button>`;
 }
 /* ===== 월간 스케줄 (관리자 콘솔 '일정' 탭 + 변경 탭의 휴강·경기) ===== */
-const EV_CLS={대회:"match",행사:"event",훈련:"train",휴강:"off",경기:"match"};
+const EV_CLS={대회:"match",연습경기:"match",행사:"event",훈련:"train",휴강:"off",경기:"match"};
 function parseEvents(rows){
   const split=v=>String(v||"").split(/\s*[,/]\s*/).filter(Boolean);
   return rows.map(r=>{
