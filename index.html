@@ -3023,7 +3023,7 @@ const PWA = (()=>{
 
 (async function boot(){
   PWA.render();
-  if(IS_ADMIN){ $("adminNav").style.display=""; $("tourNav").hidden=true; $("guideNav").href="tutorial.html#admin"; }
+  if(IS_ADMIN){ $("adminNav").style.display=""; $("tourNav").hidden=true; $("guideNav").hidden=true; }
   const savedKey = IS_ADMIN && WRITE_URL && (sessionStorage.getItem("fctp-admin-key")||localStorage.getItem("fctp-admin-key"));
   selDate=new Date();
   await loadData();

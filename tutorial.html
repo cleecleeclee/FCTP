@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>태풍FC 사용 안내 · 보호자·관리자 튜토리얼</title>
+<title>태풍FC 사용 안내 · 보호자 튜토리얼</title>
 <meta name="theme-color" content="#1f55e6">
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -147,21 +147,16 @@ details p{margin:0;padding:0 16px 14px;color:var(--sub)}
     <img src="icons/icon-192.png" alt="태풍FC 마스코트">
     <div>
       <h1>태풍FC 사용 안내</h1>
-      <p>보호자는 우리 아이 픽업 시간을, 관리자는 명단·노선·일정을 관리합니다.</p>
+      <p>월간 스케줄과 우리 아이 픽업 시간표를 확인하는 방법입니다.</p>
     </div>
     <div class="links">
       <a class="btn pk" href="./?tour=1">▶ 보호자 앱 따라하기</a>
-      <a class="btn pri" href="admin.html?demo&amp;tour=1">▶ 관리자 콘솔 따라하기</a>
     </div>
   </div>
 </header>
 
 <nav class="tabs" aria-label="튜토리얼 선택">
   <div class="wrap">
-    <div class="seg" role="tablist">
-      <a href="#parent" data-t="parent">보호자용</a>
-      <a href="#admin" data-t="admin">관리자용</a>
-    </div>
     <div class="toc" id="toc"></div>
   </div>
 </nav>
@@ -305,172 +300,16 @@ details p{margin:0;padding:0 16px 14px;color:var(--sub)}
   <details><summary>앱을 지우고 싶어요</summary><p>홈 화면 아이콘을 길게 누르고 삭제하면 됩니다. 일반 앱 삭제와 같습니다.</p></details>
 </section>
 
-<!-- ===================== 관리자 ===================== -->
-<section class="tab admin" id="tab-admin" data-tab="admin">
-  <div class="intro">
-    <div class="card">
-      <h2>관리자 튜토리얼 · 10분</h2>
-      <p style="margin:0 0 10px"><a class="btn pri" href="admin.html?demo&amp;tour=1">▶ 데모 콘솔에서 따라하기 (5분, 20단계)</a></p>
-      <p>구글시트를 직접 열지 않고, 관리자 콘솔에서 고친 뒤 <b>시트에 저장</b> 한 번으로 반영합니다. 저장 전까지는 보호자 화면에 나가지 않습니다.</p>
-      <div class="quick">
-        <div><b>주소</b><span>…/FCTP/admin.html</span></div>
-        <div><b>연습</b><span>admin.html?demo</span></div>
-        <div><b>저장</b><span><kbd>Ctrl</kbd>+<kbd>S</kbd> · 취소 <kbd>Ctrl</kbd>+<kbd>Z</kbd></span></div>
-      </div>
-    </div>
-    <div class="card who">
-      <div class="row"><div class="ic">1</div><p><b>고치고</b> — 회원·일정·변경·노선 화면에서 수정. 오류는 저장 전에 빨갛게 표시.</p></div>
-      <div class="row"><div class="ic">2</div><p><b>확인하고</b> — 상단 바에 ‘저장 안 된 변경: 명단 · 변경’처럼 바뀐 탭이 표시.</p></div>
-      <div class="row"><div class="ic">3</div><p><b>저장</b> — 다른 관리자가 먼저 고쳤으면 덮어쓰지 않고 알려 줌.</p></div>
-    </div>
-  </div>
-
-  <div class="part" id="a-setup"><h3>처음 한 번 설정</h3><small>담당자 1명이 1회</small></div>
-  <div class="setup">
-    <div class="card"><div><h5>Apps Script 최신 코드로 교체 후 ‘새 버전’ 배포</h5><p>구글시트 → <code>확장 프로그램</code> → <code>Apps Script</code>에 저장소의 <code>apps-script/Code.gs</code> 내용을 붙여넣고 저장 → <code>배포</code> → <code>배포 관리</code> → 연필(편집) → 버전 <code>새 버전</code> → 배포. <b>URL은 그대로</b>라 화면 수정이 필요 없습니다.</p></div></div>
-    <div class="card"><div><h5>시트 메뉴에서 ‘회원 개인정보 시트 만들기 (비공개)’ 실행</h5><p>보호자 연락처·회비 같은 개인정보는 링크 공개된 메인 시트가 아니라 <b>별도 비공개 시트</b>에 저장됩니다. 실행하지 않으면 회원 화면의 연락처 입력칸이 잠겨 있습니다.</p></div></div>
-    <div class="card"><div><h5>‘일정’ 탭 자동 생성 확인</h5><p>첫 저장 때 <code>일정</code> 탭(날짜·유형·제목·장소·참가…)이 자동으로 생깁니다. 직접 만들 필요 없습니다.</p></div></div>
-    <div class="card"><div><h5>관리자 비밀번호 공유는 담당자끼리만</h5><p>비밀번호는 Apps Script의 스크립트 속성에 있습니다. 공용 PC에서는 ‘이 기기에서 로그인 유지’를 끄고 사용 후 로그아웃합니다.</p></div></div>
-  </div>
-  <div class="tip warn" style="margin-top:12px"><b>승인</b><span>Apps Script 재배포·비공개 시트 생성은 시트 소유자(클럽 담당자)가 직접 진행하고 확인해야 합니다.</span></div>
-
-  <div class="part" id="a-basic"><h3>기본 사용</h3><small>로그인 · 대시보드 · 회원</small></div>
-
-  <article class="step" id="a1">
-    <div class="tx">
-      <span class="num"><i>1</i>로그인</span>
-      <h4>관리자 비밀번호로 로그인</h4>
-      <p><code>admin.html</code>에 접속해 기존 관리자 비밀번호를 입력합니다.</p>
-      <ul>
-        <li>개인 기기면 <b>이 기기에서 로그인 유지</b>를 켜 두면 편합니다.</li>
-        <li>처음이면 <code>admin.html?demo</code>에서 가상 데이터로 연습하세요. 저장해도 실제 시트에 반영되지 않습니다.</li>
-      </ul>
-    </div>
-    <figure class="fig" style="margin:0"><div class="browser shot"><div class="bar"><i></i><i></i><i></i><span>admin.html</span></div><img src="tutorial/a1-login.png" alt="관리자 로그인 화면" loading="lazy"></div></figure>
-  </article>
-
-  <article class="step" id="a2">
-    <div class="tx">
-      <span class="num"><i>2</i>대시보드</span>
-      <h4>오늘 할 일부터 확인</h4>
-      <p>재원 회원 수, 오늘 버스 탑승, 2주 안 변경, <b>확인 필요</b> 건수를 봅니다. 확인 필요 목록의 항목을 누르면 고칠 위치로 이동합니다.</p>
-      <ul>
-        <li><b>확인 필요</b>: 정류장 미등록, 노선에 없는 회차, ‘?’ 표시 등 시트 오류 후보</li>
-        <li>상단 버튼으로 <span class="k">결석 등록</span> <span class="k">휴강 등록</span> <span class="k">+ 일정</span> <span class="k">+ 회원</span> 바로 시작</li>
-      </ul>
-    </div>
-    <figure class="fig" style="margin:0"><div class="browser shot"><div class="bar"><i></i><i></i><i></i><span>admin.html#dash</span></div><img src="tutorial/a2-dash.png" alt="관리자 대시보드" loading="lazy"></div><figcaption class="cap">데모 데이터 · 실제 회원 아님</figcaption></figure>
-  </article>
-
-  <article class="step" id="a3">
-    <div class="tx">
-      <span class="num"><i>3</i>회원</span>
-      <h4>회원 추가·수정과 요일별 탑승</h4>
-      <p><span class="k">+ 회원</span> 또는 이름을 누르면 오른쪽에 입력창이 열립니다. 요일마다 <b>회차·정류장</b>을 고르면 명단 칸 문법(<code>정류장@회차</code>)은 자동으로 만들어집니다.</p>
-      <ul>
-        <li><b>탑승 시작일</b>: 이 날짜부터 보호자 노선에 표시</li>
-        <li><b>확인 필요(?)</b>, <b>저녁운동</b> 체크박스</li>
-        <li>이름을 바꾸면 변경·대회 명단·회원정보까지 같이 바뀝니다.</li>
-        <li>여러 명 체크 → 상태·반 일괄 변경, CSV 복사</li>
-      </ul>
-      <div class="tip warn"><b>개인정보</b><span>연락처·보호자 정보는 비공개 회원정보 시트에만 저장됩니다. 메모 칸에 연락처를 적지 마세요(메인 시트는 링크 공개).</span></div>
-    </div>
-    <figure class="fig" style="margin:0"><div class="browser shot"><div class="bar"><i></i><i></i><i></i><span>admin.html#members</span></div><img src="tutorial/a3-member.png" alt="회원 추가 사이드 시트" loading="lazy"></div></figure>
-  </article>
-
-  <div class="part" id="a-ops"><h3>일정·변경 운영</h3><small>결석 · 휴강 · 대회</small></div>
-
-  <article class="step" id="a4">
-    <div class="tx">
-      <span class="num"><i>4</i>일자별 변경</span>
-      <h4>결석·개인픽업·장소/시간 변경 등록</h4>
-      <p><span class="k">+ 변경 등록</span>에서 유형을 고르면 필요한 칸만 나옵니다.</p>
-      <ul>
-        <li><b>결석 / 개인픽업</b>: 이름 + 날짜</li>
-        <li><b>장소변경</b>: + 정류장 (필수) · <b>시간변경</b>: + 시간</li>
-        <li><b>추가탑승</b>: 원래 안 타는 날 태우기</li>
-        <li>기간이면 종료일까지 입력 (예: 방학 중 결석)</li>
-      </ul>
-      <div class="tip info"><b>정리</b><span>30일 지난 변경은 <span class="k">30일 지난 N건 정리</span>로 한 번에 지웁니다.</span></div>
-    </div>
-    <figure class="fig" style="margin:0"><div class="browser shot"><div class="bar"><i></i><i></i><i></i><span>admin.html#changes</span></div><img src="tutorial/a4-change.png" alt="일자별 변경 등록" loading="lazy"></div></figure>
-  </article>
-
-  <article class="step" id="a5">
-    <div class="tx">
-      <span class="num"><i>5</i>월간 스케줄</span>
-      <h4>휴강·대회·행사를 달력에 등록</h4>
-      <p>날짜를 누르거나 <span class="k">+ 일정</span>으로 등록합니다.</p>
-      <ul>
-        <li><b>휴강</b>: 변경 탭에 전체 휴강으로 저장 → 보호자 화면에서 그날 노선이 사라짐</li>
-        <li><b>대회·행사·훈련</b>: 일정 탭에 저장. 집합 시간·장소·준비물 입력</li>
-        <li><b>‘경기’ 알림 표시</b> 체크 시 보호자 픽업 화면에도 경기 알림 표시</li>
-        <li><b>이번 달 매주 같은 요일 반복</b>으로 정기 일정 한 번에 생성</li>
-      </ul>
-    </div>
-    <figure class="fig" style="margin:0"><div class="browser shot"><div class="bar"><i></i><i></i><i></i><span>admin.html#schedule</span></div><img src="tutorial/a5-event.png" alt="일정 등록 창" loading="lazy"></div></figure>
-  </article>
-
-  <article class="step" id="a6">
-    <div class="tx">
-      <span class="num"><i>6</i>대회</span>
-      <h4>참가 명단 고르고 공지문 복사</h4>
-      <p><span class="k">참가 명단</span>에서 반(U8·U10·U12)별로 체크합니다. 저장 후 <span class="k">공지문</span>을 누르면 날짜·집합·장소·준비물·참가자가 정리된 문구가 복사됩니다.</p>
-      <div class="tip warn"><b>발송 전</b><span>복사한 공지문은 카톡에 붙여넣기 전에 날짜·장소를 한 번 더 확인하세요. 보호자 대상 발신은 담당 코치 확인 후 보냅니다.</span></div>
-    </div>
-    <figure class="fig" style="margin:0"><div class="browser shot"><div class="bar"><i></i><i></i><i></i><span>admin.html#matches</span></div><img src="tutorial/a6-match.png" alt="대회 참가 명단 선택" loading="lazy"></div></figure>
-  </article>
-
-  <div class="part" id="a-route"><h3>노선·저장</h3><small>버스 노선 · 저장 바</small></div>
-
-  <article class="step" id="a7">
-    <div class="tx">
-      <span class="num"><i>7</i>버스 노선</span>
-      <h4>요일·회차별 정류장과 시간 수정</h4>
-      <p>요일을 고르고 회차 카드에서 시간·정류장을 고칩니다. 시간을 바꾸면 자동으로 순서가 정렬됩니다.</p>
-      <ul>
-        <li>정류장 이름을 바꾸면 그 요일 명단 칸도 함께 바뀝니다.</li>
-        <li><span class="k">회차 추가</span>, 회차 이름 변경·삭제</li>
-        <li><span class="k">다른 요일에서 복사</span>로 같은 노선 재사용</li>
-        <li>새 정류장은 <b>정류장</b> 화면에서 상세위치·좌표 추가 (지도 표시용)</li>
-      </ul>
-    </div>
-    <figure class="fig" style="margin:0"><div class="browser shot"><div class="bar"><i></i><i></i><i></i><span>admin.html#routes</span></div><img src="tutorial/a7-route.png" alt="버스 노선 편집" loading="lazy"></div></figure>
-  </article>
-
-  <article class="step" id="a8">
-    <div class="tx">
-      <span class="num"><i>8</i>저장</span>
-      <h4>상단 바에서 저장·취소</h4>
-      <p>수정하면 상단 바가 노랗게 바뀌고 바뀐 탭 이름이 나옵니다.</p>
-      <ul>
-        <li><span class="k">시트에 저장</span> <kbd>Ctrl</kbd>+<kbd>S</kbd>: 바뀐 탭만 저장, 시트 <code>_저장기록</code>에 이력 남음</li>
-        <li><span class="k">실행 취소</span> <kbd>Ctrl</kbd>+<kbd>Z</kbd>: 최근 40단계</li>
-        <li><span class="k">모두 되돌리기</span>: 마지막 저장 상태로</li>
-      </ul>
-      <div class="tip warn"><b>충돌</b><span>그 사이 다른 관리자가 같은 탭을 저장했다면 덮어쓰지 않고 알려 줍니다. ‘다시 불러오기’ 후 내 수정을 다시 적용하세요.</span></div>
-      <div class="tip info"><b>오류</b><span>확인 필요 항목이 있으면 저장 전에 목록을 보여 줍니다. 그대로 저장할 수도 있습니다.</span></div>
-    </div>
-    <figure class="fig" style="margin:0"><div class="browser shot"><div class="bar"><i></i><i></i><i></i><span>admin.html</span></div><img src="tutorial/a8-savebar.png" alt="저장 안 된 변경이 있는 상단 저장 바" loading="lazy"></div></figure>
-  </article>
-
-  <div class="part" id="a-faq"><h3>자주 묻는 질문</h3></div>
-  <details><summary>저장했는데 보호자 화면에 안 보여요</summary><p>보호자 화면은 열 때 시트를 읽습니다. 보호자에게 새로고침(앱은 다시 열기)을 안내하세요. 구글시트 반영에 1~2분 걸릴 수 있습니다.</p></details>
-  <details><summary>‘비밀번호가 맞지 않습니다’가 떠요</summary><p>로그인 뒤 비밀번호가 바뀐 경우입니다. 수정 내용은 남아 있으니 새 비밀번호를 입력하고 ‘다시 저장’을 누르세요.</p></details>
-  <details><summary>시트를 직접 고쳐도 되나요?</summary><p>됩니다. 다만 콘솔을 열어 둔 상태에서 시트를 고치면 저장 때 충돌 안내가 뜹니다. 콘솔에서 ‘다시 불러오기’ 후 작업하세요.</p></details>
-  <details><summary>기존 ?admin=1 화면은요?</summary><p>그대로 동작합니다. 새 콘솔(admin.html)은 회원·일정·대회까지 다루는 확장판이며, 같은 시트와 같은 저장 방식을 씁니다.</p></details>
-  <details><summary>휴대폰에서도 되나요?</summary><p>됩니다. 화면이 좁으면 왼쪽 메뉴가 상단 가로 메뉴로 바뀝니다. 노선처럼 칸이 많은 작업은 PC를 권장합니다.</p></details>
-</section>
 </main>
 
-<footer class="ft"><div class="wrap">화면 예시의 이름·일정은 모두 가상 데이터입니다. · 태풍FC 픽업 안내 · <a href="./">보호자 화면</a> · <a href="admin.html">관리자 콘솔</a></div></footer>
+<footer class="ft"><div class="wrap">화면 예시의 이름·일정은 모두 가상 데이터입니다. · 태풍FC 픽업 안내 · <a href="./">보호자 화면</a></div></footer>
 
 <div class="lb" id="lb" role="dialog" aria-label="확대 이미지"><img alt=""></div>
 
 <script>
 const tabs=[...document.querySelectorAll("section.tab")], segs=[...document.querySelectorAll(".seg a")], toc=document.getElementById("toc");
 function show(t){
-  if(!["parent","admin"].includes(t)) t="parent";
+  t="parent";
   tabs.forEach(s=>s.classList.toggle("on",s.dataset.tab===t));
   segs.forEach(a=>{ if(a.dataset.t===t) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   const sec=document.getElementById("tab-"+t);
@@ -478,11 +317,11 @@ function show(t){
     const el=h.closest(".step")||h.parentElement; const n=el.querySelector(".num");
     return `<a href="#${el.id}">${n?n.textContent.replace(/^\d+/,"$& "):h.textContent}</a>`;
   }).join("");
-  document.title=(t==="admin"?"관리자":"보호자")+" 튜토리얼 · 태풍FC";
+  document.title="보호자 튜토리얼 · 태풍FC";
 }
 function route(){
   const h=location.hash.slice(1);
-  if(h==="parent"||h==="admin"){ show(h); window.scrollTo(0,0); return; }
+  if(h==="parent"||h==="admin"){ show("parent"); window.scrollTo(0,0); return; }
   const el=h&&document.getElementById(h);
   const sec=el&&el.closest("section.tab");
   if(sec){ show(sec.dataset.tab); el.scrollIntoView(); } else show(new URLSearchParams(location.search).get("t")||"parent");
