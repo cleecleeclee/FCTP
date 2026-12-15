@@ -54,6 +54,22 @@ label.f small,.hint{font-weight:400;color:var(--mut);font-size:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink2);white-space:nowrap}
 .chip:hover{background:var(--soft)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.grid-ed{position:fixed;inset:16px;display:flex;flex-direction:column;background:#fff;border-radius:14px;z-index:95;box-shadow:var(--sh2)}
+.g-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--bg2,#f8fafc)}
+.g-wrap{flex:1;overflow:auto}
+.g-t{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+.g-t th{position:sticky;top:0;background:#f8fafc;z-index:2;font-weight:600;color:var(--mut);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);border-right:1px solid #eef2f7;white-space:nowrap}
+.g-t tbody th{position:sticky;left:0;top:auto;z-index:1;padding:0;width:44px;background:#f8fafc}
+.g-t thead th:first-child{left:0;z-index:3}
+.g-t td{padding:0;border-bottom:1px solid #eef2f7;border-right:1px solid #eef2f7;min-width:124px}
+.g-t td input{width:100%;min-width:124px;border:0;background:transparent;padding:7px 8px;font:inherit;color:var(--ink);outline:none}
+.g-t td input:focus{box-shadow:inset 0 0 0 2px var(--b600);background:#fff}
+.g-t td input.chg{background:#fffbeb}.g-t td input.e{background:#fef2f2;box-shadow:inset 0 0 0 1px #fca5a5}.g-t td input.w{background:#fff7ed}
+.g-t tr.new td input{background:#f0fdf4}.g-t tr.del td input{text-decoration:line-through;color:#94a3b8;background:#f8fafc}
+.g-t td.g-st{min-width:160px;padding:4px 8px;white-space:nowrap}
+.g-n{width:100%;height:100%;min-height:32px;border:0;background:transparent;color:var(--mut);font:600 12px/1 inherit;cursor:pointer}.g-n:hover{background:#fee2e2;color:#b91c1c}
+@media(max-width:700px){.grid-ed{inset:0;border-radius:0}}
+body:has(#layer .ov) .ft-launch{display:none !important}
 .kpi b{display:block;font-size:26px;margin:4px 0 2px}.kpi b small{font-size:13px;font-weight:600;color:var(--mut)}
 .notice-old{background:var(--a50);border-color:#fde68a}.notice-old p{font-size:13px;color:var(--ink2);margin-top:4px}
 .nprev{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:16px;background:#f1f5f9;border:1px solid var(--line)}
@@ -229,9 +245,10 @@ const inactive = s => /휴원|퇴원|중단/.test(s||"");
 
 /* ================= 유틸 ================= */
 const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
-const P={bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',plus:'<path d="M5 12h14M12 5v14"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',bus:'<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cl:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',swap:'<path d="M17 3v18M17 21l4-4M17 21l-4-4M7 21V3M7 3 3 7M7 3l4 4"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
+const P={grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',plus:'<path d="M5 12h14M12 5v14"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',bus:'<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cl:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',swap:'<path d="M17 3v18M17 21l4-4M17 21l-4-4M7 21V3M7 3 3 7M7 3l4 4"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>'};
 const ic = (n,s=18) => `<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px" aria-hidden="true">${P[n]}</svg>`;
 function parseTime(s){ if(!s) return null; const m=String(s).match(/(\d{1,2})\s*[:시]\s*(\d{2})?/); if(!m) return null; let h=+m[1],mi=+(m[2]||0); if(/오전|AM/i.test(s)){ if(h===12) h=0; } else if(h<9) h+=12; return h*60+mi; }
 const fmtT = m => m==null?"":`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
@@ -552,7 +569,7 @@ function vMembers(){
   const list=memList(), all=list.length&&list.every(m=>A.sel.has(m._i));
   const classes=[...new Set(Object.values(M.priv).map(p=>p["반"]).filter(Boolean))].sort();
   const nA=M.members.filter(m=>!inactive(m["상태"])).length;
-  return `<div class="mh"><div><h2>회원</h2><p>명단 탭 ${M.members.length}명 · 표시 ${list.length}명${A.priv?" · 연락처는 비공개 회원정보 시트에 저장":""}</p></div><div class="row"><button class="btn out" data-a="csv">${ic("copy",15)}CSV 복사</button><button class="btn" data-a="memNew">${ic("plus",16)}회원 추가</button></div></div>
+  return `<div class="mh"><div><h2>회원</h2><p>명단 탭 ${M.members.length}명 · 표시 ${list.length}명${A.priv?" · 연락처는 비공개 회원정보 시트에 저장":""}</p></div><div class="row"><button class="btn out" data-a="csv">${ic("copy",15)}CSV 복사</button><button class="btn out" data-a="gridOpen" data-v="명단">${ic("grid",15)}표로 편집·붙여넣기</button><button class="btn" data-a="memNew">${ic("plus",16)}회원 추가</button></div></div>
   <div class="row"><div class="srch">${ic("search",16)}<input class="inp" id="mq" placeholder="이름${A.priv?"·보호자·연락처":""} 검색" value="${esc(A.q)}" aria-label="회원 검색"></div>
    ${[["active","재원",nA],["inactive","휴원·퇴원",M.members.length-nA],["all","전체",M.members.length]].map(([k,l,n])=>`<button class="chip ${A.st===k?"on":""}" data-a="mst" data-v="${k}">${l} <span class="n">${n}</span></button>`).join("")}
    ${classes.length?`<select class="sel" style="width:auto" id="mcls" aria-label="반"><option value="all">모든 반</option>${classes.map(c=>`<option ${A.cls===c?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}
@@ -663,7 +680,7 @@ function vSchedule(){
   const first=new Date(A.y,A.m,1), start=addDays(first,-first.getDay());
   const pk=parseDate(A.pick)||t, items=dayItems(pk);
   return `<div class="mh"><div><h2>월간 스케줄</h2><p>대회·행사는 ‘일정’ 탭, 휴강·경기 알림은 ‘변경’ 탭에 저장되어 보호자 픽업 안내에도 반영됩니다</p></div>
-   <div class="row"><button class="btn icon out" data-a="mon" data-v="-1" aria-label="이전 달">${ic("cl")}</button><b style="min-width:108px;text-align:center;font-size:16px">${A.y}년 ${A.m+1}월</b><button class="btn icon out" data-a="mon" data-v="1" aria-label="다음 달">${ic("cr")}</button><button class="btn sm ghost" data-a="monToday">오늘</button><button class="btn out" data-a="evPaste">${ic("plus",16)}붙여넣기로 여러 개</button><button class="btn pink" data-a="evNew">${ic("plus",16)}일정 추가</button></div></div>
+   <div class="row"><button class="btn icon out" data-a="mon" data-v="-1" aria-label="이전 달">${ic("cl")}</button><b style="min-width:108px;text-align:center;font-size:16px">${A.y}년 ${A.m+1}월</b><button class="btn icon out" data-a="mon" data-v="1" aria-label="다음 달">${ic("cr")}</button><button class="btn sm ghost" data-a="monToday">오늘</button><button class="btn out" data-a="evPaste">${ic("plus",16)}붙여넣기로 여러 개</button><button class="btn out" data-a="gridOpen" data-v="일정">${ic("grid",15)}표로 편집</button><button class="btn pink" data-a="evNew">${ic("plus",16)}일정 추가</button></div></div>
   <div class="row"><label class="chk"><input type="checkbox" id="showTrain" ${A.showTrain?"checked":""}> 요일별 픽업 운행 표시</label><span class="hint">· 날짜를 누르면 오른쪽에 상세, 한 번 더 누르면 일정 추가</span></div>
   <div class="calwrap"><div class="cal">${WEEK.map((w,i)=>`<div class="h" style="${i===0?"color:var(--r600)":i===6?"color:var(--b600)":""}">${w}</div>`).join("")}
    ${Array.from({length:42},(_,i)=>{ const d=addDays(start,i), k=ymd(d), it=dayItems(d); return `<button class="c ${d.getMonth()!==A.m?"out":""} ${k===ymd(t)?"today":""} ${k===A.pick?"pick":""}" data-a="calDay" data-d="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 ${it.length}건"><span class="dn" style="${d.getDay()===0?"color:var(--r600)":""}">${d.getDate()}</span>${it.slice(0,3).map(x=>`<span class="ev ${x.kind}">${esc(x.label)}</span>`).join("")}${it.length>3?`<span class="hint" style="font-size:11px">+${it.length-3}</span>`:""}</button>`; }).join("")}</div>
@@ -869,7 +886,7 @@ function vRoutes(){
   const days=DAYS.filter(d=>d!=="토"&&d!=="일"||M.route.some(r=>r.day===d));
   if(!A.day) A.day=WEEK[today().getDay()]; if(!days.includes(A.day)) A.day="월";
   const d=A.day, ss=sessionsOf(d);
-  return `<div class="mh"><div><h2>버스 노선</h2><p>시간을 바꾸면 순서가 자동 정렬되고, 정류장 이름을 바꾸면 이 요일 명단 탑승 칸도 함께 바뀝니다</p></div><div class="row"><button class="btn out" data-a="copyDay">${ic("copy",15)}다른 요일에서 복사</button><button class="btn" data-a="sessNew">${ic("plus",16)}회차 추가</button></div></div>
+  return `<div class="mh"><div><h2>버스 노선</h2><p>시간을 바꾸면 순서가 자동 정렬되고, 정류장 이름을 바꾸면 이 요일 명단 탑승 칸도 함께 바뀝니다</p></div><div class="row"><button class="btn out" data-a="gridOpen" data-v="노선">${ic("grid",15)}표로 편집·붙여넣기</button><button class="btn out" data-a="copyDay">${ic("copy",15)}다른 요일에서 복사</button><button class="btn" data-a="sessNew">${ic("plus",16)}회차 추가</button></div></div>
   <div class="row">${days.map(x=>`<button class="chip ${x===d?"on":""}" data-a="routeDay" data-day="${x}">${x}요일 <span class="n">${sessionsOf(x).length}</span></button>`).join("")}</div>
   ${ss.length?ss.map(s=>{ const st=routeOf(d).filter(r=>r.session===s), f=st[0]||{};
     const total=st.reduce((a,r)=>a+ridersOf(d,s,r.place).length,0);
@@ -899,7 +916,7 @@ function vStops(){
   const list=rows("정류장").filter(r=>r["정류장"]||r._new);
   const used=n=>({r:M.route.filter(x=>x.place===n).length,m:M.members.filter(m=>DAYS.some(d=>m[d]&&Object.values(cellState(d,m[d]).sess).includes(n))).length});
   const missing=[...new Set(M.route.map(r=>r.place))].filter(p=>p&&!M.stops[p]);
-  return `<div class="mh"><div><h2>정류장</h2><p>이름을 바꾸면 노선·명단·변경에 모두 반영됩니다. 좌표가 있어야 보호자 지도에 표시됩니다</p></div><div class="row">${missing.length?`<button class="btn out" data-a="stopAddMissing">노선에만 있는 ${missing.length}곳 추가</button>`:""}<button class="btn" data-a="stopNew">${ic("plus",16)}정류장 추가</button></div></div>
+  return `<div class="mh"><div><h2>정류장</h2><p>이름을 바꾸면 노선·명단·변경에 모두 반영됩니다. 좌표가 있어야 보호자 지도에 표시됩니다</p></div><div class="row">${missing.length?`<button class="btn out" data-a="stopAddMissing">노선에만 있는 ${missing.length}곳 추가</button>`:""}<button class="btn out" data-a="gridOpen" data-v="정류장">${ic("grid",15)}표로 편집·붙여넣기</button><button class="btn" data-a="stopNew">${ic("plus",16)}정류장 추가</button></div></div>
   <div class="card"><div class="scroll"><table class="t"><thead><tr><th>정류장</th><th>상세위치</th><th>위도</th><th>경도</th><th>사용</th><th></th></tr></thead><tbody>
   ${list.map(r=>{ const u=used(r["정류장"]); const has=r["위도"]&&r["경도"]; return `<tr><td><input class="inp sm" data-stf="정류장" data-i="${r._i}" value="${esc(r["정류장"])}" aria-label="정류장 이름" style="min-width:150px"></td><td><input class="inp sm" data-stf="상세위치" data-i="${r._i}" value="${esc(r["상세위치"])}" aria-label="상세위치" style="min-width:150px"></td><td><input class="inp sm" data-stf="위도" data-i="${r._i}" value="${esc(r["위도"])}" inputmode="decimal" style="width:100px" aria-label="위도"></td><td><input class="inp sm" data-stf="경도" data-i="${r._i}" value="${esc(r["경도"])}" inputmode="decimal" style="width:110px" aria-label="경도"></td>
    <td style="white-space:nowrap"><span class="bd ${u.r?"blue":""}">노선 ${u.r}</span> <span class="bd">명단 ${u.m}</span></td>
@@ -912,6 +929,149 @@ function renameStop(oldN, newN){
   setRows("변경",rows("변경").map(r=>r["정류장"]===oldN?{...r,"정류장":newN}:r));
   setRows("명단",rows("명단").map(m=>{ const o={...m}; DAYS.forEach(d=>{ if(!o[d]) return; o[d]=o[d].split(/\s*[\/,]\s*/).map(tok=>{ const t=tok.trim(), q=/[?？]$/.test(t)?"?":"", v=t.replace(/[?？]$/,""); const [p,s]=v.split("@"); return p.trim()===oldN?newN+(s?"@"+s.trim():"")+q:t; }).join(" / "); }); return o; }));
 }
+
+/* ================= 표로 편집 (엑셀처럼 대량 수정·붙여넣기) ================= */
+const GRID_TABS={명단:"회원 명단",노선:"버스 노선",정류장:"정류장",일정:"월간 스케줄"};
+const GRID_HINT={
+  명단:"요일 칸: 정류장 / 정류장@회차 / 개인 / 저녁운동 · 끝에 ? = 확인 필요 · 상태: 재원·휴원·퇴원",
+  노선:"요일: 월~일 · 시간: 07:40 · 같은 요일·회차·정류장은 한 줄만. 정류장 이름을 여기서 바꾸면 명단 탑승 칸은 자동으로 바뀌지 않습니다",
+  정류장:"위도·경도는 숫자 (예: 37.6514 / 127.0612). 이름을 여기서 바꾸면 노선·명단은 자동으로 바뀌지 않습니다",
+  일정:"날짜: 2027-01-04 · 유형: 대회·연습경기·행사·훈련·휴강 · 시간: 10:00"};
+let G=null;
+function gridOpen(tab){
+  const h=A.d[tab][0].map(x=>String(x||"").trim()); const n=h.reduce((a,k,i)=>k?i+1:a,0);
+  const cols=h.slice(0,n);
+  const orig=A.d[tab].slice(1).map(r=>cols.map((_,j)=>String(r[j]??"").trim()));
+  G={tab,cols,orig,rows:orig.map((v,i)=>({o:i,v:[...v],del:false})),q:""};
+  if(!G.rows.length) G.rows.push({o:null,v:cols.map(()=>""),del:false});
+  lastFocus=document.activeElement;
+  $("#layer").innerHTML=`<div class="ov"></div><div class="grid-ed" role="dialog" aria-modal="true" aria-label="${GRID_TABS[tab]} 표로 편집">
+   <div class="oh"><div><h3>${GRID_TABS[tab]} · 표로 편집</h3><p>엑셀처럼 칸을 고치고, 엑셀·구글시트에서 복사한 여러 칸을 선택한 칸에 붙여넣을 수 있습니다. [반영]을 눌러야 적용되고, 그 뒤 [시트에 저장]으로 확정됩니다.</p></div><button class="btn icon ghost" data-a="gridClose" aria-label="닫기">${ic("x")}</button></div>
+   <div class="g-bar"><button class="btn sm out" data-a="gridAdd">${ic("plus",14)}행 추가</button><button class="btn sm out" data-a="gridReplace">전체 지우고 붙여넣기</button><button class="btn sm out" data-a="gridCopy">${ic("copy",14)}표 전체 복사</button><button class="btn sm ghost" data-a="gridReset">처음 상태로</button>
+    <div class="srch" style="max-width:220px">${ic("search",15)}<input class="inp" id="gridQ" placeholder="행 찾기" aria-label="행 찾기"></div>
+    <span class="hint" style="flex-basis:100%">${esc(GRID_HINT[tab]||"")} · 방향키·Enter로 이동, 행 번호를 누르면 삭제/복구</span></div>
+   <div class="g-wrap" id="gridW"></div>
+   <div class="of" style="justify-content:space-between;align-items:center"><span id="gridSum" class="hint"></span><div class="row"><button class="btn out" data-a="gridClose">취소</button><button class="btn" data-a="gridApply" id="gridBtn">반영</button></div></div></div>`;
+  gridRender(); setTimeout(()=>{ const i=$("#gridW input"); i&&i.focus(); },60);
+}
+function gridRender(){
+  const q=G.q.trim();
+  const body=G.rows.map((r,i)=>{ if(q&&!r.v.join(" ").includes(q)) return "";
+    return `<tr data-r="${i}" class="${r.del?"del":r.o===null?"new":""}"><th><button type="button" class="g-n" data-a="gridDel" data-v="${i}" title="${r.del?"복구":"이 행 삭제"}">${r.del?"↺":i+1}</button></th>${r.v.map((v,c)=>`<td><input data-r="${i}" data-c="${c}" value="${esc(v)}" ${r.del?"disabled":""} aria-label="${i+1}행 ${esc(G.cols[c])}"></td>`).join("")}<td class="g-st"></td></tr>`; }).join("");
+  $("#gridW").innerHTML=`<table class="g-t"><thead><tr><th>#</th>${G.cols.map(c=>`<th>${esc(c)}</th>`).join("")}<th>확인</th></tr></thead><tbody>${body}</tbody></table>`;
+  gridCheck();
+}
+const gNormDay=v=>{ const m=String(v).trim().match(/^([월화수목금토일])(요일)?$/); return m?m[1]:String(v).trim(); };
+function gridIssues(){
+  const t=G.tab, ci=k=>G.cols.indexOf(k), out=G.rows.map(()=>({err:{},warn:{}}));
+  const seen={};
+  const stopNames=new Set(rows("정류장").map(r=>r["정류장"]).filter(Boolean));
+  G.rows.forEach((r,i)=>{ if(r.del) return; const g=k=>(r.v[ci(k)]||"").trim(), E=(k,m)=>{ if(ci(k)>=0) out[i].err[ci(k)]=m; }, W=(k,m)=>{ if(ci(k)>=0) out[i].warn[ci(k)]=m; };
+    if(r.v.every(x=>!String(x).trim())){ out[i].empty=true; return; }
+    let key="";
+    if(t==="명단"){ if(!g("이름")) E("이름","이름 없음"); if(g("상태")&&!STATUS.includes(g("상태"))) E("상태","재원·휴원·퇴원 중 하나");
+      DAYS.forEach(d=>{ const c=g(d); if(c&&cellState(d,c).bad.length) W(d,`${d}요일 노선에 없음: ${cellState(d,c).bad.join(", ")}`); }); key=g("이름"); }
+    if(t==="노선"){ if(!DAYS.includes(gNormDay(g("요일")))) E("요일","월~일"); if(!g("회차")) E("회차","회차 없음"); if(g("시간")&&parseTime(g("시간"))==null) E("시간","시간 형식 (07:40)"); if(!g("시간")) E("시간","시간 없음");
+      if(!g("정류장")) E("정류장","정류장 없음"); else if(!stopNames.has(g("정류장"))) W("정류장","정류장 탭에 없는 이름 (지도에 안 나옴)"); key=[gNormDay(g("요일")),g("회차"),g("정류장")].join("|"); }
+    if(t==="정류장"){ if(!g("정류장")) E("정류장","이름 없음"); ["위도","경도"].forEach(k=>{ if(g(k)&&isNaN(parseFloat(g(k)))) E(k,"숫자"); }); key=g("정류장"); }
+    if(t==="일정"){ if(!parseDate(g("날짜"))) E("날짜","날짜 인식 불가"); if(!g("제목")) E("제목","제목 없음"); if(g("종료일")&&!parseDate(g("종료일"))) E("종료일","날짜 인식 불가"); key=""; }
+    if(key){ if(seen[key]!=null){ const k0=t==="노선"?"정류장":G.cols[0]; E(k0,"중복된 행 ("+(seen[key]+1)+"행과 같음)"); } else seen[key]=i; }
+  });
+  return out;
+}
+function gKey(v){ const ci=k=>G.cols.indexOf(k), t=G.tab; return t==="명단"?(v[ci("이름")]||"").trim():t==="정류장"?(v[ci("정류장")]||"").trim():t==="노선"?[gNormDay(v[ci("요일")]||""),(v[ci("회차")]||"").trim(),(v[ci("정류장")]||"").trim()].join("|"):""; }
+function gridDiff(){
+  // 삭제 표시된 원래 행과 같은 키의 새 행은 '수정'(값이 같으면 변경 없음)으로 셈
+  const delKeys={}; G.rows.forEach(r=>{ if(r.o!==null&&r.del){ const k=gKey(G.orig[r.o]); if(k&&k!=="||") delKeys[k]=r.o; } });
+  const used=new Set(); let add=0,upd=0,del=0;
+  G.rows.forEach(r=>{ if(r.o!==null||r.del||!r.v.some(x=>String(x).trim())) return; const k=gKey(r.v);
+    if(k&&delKeys[k]!=null&&!used.has(k)){ used.add(k); const o=G.orig[delKeys[k]]; if(r.v.some((x,j)=>String(x).trim()&&String(x).trim()!==o[j])) upd++; } else add++; });
+  G.rows.forEach(r=>{ if(r.o===null) return; if(r.del){ if(!used.has(gKey(G.orig[r.o]))) del++; } else if(r.v.some((x,j)=>String(x).trim()!==G.orig[r.o][j])) upd++; });
+  return {add,upd,del,n:add+upd+del};
+}
+function gridCheck(){
+  const iss=gridIssues(); let ne=0,nw=0;
+  iss.forEach((x,i)=>{ const tr=$(`#gridW tr[data-r="${i}"]`); const e=Object.keys(x.err).length, w=Object.keys(x.warn).length; ne+=e?1:0; nw+=w&&!e?1:0;
+    if(!tr) return; const r=G.rows[i];
+    tr.querySelectorAll("input").forEach(inp=>{ const c=+inp.dataset.c; inp.classList.toggle("e",c in x.err); inp.classList.toggle("w",c in x.warn&&!(c in x.err));
+      inp.classList.toggle("chg",r.o!==null&&!r.del&&String(r.v[c]).trim()!==G.orig[r.o][c]); inp.title=x.err[c]||x.warn[c]||""; });
+    tr.querySelector(".g-st").innerHTML=r.del?`<span class="bd red">삭제</span>`:e?`<span class="bd red">${esc(Object.values(x.err)[0])}</span>`:w?`<span class="bd amber">${esc(Object.values(x.warn)[0])}</span>`:r.o===null&&!x.empty?`<span class="bd green">추가</span>`:"";
+  });
+  const d=gridDiff(); G.errs=ne;
+  $("#gridSum").innerHTML=`추가 <b>${d.add}</b> · 수정 <b>${d.upd}</b> · 삭제 <b>${d.del}</b>${ne?` · <span style="color:var(--r600)">오류 ${ne}행 (고쳐야 반영)</span>`:""}${nw?` · <span style="color:#b45309">확인 ${nw}행</span>`:""}`;
+  const b=$("#gridBtn"); b.disabled=!d.n||ne>0; b.textContent=d.n?`${d.n}건 반영`:"반영";
+}
+function gridSet(r,c,v){ const row=G.rows[r]; if(row) row.v[c]=v; }
+function gridPaste(r0,c0,txt){
+  let lines=String(txt).replace(/\r/g,"").split("\n"); if(lines.length&&lines[lines.length-1]==="") lines.pop();
+  let cells=lines.map(l=>l.split("\t").map(x=>x.replace(/^"(.*)"$/s,"$1").trim()));
+  let cmap=null;
+  if(cells.length&&cells[0].includes(G.cols[0])&&cells[0].filter(x=>G.cols.includes(x)).length>=2){ const h=cells.shift(); cmap=h.map(x=>G.cols.indexOf(x)); c0=0; }
+  cells.forEach((row,k)=>{ const ri=r0+k; while(G.rows.length<=ri) G.rows.push({o:null,v:G.cols.map(()=>""),del:false});
+    if(G.rows[ri].del) G.rows[ri].del=false;
+    row.forEach((v,j)=>{ const c=cmap?cmap[j]:c0+j; if(c>=0&&c<G.cols.length) G.rows[ri].v[c]=v; }); });
+  gridRender(); toast(`${cells.length}행 붙여넣었습니다${cmap?" (제목줄로 열 맞춤)":""}`);
+  const nx=$(`#gridW input[data-r="${Math.min(r0+cells.length,G.rows.length-1)}"][data-c="${cmap?0:c0}"]`); nx&&nx.focus();
+}
+function gridAct(a,v){
+  if(a==="gridAdd"){ G.rows.push({o:null,v:G.cols.map(()=>""),del:false}); G.q=""; $("#gridQ").value=""; gridRender(); const l=$$("#gridW tbody tr"); const i=l[l.length-1]?.querySelector("input"); i&&i.focus(); }
+  if(a==="gridDel"){ const r=G.rows[+v]; if(r.o===null) G.rows.splice(+v,1); else r.del=!r.del; if(!G.rows.length) G.rows.push({o:null,v:G.cols.map(()=>""),del:false}); gridRender(); }
+  if(a==="gridReplace"){ G.rows.forEach(r=>r.del=r.o!==null); G.rows=G.rows.filter(r=>r.o!==null); G.rows.push({o:null,v:G.cols.map(()=>""),del:false}); G.q=""; $("#gridQ").value=""; gridRender();
+    const i=$(`#gridW tr.new input[data-c="0"]`); i&&i.focus(); toast("기존 행을 모두 삭제 표시했습니다. 첫 칸에 붙여넣으세요(제목줄 포함 가능). 같은 이름은 [반영] 때 수정으로 합쳐집니다"); }
+  if(a==="gridCopy"){ const t=[G.cols,...G.rows.filter(r=>!r.del).map(r=>r.v)].map(r=>r.join("\t")).join("\n"); navigator.clipboard.writeText(t).then(()=>toast("표 전체를 복사했습니다. 엑셀·구글시트에 붙여넣어 고친 뒤 다시 붙여넣을 수 있습니다"),()=>toast("복사 실패",false,true)); }
+  if(a==="gridReset"){ G.rows=G.orig.map((v,i)=>({o:i,v:[...v],del:false})); gridRender(); }
+  if(a==="gridClose") gridClose();
+  if(a==="gridApply") gridApply();
+}
+function gridClose(force){
+  if(!force&&G&&gridDiff().n){ if(!confirm("반영하지 않은 변경이 있습니다. 닫을까요?")) return; }
+  G=null; closeLayer();
+}
+function gridApply(){
+  if(G.errs) return toast("빨간 칸을 먼저 고쳐 주세요",false,true);
+  const t=G.tab, ci=k=>G.cols.indexOf(k), today_=ymd(today());
+  // 같은 키의 삭제 행 + 새 행은 '수정'으로 합침 (전체 붙여넣기 시 등록일·메모 보존)
+  const keyOf=v=>{ const k=gKey(v); return k&&k!=="||"?k:null; };
+  const live=G.rows.filter(r=>!r.del&&r.v.some(x=>String(x).trim()));
+  const sheetH=A.d[t][0];
+  const origFull=A.d[t].slice(1);
+  const out=live.map(r=>{ const v=r.v.map(x=>String(x).trim()); let base=r.o!==null?origFull[r.o]:null;
+    if(base===null&&keyOf(v)){ const k=keyOf(v); const j=G.orig.findIndex(o=>keyOf(o)===k); if(j>=0) base=origFull[j]; }
+    if(t==="노선"){ v[ci("요일")]=gNormDay(v[ci("요일")]); const tm=hhmm(v[ci("시간")]); if(tm) v[ci("시간")]=tm; }
+    if(t==="일정"){ const d=parseDate(v[ci("날짜")]); if(d) v[ci("날짜")]=ymd(d); if(ci("종료일")>=0&&v[ci("종료일")]){ const e=parseDate(v[ci("종료일")]); if(e) v[ci("종료일")]=ymd(e); } ["시작","종료","집합"].forEach(k=>{ if(ci(k)>=0&&v[ci(k)]){ const tm=hhmm(v[ci(k)]); if(tm) v[ci(k)]=tm; } }); if(ci("유형")>=0&&!v[ci("유형")]) v[ci("유형")]="행사"; }
+    if(t==="명단"){ if(!v[ci("상태")]) v[ci("상태")]="재원";
+      const changed=!base||G.cols.some((k,j)=>k!=="수정일"&&k!=="등록일"&&k!=="메모"&&v[j]!==String(base[j]??"").trim());
+      if(base){ ["등록일","메모"].forEach(k=>{ if(ci(k)>=0&&!v[ci(k)]) v[ci(k)]=String(base[ci(k)]??"").trim(); }); }
+      if(ci("등록일")>=0&&!v[ci("등록일")]&&!base) v[ci("등록일")]=today_;
+      if(ci("수정일")>=0&&changed) v[ci("수정일")]=today_; }
+    return sheetH.map((k,j)=>j<G.cols.length?v[j]:(base?base[j]??"":""));
+  });
+  if(t==="일정") out.sort((a,b)=>(nd(a[0])||"9")<(nd(b[0])||"9")?-1:1);
+  const d=gridDiff();
+  const go=()=>{ mut(`${GRID_TABS[t]} 표 편집 반영: 추가 ${d.add} · 수정 ${d.upd} · 삭제 ${d.del} · [시트에 저장]으로 확정`,()=>{ A.d[t]=[sheetH,...out]; }); G=null; closeLayer(); };
+  if(!d.n){ G=null; closeLayer(); return toast("바뀐 내용이 없습니다"); }
+  if(d.del>0) confirmDlg(`${d.del}행을 삭제하고 반영할까요?`,`추가 ${d.add} · 수정 ${d.upd} · 삭제 ${d.del}\n같은 이름으로 다시 붙여넣은 행은 삭제가 아니라 수정으로 합쳐집니다.\n반영 후에도 [실행 취소]·[모두 되돌리기]로 되돌릴 수 있습니다.`,"반영",go,true);
+  else go();
+}
+document.addEventListener("input",e=>{ const t=e.target; if(!G) return;
+  if(t.id==="gridQ"){ G.q=t.value; gridRender(); t.focus(); return; }
+  if(t.dataset&&t.dataset.r!=null&&t.closest("#gridW")){ gridSet(+t.dataset.r,+t.dataset.c,t.value); clearTimeout(G.tm); G.tm=setTimeout(gridCheck,120); }
+},true);
+document.addEventListener("paste",e=>{ const t=e.target; if(!G||!t.closest||!t.closest("#gridW")||t.dataset.r==null) return;
+  const txt=(e.clipboardData||window.clipboardData).getData("text"); if(!/[\t\n]/.test(txt.replace(/\n$/,""))) return;
+  e.preventDefault(); gridPaste(+t.dataset.r,+t.dataset.c,txt);
+},true);
+document.addEventListener("keydown",e=>{ const t=e.target; if(!G) return;
+  if(e.key==="Escape"){ e.stopImmediatePropagation(); e.preventDefault(); gridClose(); return; }
+  if(!t.closest||!t.closest("#gridW")||t.dataset.r==null||e.isComposing) return;
+  const r=+t.dataset.r, c=+t.dataset.c; let tr=null,tc=c;
+  const vis=[...$$("#gridW tbody tr")].map(x=>+x.dataset.r), pos=vis.indexOf(r);
+  if(e.key==="ArrowDown"||(e.key==="Enter"&&!e.shiftKey)) tr=vis[pos+1]; else if(e.key==="ArrowUp"||(e.key==="Enter"&&e.shiftKey)) tr=vis[pos-1];
+  else if(e.key==="ArrowRight"&&t.selectionStart===t.value.length&&t.selectionEnd===t.value.length){ tr=r; tc=c+1; } else if(e.key==="ArrowLeft"&&t.selectionStart===0&&t.selectionEnd===0){ tr=r; tc=c-1; }
+  else return;
+  if(e.key==="Enter"&&tr==null&&!e.shiftKey){ e.preventDefault(); gridAct("gridAdd"); const ni=$(`#gridW input[data-r="${G.rows.length-1}"][data-c="${c}"]`); ni&&ni.focus(); return; }
+  const n=tr!=null&&$(`#gridW input[data-r="${tr}"][data-c="${tc}"]`); if(n){ e.preventDefault(); n.focus(); n.select(); }
+},true);
 
 /* ================= 보호자 요청 ================= */
 const RQ_COLS=["번호","접수","상태","아이","날짜","유형","회차","일정","메모","보낸 사람","끝4","처리자","처리 시각"];
@@ -1087,6 +1247,8 @@ document.addEventListener("click",e=>{
     case "mon": A.m+=+d.v; if(A.m<0){A.m=11;A.y--;} if(A.m>11){A.m=0;A.y++;} render(); break;
     case "monToday": { const t=today(); A.y=t.getFullYear(); A.m=t.getMonth(); A.pick=ymd(t); render(); break; }
     case "calDay": if(A.pick===d.d) evDlg(null,d.d); else { A.pick=d.d; render(); } break;
+    case "gridOpen": gridOpen(d.v); break;
+    case "gridAdd": case "gridDel": case "gridReplace": case "gridCopy": case "gridReset": case "gridClose": case "gridApply": gridAct(d.a,d.v); break;
     case "reqReload": A.reqs=null; A.reqErr=""; render(); break;
     case "reqF": A.reqF=d.v; render(); break;
     case "reqApply": reqApply(d.v); break;
