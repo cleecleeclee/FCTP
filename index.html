@@ -3,11 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>태풍축구클럽 선수반 픽업 안내</title>
-<meta name="description" content="태풍축구클럽 선수반 픽업 안내: 아이 이름으로 요일별 탑승 시간과 정류장을 확인합니다.">
+<title>태풍축구클럽 스케줄 및 픽업 안내</title>
+<meta name="description" content="태풍축구클럽(선수반·취미반) 보호자용 안내 앱. 월간 스케줄(대회·행사·휴강)과 아이별 픽업 시간표를 한 곳에서 확인하세요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="태풍축구클럽">
+<meta property="og:title" content="태풍축구클럽 스케줄 및 픽업 안내">
+<meta property="og:description" content="월간 스케줄과 픽업 시간표를 한 곳에서. 선수반·취미반 보호자용 안내 앱입니다.">
+<meta property="og:url" content="https://cleecleeclee.github.io/FCTP/">
+<meta property="og:image" content="https://cleecleeclee.github.io/FCTP/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f55e6">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -53,6 +64,9 @@ body.sk ::selection { background: var(--color-accent); color: var(--color-ink); 
 body.sk .sidebar { background: var(--color-paper-2); border-right: var(--rule-bar) solid var(--color-rule-2); padding: var(--space-lg) var(--space-sm); }
 body.sk .logo { border-bottom: var(--rule-hair) solid var(--color-rule); padding: 0 var(--space-xs) var(--space-md); margin-bottom: var(--space-md); gap: var(--space-sm); }
 body.sk .logo-mark { width: 44px; height: 44px; border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); font: var(--display-weight) var(--text-sm)/1 var(--font-kr); }
+body.sk .logo-mark.logo-img, .logo-img { background: #000; object-fit: cover; padding: 0; }
+body.sk .mtop .mlogo { width: 28px; height: 28px; border-radius: 8px; }
+.mtop .mlogo { display: block; }
 body.sk .logo h1 { font: var(--display-weight) var(--text-lg)/1.15 var(--font-kr); letter-spacing: -0.01em; color: var(--color-ink); }
 body.sk .logo span { font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-muted); }
 body.sk .nav-label { font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-muted); text-transform: none; letter-spacing: 0; padding: var(--space-xs) var(--space-xs) var(--space-2xs); }
@@ -343,6 +357,32 @@ body.sk .seg button:focus-visible { outline-offset: -3px; }
 body.sk .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: var(--rule-hair) solid var(--color-rule); border-left: var(--rule-hair) solid var(--color-rule); }
 body.sk .cal-dow { padding: var(--space-2xs) 0; text-align: center; font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-muted); border-right: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
 body.sk .cal-dow.we { color: var(--color-ink-2); }
+/* 달력 탭: 픽업 시간표 | 월간 스케줄 */
+body.sk .cal-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: var(--space-sm); background: var(--color-paper-2); border-radius: 10px; }
+body.sk .cal-tabs button { min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--color-muted); font: 600 var(--text-sm)/1 var(--font-kr); cursor: pointer; }
+body.sk .cal-tabs button[aria-selected="true"] { background: #fff; color: var(--color-ink); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+body.sk .evts { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; }
+body.sk .evt { display: inline-block; max-width: 100%; padding: 1px 6px; border-radius: 4px; font: 600 11px/1.5 var(--font-kr); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #eef2ff; color: #3730a3; }
+body.sk .evt.match { background: #fce7f3; color: #be185d; }
+body.sk .evt.event { background: #fef3c7; color: #92400e; }
+body.sk .evt.train { background: #dbeafe; color: #1d4ed8; }
+body.sk .evt.off { background: #f1f5f9; color: #475569; }
+body.sk .evt.more { background: transparent; color: var(--color-muted); padding: 0 2px; }
+body.sk .evt-dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
+body.sk .ev-list { display: grid; gap: var(--space-sm); }
+body.sk .ev-card { padding: var(--space-md); background: #fff; border: 1px solid var(--color-rule); border-left: 4px solid #6366f1; border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.06); }
+body.sk .ev-card.match { border-left-color: #ec4899; } body.sk .ev-card.event { border-left-color: #f59e0b; } body.sk .ev-card.train { border-left-color: #3b82f6; } body.sk .ev-card.off { border-left-color: #94a3b8; }
+body.sk .ev-top { display: flex; align-items: center; gap: var(--space-xs); }
+body.sk .ev-date { font-size: var(--text-sm); color: var(--color-muted); }
+body.sk .ev-title { margin: 6px 0 4px; font: 700 var(--text-lg)/1.3 var(--font-kr); color: var(--color-ink); }
+body.sk .ev-kv { display: grid; grid-template-columns: 56px 1fr; gap: 4px 10px; margin: 8px 0 0; font-size: var(--text-sm); }
+body.sk .ev-kv dt { color: var(--color-muted); } body.sk .ev-kv dd { margin: 0; color: var(--color-ink); }
+body.sk .ev-month { display: grid; gap: 6px; margin-top: var(--space-sm); }
+body.sk .ev-row { display: flex; align-items: center; gap: var(--space-xs); width: 100%; padding: 10px 12px; background: #fff; border: 1px solid var(--color-rule); border-radius: 10px; text-align: left; cursor: pointer; font: inherit; color: var(--color-ink); }
+body.sk .ev-row:hover { background: var(--color-paper-2); }
+body.sk .ev-d { min-width: 74px; font-size: var(--text-sm); color: var(--color-muted); }
+body.sk .ev-t { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px){ body.sk .evt { font-size: 10px; padding: 0 3px; } }
 body.sk .cal-cell { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); min-height: 64px; padding: var(--space-2xs) var(--space-xs); border: 0; border-right: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); background: var(--color-paper); color: var(--color-ink); text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); min-width: 0; }
 body.sk .cal-grid.wk .cal-cell { min-height: 76px; }
 body.sk .cal-cell:hover { background: var(--color-paper-3); }
@@ -840,13 +880,17 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
 
   <aside class="sidebar" id="sidebar">
     <div class="logo">
-      <div class="logo-mark" aria-hidden="true">태풍</div>
-      <h1>태풍축구클럽<span>선수반 픽업 안내</span></h1>
+      <img class="logo-mark logo-img" src="icons/logo-256.png" alt="" width="44" height="44">
+      <h1>태풍축구클럽<span>스케줄 및 픽업 안내</span></h1>
     </div>
     <div class="nav-label">보기</div>
     <button class="nav-btn active" data-view="days">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       날짜별 시간표
+    </button>
+    <button class="nav-btn" data-view="schedule">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+      월간 스케줄
     </button>
     <button class="nav-btn" data-view="kids">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -895,7 +939,7 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
   <main class="main" id="main" tabindex="-1">
     <div class="mtop">
       <button class="menu-toggle" aria-controls="sidebar" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>
-      <span class="mtitle">태풍FC 버스 시간표</span>
+      <img class="mlogo" src="icons/logo-256.png" alt="" width="28" height="28"><span class="mtitle">날짜별 시간표</span>
     </div>
 
     <!-- 앱 설치 안내 (설치 전·카톡 안에서만 보임) -->
@@ -930,6 +974,14 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
     </section>
 
     <!-- 아이별 -->
+    <section class="view" id="view-schedule">
+      <div class="page-head">
+        <h2 id="schedTitle">월간 스케줄</h2>
+        <p>대회·행사·휴강 일정입니다. 달력에서 날짜를 누르면 그날 일정이 나옵니다.</p>
+      </div>
+      <div id="schedDay"></div>
+      <div id="schedMonth"></div>
+    </section>
     <section class="view" id="view-kids">
       <div class="page-head">
         <h2>아이별 주간 스케줄</h2>
@@ -1461,7 +1513,7 @@ async function fetchTab(tab){
   if(!r.ok) throw new Error(tab+" "+r.status);
   const txt=await r.text();
   if(/<html/i.test(txt.slice(0,200))) throw new Error(tab+" 공유 설정 확인 필요");
-  const need={정류장:"정류장",노선:"요일",명단:"이름",변경:"유형"}[tab];
+  const need={정류장:"정류장",노선:"요일",명단:"이름",변경:"유형",일정:"날짜"}[tab];
   if(need && !txt.split(/\r?\n/)[0].includes(`"${need}"`)) throw new Error(`‘${tab}’ 탭을 찾을 수 없음 (탭 이름 확인)`);
   return txt;
 }
@@ -1470,14 +1522,15 @@ async function loadData(){
   if(SHEET){
     try{
       const [a,b,c,d]=await Promise.all([TABS.stops,TABS.route,TABS.roster,TABS.changes].map(fetchTab));
-      raw={stops:parseCSV(a),route:parseCSV(b),roster:parseCSV(c),changes:parseCSV(d)};
+      let e=""; try{ e=await fetchTab("일정"); }catch(_){ e=""; }   /* 일정 탭은 없어도 됨 */
+      raw={stops:parseCSV(a),route:parseCSV(b),roster:parseCSV(c),changes:parseCSV(d),events:e?parseCSV(e):[]};
       source="sheet";
-      try{ localStorage.setItem("fctp-cache",JSON.stringify({at:Date.now(),a,b,c,d})); }catch(e){}
+      try{ localStorage.setItem("fctp-cache",JSON.stringify({at:Date.now(),a,b,c,d,e})); }catch(e){}
     }catch(err){
       note=String(err.message||err);
       try{
         const cc=JSON.parse(localStorage.getItem("fctp-cache")||"null");
-        if(cc){ raw={stops:parseCSV(cc.a),route:parseCSV(cc.b),roster:parseCSV(cc.c),changes:parseCSV(cc.d)}; source="cache"; S.cacheAt=new Date(cc.at); }
+        if(cc){ raw={stops:parseCSV(cc.a),route:parseCSV(cc.b),roster:parseCSV(cc.c),changes:parseCSV(cc.d),events:cc.e?parseCSV(cc.e):[]}; source="cache"; S.cacheAt=new Date(cc.at); }
       }catch(e){}
     }
   }
@@ -1492,6 +1545,7 @@ async function loadData(){
       .concat([{_row:"데모",이름:"신규고객A",월:"해동검도",화:"",수:"육군사관학교",목:"",금:"해동검도",상태:"재원",등록일:ymd(addDays(m,2)),수정일:"",메모:""}]);
   }
   ingest(raw);
+  S.events=parseEvents(raw.events||[]);
   S.source=source; S.loadedAt=new Date(); S.loadNote=note;
   Object.keys(dayCache).forEach(k=>delete dayCache[k]);
 }
@@ -1522,10 +1576,13 @@ const uColor = u => u==="blue"?"var(--u-blue)":u==="pink"?"var(--u-pink)":"var(-
 const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /* ===== 네비게이션 ===== */
-document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>{ showView(btn.dataset.view); $("sidebar").classList.remove("open"); }));
+document.querySelectorAll(".nav-btn[data-view]").forEach(btn=>btn.addEventListener("click",()=>{ showView(btn.dataset.view); $("sidebar").classList.remove("open"); }));
+const VIEW_TITLE={days:"날짜별 시간표",schedule:"월간 스케줄",kids:"아이별 스케줄",map:"노선별 보기",info:"유니폼과 회비",admin:"관리자",stops:"정류장별 정리"};
 function showView(v){
   if(v==="stops" && !IS_ADMIN) v="days";
   currentView=v;
+  if(v==="days"||v==="kids"||v==="map") lastPickView=v;
+  { const t=document.querySelector(".mtop .mtitle"); if(t) t.textContent=VIEW_TITLE[v]||"태풍FC"; }
   document.body.classList.add("sk");
   document.querySelectorAll(".nav-btn").forEach(b=>{ b.classList.toggle("active",b.dataset.view===v); if(b.dataset.view===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   try{ const u=new URL(location.href); if(v==="days") u.searchParams.delete("view"); else u.searchParams.set("view",v); if(currentKid&&(v==="kids"||v==="days")) u.searchParams.set("kid",currentKid); else u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){}
@@ -1562,8 +1619,62 @@ function calCell(d, inMonth){
   const ul=(!off&&r.cfg.uniformLabel)?`<i class="uline" style="background:${uColor(r.cfg.uniform)}"></i>`:"";
   return `<button class="${cls.join(" ")}" onclick="pickDate('${k}')"${k===sel?' aria-current="date"':""}><span class="visually-hidden">${d.getMonth()+1}월 </span><b>${d.getDate()}</b><span class="visually-hidden">일 ${r.wd}요일${k===todayKey()?", 오늘":""}${r.cfg.uniformLabel&&!off?`, ${r.cfg.uniformLabel} 유니폼`:""}${r.noClass?", 수업 없음":""}${sub?", ":""}</span>${ul}<span class="cs">${esc(sub)}</span></button>`;
 }
+/* ===== 월간 스케줄 (관리자 콘솔 '일정' 탭 + 변경 탭의 휴강·경기) ===== */
+const EV_CLS={대회:"match",행사:"event",훈련:"train",휴강:"off",경기:"match"};
+function parseEvents(rows){
+  const split=v=>String(v||"").split(/\s*[,/]\s*/).filter(Boolean);
+  return rows.map(r=>{
+    const date=parseDate(r["날짜"]); if(!date) return null;
+    const end=r["종료일"]?(parseDate(r["종료일"])||date):date;
+    return {date,end:end<date?date:end,type:(r["유형"]||"행사").trim(),title:(r["제목"]||"").trim()||r["유형"]||"일정",
+      start:r["시작"]||"",endT:r["종료"]||"",place:r["장소"]||"",target:r["대상"]||"",meet:r["집합"]||"",items:r["준비물"]||"",people:split(r["참가"])};
+  }).filter(Boolean).sort((a,b)=>a.date-b.date);
+}
+function schedOn(d){
+  const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+  const out=(S.events||[]).filter(e=>e.date.getTime()<=t&&t<=e.end.getTime()).map(e=>({...e,src:"ev"}));
+  S.changes.filter(c=>GLOBAL_TYPES.includes(c.type)&&c.start.getTime()<=t&&t<=c.end.getTime()).forEach(c=>{
+    out.unshift({src:"ch",type:c.type,title:c.type==="휴강"?(c.session?`${c.session} 휴강`:"휴강"):"경기일 · 유니폼 2벌",memo:c.memo,date:c.start,end:c.end,people:[]});
+  });
+  return out;
+}
+function schedCell(d, inMonth){
+  const k=ymd(d), sel=ymd(selDate), list=schedOn(d);
+  const cls=["cal-cell","sched"]; if(!inMonth) cls.push("out"); if(k===sel) cls.push("active"); if(k===todayKey()) cls.push("today"); if(list.length) cls.push("has");
+  const mine=currentKid&&list.some(e=>e.people&&e.people.includes(currentKid));
+  const tags=list.slice(0,2).map(e=>`<span class="evt ${EV_CLS[e.type]||"event"}">${esc(e.title)}</span>`).join("")+(list.length>2?`<span class="evt more">+${list.length-2}</span>`:"");
+  return `<button class="${cls.join(" ")}" onclick="pickDate('${k}')"${k===sel?' aria-current="date"':""}><span class="visually-hidden">${d.getMonth()+1}월 </span><b>${d.getDate()}</b>${mine?'<i class="evt-dot" title="우리 아이 참가"></i>':""}<span class="visually-hidden">일${list.length?`, 일정 ${list.length}건`:""}</span><span class="evts">${tags}</span></button>`;
+}
+function evCard(e){
+  const range=e.end>e.date?`${mdw(e.date)} ~ ${mdw(e.end)}`:mdw(e.date);
+  const time=e.start?`${esc(e.start)}${e.endT?" ~ "+esc(e.endT):""}`:"";
+  const rows=[];
+  if(time) rows.push(["시간",time]);
+  if(e.meet) rows.push(["집합",esc(e.meet)]);
+  if(e.place) rows.push(["장소",esc(e.place)]);
+  if(e.target) rows.push(["대상",esc(e.target)]);
+  if(e.items) rows.push(["준비물",esc(e.items)]);
+  if(e.memo) rows.push(["안내",esc(e.memo)]);
+  const n=e.people?e.people.length:0, mine=currentKid&&n&&e.people.includes(currentKid);
+  if(n) rows.push(["참가",`${n}명${mine?` <span class="badge green">${esc(currentKid)} 참가</span>`:""}`]);
+  return `<div class="ev-card ${EV_CLS[e.type]||"event"}"><div class="ev-top"><span class="evt ${EV_CLS[e.type]||"event"}">${esc(e.type)}</span><span class="ev-date">${range}</span></div>
+    <div class="ev-title">${esc(e.title)}</div>${rows.length?`<dl class="ev-kv">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`:""}</div>`;
+}
+function renderSchedule(){
+  const day=schedOn(selDate);
+  $("schedTitle").textContent=`${selDate.getMonth()+1}월 ${selDate.getDate()}일 (${WEEK[selDate.getDay()]}) 일정`;
+  $("schedDay").innerHTML=day.length?`<div class="ev-list">${day.map(evCard).join("")}</div>`:`<div class="empty"><b>등록된 일정 없음</b>이 날은 대회·행사·휴강 일정이 없습니다. 픽업 시간은 ‘픽업 시간표’ 탭에서 확인하세요.</div>`;
+  const y=selDate.getFullYear(), m=selDate.getMonth(), first=new Date(y,m,1), last=new Date(y,m+1,0);
+  const seen=new Set(), items=[];
+  for(let d=new Date(first); d<=last; d=addDays(d,1)) schedOn(d).forEach(e=>{ const key=e.src+e.type+e.title+ymd(e.date); if(seen.has(key)) return; seen.add(key); items.push({...e,show:e.date<first?first:e.date}); });
+  $("schedMonth").innerHTML=`<div class="session-title" style="margin-top:28px"><span class="sn">${m+1}월 전체 일정</span><span class="sr">${items.length}건</span></div>`+
+    (items.length?`<div class="ev-month">${items.map(e=>`<button class="ev-row" onclick="pickDate('${ymd(e.show)}')"><span class="ev-d">${mdw(e.show)}</span><span class="evt ${EV_CLS[e.type]||"event"}">${esc(e.type)}</span><span class="ev-t">${esc(e.title)}</span>${currentKid&&e.people&&e.people.includes(currentKid)?'<span class="badge green">참가</span>':""}</button>`).join("")}</div>`
+    :`<div class="empty"><b>이번 달 일정 없음</b>코치가 관리자 콘솔에서 일정을 등록하면 여기에 나옵니다.</div>`);
+}
+
+let lastPickView="days";
 function renderWeekbar(){
-  const wk=$("weekbar"); const sel=selDate;
+  const wk=$("weekbar"); const sel=selDate; const isSched=currentView==="schedule";
   let days=[], title="";
   if(calMode==="month"){
     const first=new Date(sel.getFullYear(),sel.getMonth(),1), last=new Date(sel.getFullYear(),sel.getMonth()+1,0);
@@ -1576,7 +1687,10 @@ function renderWeekbar(){
   }
   const unit=calMode==="month"?"달":"주";
   const isNow = calMode==="month" ? (sel.getMonth()===new Date().getMonth()&&sel.getFullYear()===new Date().getFullYear()) : mondayOf(sel).getTime()===mondayOf(new Date()).getTime();
-  wk.innerHTML=`<div class="cal-head">
+  wk.innerHTML=`<div class="cal-tabs" role="tablist" aria-label="달력 내용">
+      <button role="tab" aria-selected="${!isSched}" onclick="showView(lastPickView)">픽업 시간표</button><button role="tab" aria-selected="${isSched}" onclick="showView('schedule')">월간 스케줄</button>
+    </div>
+    <div class="cal-head">
       <button class="wk-arrow" onclick="moveCal(-1)" aria-label="이전 ${unit}">‹</button>
       <div class="cal-title" aria-live="polite">${title}</div>
       <button class="wk-arrow" onclick="moveCal(1)" aria-label="다음 ${unit}">›</button>
@@ -1586,8 +1700,8 @@ function renderWeekbar(){
         <button aria-pressed="${calMode==="month"}" onclick="setCalMode('month')">월간</button><button aria-pressed="${calMode==="week"}" onclick="setCalMode('week')">주간</button>
       </div>
     </div>
-    <div class="cal-grid${calMode==="week"?" wk":""}">${DAYS.map(w=>`<span class="cal-dow${w==="토"||w==="일"?" we":""}" aria-hidden="true">${w}</span>`).join("")}${days.map(d=>calCell(d, calMode==="week"||d.getMonth()===sel.getMonth())).join("")}</div>
-    ${currentKid?`<p class="cal-note">${esc(currentKid)} 탑승 시간을 날짜마다 표시합니다.</p>`:""}`;
+    <div class="cal-grid${calMode==="week"?" wk":""}">${DAYS.map(w=>`<span class="cal-dow${w==="토"||w==="일"?" we":""}" aria-hidden="true">${w}</span>`).join("")}${days.map(d=>(isSched?schedCell:calCell)(d, calMode==="week"||d.getMonth()===sel.getMonth())).join("")}</div>
+    ${isSched?`<p class="cal-note">대회·행사·휴강 일정을 표시합니다.${currentKid?` 점(●)은 ${esc(currentKid)} 참가 일정입니다.`:""}</p>`:currentKid?`<p class="cal-note">${esc(currentKid)} 탑승 시간을 날짜마다 표시합니다.</p>`:""}`;
 }
 function setCalMode(m){ calMode=m; localStorage.setItem("fctp-cal",m); renderWeekbar(); }
 function moveCal(n){
@@ -1598,6 +1712,7 @@ function moveCal(n){
 function firstRideDay(d, sameMonth){ for(let i=0;i<31;i++){ const x=addDays(d,i); if(sameMonth&&x.getMonth()!==d.getMonth()) break; if(S.route.some(s=>s.day===WEEK[x.getDay()])) return x; } return d; }
 function pickDate(k){
   selDate=parseDate(k); renderAll();
+  if(currentView==="schedule"){ const t=$("schedTitle"); if(t&&t.getBoundingClientRect().top>innerHeight*0.6) t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); }
   if(currentView==="days"){
     const target=currentKid?$("kidToday"):$("dayTitle");
     if(target){ const top=target.getBoundingClientRect().top; if(currentKid? top<0 : top>innerHeight*0.6) target.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); }
@@ -1618,7 +1733,7 @@ function renderKidToday(){
       const mates=st?st.kids.filter(k=>k.name!==n):[];
       rows+=`<div class="kt-row"><div class="kt-time">${fmtTime(it.time)}</div><div class="kt-body">
         <div class="kt-place">${esc(it.place)}</div>
-        <div class="kt-sub">${it.detail?esc(it.detail)+", ":""}${esc(it.session)}${it.e.changed?` <span class="badge blue">변경 · ${esc(it.e.memo)}</span>`:""}${it.e.kind==="tent"?` <span class="badge yellow">확인 필요</span>`:""}</div>
+        <div class="kt-sub">${it.detail?esc(it.detail)+", ":""}${esc(it.session)}${it.e.changed?` <span class="badge blue">변경 · ${esc(it.e.memo)}</span>`:""}${IS_ADMIN&&it.e.kind==="tent"?` <span class="badge yellow">확인 필요</span>`:""}</div>
         <div class="kt-with"><span class="k">같이 타는 친구</span>${mates.length?mates.map(e=>chip(e,null)).join(""):`<span class="muted">없음</span>`}</div>
       </div></div>`;
     }
@@ -1642,13 +1757,15 @@ function renderKidToday(){
 function clearKid(){ currentKid=null; try{ localStorage.removeItem("fctp-kid"); }catch(e){} $("kidSearch").value=""; try{ const u=new URL(location.href); u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){} renderAll(); }
 
 /* ===== 날짜별 ===== */
+/* 보호자 화면: 확인 필요(?)는 관리자 전용, 변경 메모는 선택한 아이에게만 */
 function chip(e, hit){
   const cls=["kid-chip"]; let suffix="";
-  if(e.kind==="tent"){ cls.push("tentative"); suffix=" ?"; }
+  const tent=IS_ADMIN && e.kind==="tent", own=IS_ADMIN || (currentKid && e.name===currentKid);
+  if(tent){ cls.push("tentative"); suffix=" ?"; }
   if(e.changed) cls.push("changed");
   if(hit && e.name===hit) cls.push("hit");
-  const title = e.memo ? ` title="${esc(e.memo)}"` : e.kind==="tent" ? ` title="확인 필요"` : "";
-  const sr = e.changed ? `<span class="visually-hidden"> (그날 변경)</span>` : e.kind==="tent" ? `<span class="visually-hidden"> (확인 필요)</span>` : "";
+  const title = (e.memo && own) ? ` title="${esc(e.memo)}"` : tent ? ` title="확인 필요"` : "";
+  const sr = e.changed ? `<span class="visually-hidden"> (그날 변경)</span>` : tent ? `<span class="visually-hidden"> (확인 필요)</span>` : "";
   return `<span class="${cls.join(" ")}" data-kid="${esc(e.name)}" role="button" tabindex="0"${title}>${esc(e.name)}${suffix}${sr}</span>`;
 }
 function dayAlertsHTML(r){
@@ -1657,7 +1774,13 @@ function dayAlertsHTML(r){
   r.cancelledSessions.forEach(c=>h+=`<div class="alert red"><div><b>${esc(c.session)} 휴강</b>${c.memo?`<span class="alert-memo">${esc(c.memo)}</span>`:""}</div></div>`);
   r.games.forEach(g=>h+=`<div class="alert blue"><div><b>경기일</b><span class="alert-memo">유니폼 2벌 지참${g.memo?`, ${esc(g.memo)}`:""}</span></div></div>`);
   const indiv=r.applied.filter(c=>!GLOBAL_TYPES.includes(c.type));
-  if(indiv.length) h+=`<div class="alert yellow"><div><b>이 날 변경 ${indiv.length}건</b><ul>${indiv.map(c=>`<li><b class="who">${esc(c.name)}</b> ${esc(changeText(c,r.wd))}${c.memo?` <span class="alert-memo-i">(${esc(c.memo)})</span>`:""}</li>`).join("")}</ul></div></div>`;
+  const li=c=>`<li><b class="who">${esc(c.name)}</b> ${esc(changeText(c,r.wd))}${c.memo?` <span class="alert-memo-i">(${esc(c.memo)})</span>`:""}</li>`;
+  if(IS_ADMIN){ if(indiv.length) h+=`<div class="alert yellow"><div><b>이 날 변경 ${indiv.length}건</b><ul>${indiv.map(li).join("")}</ul></div></div>`; }
+  else if(indiv.length){
+    /* 다른 아이의 결석·메모는 보여주지 않음: 선택한 아이 것만 자세히, 나머지는 건수만 */
+    const mine=currentKid?indiv.filter(c=>c.name===currentKid):[], rest=indiv.length-mine.length;
+    h+=`<div class="alert yellow"><div><b>이 날 변경 ${indiv.length}건</b>${mine.length?`<ul>${mine.map(li).join("")}</ul>`:""}${rest?`<span class="alert-memo">${mine.length?"다른 아이 ":""}${rest}건은 아래 노선에 반영돼 있어요</span>`:""}</div></div>`;
+  }
   return h;
 }
 function changeText(c, wd){
@@ -1707,8 +1830,10 @@ function renderDay(){
   const selfRest=r.self.filter(e=>!e.session||!r.sessions.some(s=>s.name===e.session));
   if(selfRest.length) h+=`<div class="self-pickup"><span class="label">개인픽업</span><div class="stop-kids" style="margin-left:0">${selfRest.map(e=>chip(e,currentKid)).join("")}</div></div>`;
   if(r.evening.length) h+=`<div class="self-pickup eve"><span class="label">저녁운동</span><div class="stop-kids" style="margin-left:0">${r.evening.map(e=>chip(e,currentKid)).join("")}</div></div>`;
-  if(r.absent.length) h+=`<div class="self-pickup" style="margin-top:8px"><span class="label">결석</span><div class="stop-kids" style="margin-left:0">${r.absent.map(a=>`<span class="kid-chip absent" data-kid="${esc(a.name)}" role="button" tabindex="0" title="${esc(a.memo)}">${esc(a.name)}<span class="visually-hidden"> (결석)</span></span>`).join("")}</div></div>`;
-  h+=`<div class="legend-bar"><span>표시</span><span class="kid-chip">기본</span><span class="kid-chip changed">그날 변경</span><span class="kid-chip tentative">확인 필요 ?</span><span class="kid-chip absent">결석</span></div>`;
+  const absentShown=IS_ADMIN?r.absent:r.absent.filter(a=>currentKid&&a.name===currentKid);
+  if(absentShown.length) h+=`<div class="self-pickup" style="margin-top:8px"><span class="label">결석</span><div class="stop-kids" style="margin-left:0">${absentShown.map(a=>`<span class="kid-chip absent" data-kid="${esc(a.name)}" role="button" tabindex="0" title="${esc(a.memo)}">${esc(a.name)}<span class="visually-hidden"> (결석)</span></span>`).join("")}</div></div>`;
+  h+=IS_ADMIN?`<div class="legend-bar"><span>표시</span><span class="kid-chip">기본</span><span class="kid-chip changed">그날 변경</span><span class="kid-chip tentative">확인 필요 ?</span><span class="kid-chip absent">결석</span></div>`
+    :`<div class="legend-bar"><span>표시</span><span class="kid-chip">기본</span><span class="kid-chip changed">그날 변경</span>${currentKid?`<span class="kid-chip hit">${esc(currentKid)}</span>`:""}</div>`;
   $("dayContent").innerHTML=h; $("dayContent").removeAttribute("aria-busy");
 }
 
@@ -1761,7 +1886,7 @@ function renderKidDetail(){
       else h+=`<div class="my-line">
           <span class="my-time">${fmtTime(it.time)}</span>
           <span class="my-place">${esc(it.place)}${it.detail?`<small>${esc(it.detail)}</small>`:""}</span>
-          <span class="my-tags">${it.multi?`<span class="badge gray">${esc(it.session)}</span>`:""}${it.e.changed?`<span class="badge blue" title="${esc(it.e.memo)}">변경 · ${esc(it.e.memo)}</span>`:""}${it.e.kind==="tent"?`<span class="badge yellow">확인 필요</span>`:""}</span>
+          <span class="my-tags">${it.multi?`<span class="badge gray">${esc(it.session)}</span>`:""}${it.e.changed?`<span class="badge blue" title="${esc(it.e.memo)}">변경 · ${esc(it.e.memo)}</span>`:""}${IS_ADMIN&&it.e.kind==="tent"?`<span class="badge yellow">확인 필요</span>`:""}</span>
         </div>`;
     });
     if(!off){ const f=[]; if(r.cfg.venue) f.push(`<span>${esc(r.cfg.venue)}</span>`); if(r.cfg.uniformLabel) f.push(`<span>${esc(r.cfg.uniformLabel)} 유니폼</span>`); if(r.games.length) f.push(`<b class="warn">경기일, 유니폼 2벌</b>`); if(r.cfg.note) f.push(`<span class="warn">${esc(r.cfg.note)}</span>`); if(f.length) h+=`<div class="my-foot">${f.join("")}</div>`; }
@@ -2015,6 +2140,7 @@ function renderCurrent(){
   renderKidToday();
   if(currentView==="days") renderDay();
   else if(currentView==="kids"){ renderKidGrid(); renderKidDetail(); }
+  else if(currentView==="schedule") renderSchedule();
   else if(currentView==="stops") renderStops();
   else if(currentView==="map") initMap();
   else if(currentView==="admin") renderAdmin();
@@ -2880,7 +3006,7 @@ const PWA = (()=>{
   let kid=params.get("kid");
   /* 홈 화면 앱으로 열면 마지막에 본 아이를 바로 보여줌 */
   if(!kid && PWA.launched){ try{ kid=localStorage.getItem("fctp-kid"); }catch(e){} }
-  if(kid && S.kidNames.includes(kid)){ currentKid=kid; $("kidSearch").value=kid; showView(params.get("view")==="kids"?"kids":"days"); }
+  if(kid && S.kidNames.includes(kid)){ currentKid=kid; $("kidSearch").value=kid; { const v=params.get("view"); showView(["kids","schedule","map"].includes(v)?v:"days"); } }
   else showView(params.get("view")||"days");
   if(savedKey){ ED.key=savedKey; try{ const j=await api({action:"read"}); edLoad(j.data); }catch(e){ ED.key=""; sessionStorage.removeItem("fctp-admin-key"); localStorage.removeItem("fctp-admin-key"); renderAdmin(); } }
 })();
@@ -2920,14 +3046,14 @@ setInterval(()=>autoRefresh(false), 60*1000);   /* 켜 둔 채로 있어도 5분
     ready:function(){ var d=q("#dayContent"); return d && d.getAttribute("aria-busy")!=="true"; },
     onEnd:function(){ try{ if(currentView!=="days") showView("days"); }catch(e){} },
     steps:[
-      {ch:"시작",sel:null,title:"우리 아이 픽업, 2분이면 다 봅니다",
+      {ch:"시작",sel:null,title:"월간 스케줄과 우리 아이 픽업, 2분이면 다 봅니다",
        body:"화면을 한 곳씩 짚어 드릴게요. <b>다음</b>만 누르시면 됩니다.<br><br>로그인도, 개인정보 입력도 없습니다. 코치가 바꾼 내용은 <b>열 때마다 자동으로 최신</b>입니다."},
       {ch:"아이 찾기",sel:".search",pre:view("days"),title:"① 아이 이름 검색",
        body:"이름 <b>일부만</b> 입력해도 후보가 나옵니다. 후보를 누르면 그 아이 기준으로 바뀌고, <b>다음에 열 때도 기억</b>합니다."},
       {ch:"아이 찾기",sel:function(){ return filled("kidToday"); },opt:true,title:"② 오늘 카드",
        body:"오늘 <b>픽업 시간·정류장·유니폼 색·훈련 장소</b>가 한 장에 나옵니다. <span class='k'>우리 아이 링크 복사</span>로 가족 단톡에 공유하면 바로 이 아이 화면이 열립니다."},
       {ch:"날짜별",sel:"#weekbar",title:"③ 달력에서 날짜 고르기",
-       body:"색 줄은 그날 <b>유니폼 색</b>(파랑 월·수·금, 핑크 화·목)입니다. ‘변경 2’처럼 적힌 날은 결석·장소 변경이 있는 날이에요. <span class='k'>주간</span>으로 바꿔 볼 수도 있습니다."},
+       body:"위 탭으로 <span class='k'>픽업 시간표</span> ↔ <span class='k'>월간 스케줄</span> 달력을 바꿔 봅니다. 색 줄은 그날 <b>유니폼 색</b>(파랑 월·수·금, 핑크 화·목)입니다. ‘변경 2’처럼 적힌 날은 결석·장소 변경이 있는 날이에요. <span class='k'>주간</span>으로 바꿔 볼 수도 있습니다."},
       {ch:"날짜별",sel:function(){ return filled("dayAlerts"); },opt:true,title:"④ 이 날 변경",
        body:"결석·개인픽업·장소 변경처럼 <b>그날만 달라지는 것</b>이 맨 위에 모입니다."},
       {ch:"날짜별",sel:"#dayMeta",opt:true,title:"⑤ 훈련장소 · 유니폼 · 탑승 인원",
@@ -2935,20 +3061,22 @@ setInterval(()=>autoRefresh(false), 60*1000);   /* 켜 둔 채로 있어도 5분
       {ch:"날짜별",sel:"#dayContent .stop-card",opt:true,title:"⑥ 정류장별 시간과 탑승 아이",
        body:"시간 순서대로 정류장과 타는 아이가 나옵니다. <b>이름을 누르면</b> 그 아이 기준 화면으로 바뀝니다."},
       {ch:"날짜별",sel:".legend-bar",opt:true,title:"⑦ 이름 표시 읽는 법",
-       body:"<b>검은 바탕</b> = 그날만 변경, <b>점선 + ?</b> = 확인 필요, <b>흐린 점선</b> = 결석. 확인 필요로 보이면 코치에게 개인톡으로 확인해 주세요."},
-      {ch:"더 보기",sel:["#kidDetail > *","#kidGrid"],pre:view("kids"),title:"⑧ 아이별 주간 스케줄",
+       body:"<b>검은 바탕</b> = 그날만 바뀐 탑승입니다. 다른 아이의 결석·메모는 보이지 않고, <b>검색한 우리 아이 것만</b> 자세히 나옵니다."},
+      {ch:"월간 스케줄",sel:"#view-schedule",pre:view("schedule"),title:"⑧ 월간 스케줄",
+       body:"대회·행사·휴강 일정이 달력에 표시됩니다. 날짜를 누르면 <b>시간·집합·장소·준비물</b>이 나오고, 우리 아이가 참가하면 <span class='k'>참가</span>로 표시됩니다."},
+      {ch:"더 보기",sel:["#kidDetail > *","#kidGrid"],pre:view("kids"),title:"⑨ 아이별 주간 스케줄",
        body:"이번 주 월~일 탑승을 한 번에 봅니다. 형제가 있으면 아래 목록에서 다른 아이를 고르세요."},
-      {ch:"더 보기",sel:"#map",pre:view("map"),wait:500,title:"⑨ 노선별 지도",
+      {ch:"더 보기",sel:"#map",pre:view("map"),wait:500,title:"⑩ 노선별 지도",
        body:"버스 경로와 정류장 위치를 지도로 봅니다. 핀을 누르면 시간과 탑승 아이가 나와요. 지도 시간은 <b>예상치</b>라 실제 준비는 시간표 기준으로 해 주세요."},
-      {ch:"더 보기",sel:"#view-info .info-card",pre:view("info"),title:"⑩ 유니폼과 회비",
+      {ch:"더 보기",sel:"#view-info .info-card",pre:view("info"),title:"⑪ 유니폼과 회비",
        body:"요일별 유니폼, 경기 날 준비물, 회비 납부 기간과 계좌(복사 버튼)가 있습니다."},
       {ch:"앱처럼",sel:["#installBar","#installNav"],pre:view("days"),opt:false,
-       skip:function(){ try{ return typeof PWA!=="undefined" && (typeof PWA.standalone==="function"?PWA.standalone():PWA.standalone); }catch(e){ return false; } },title:"⑪ 홈 화면에 추가하면 앱처럼",
+       skip:function(){ try{ return typeof PWA!=="undefined" && (typeof PWA.standalone==="function"?PWA.standalone():PWA.standalone); }catch(e){ return false; } },title:"⑫ 홈 화면에 추가하면 앱처럼",
        body:"<span class='k'>방법 보기</span>를 누르면 기기에 맞는 방법이 나옵니다. 앱스토어 설치가 아니라 <b>용량·로그인 없이</b> 아이콘만 생깁니다. 카톡에서 열었다면 먼저 Chrome·Safari로 열어 주세요."},
-      {ch:"앱처럼",sel:[".mtop .menu-toggle","#sidebar"],pre:view("days"),title:"⑫ 메뉴",
-       body:"날짜별·아이별·노선별 보기, 유니폼과 회비, 그리고 이 <b>사용법 따라하기</b>를 다시 열 수 있습니다."},
+      {ch:"앱처럼",sel:[".mtop .menu-toggle","#sidebar"],pre:view("days"),title:"⑬ 메뉴",
+       body:"날짜별 시간표·월간 스케줄·아이별·노선별 보기, 유니폼과 회비, 그리고 이 <b>사용법 따라하기</b>를 다시 열 수 있습니다."},
       {ch:"마무리",sel:null,title:"끝! 매일은 이렇게만 보세요",
-       body:"① 앱 아이콘 누르기 → 우리 아이 <b>오늘 카드</b> 확인<br>② 결석·개인픽업은 <b>코치 개인톡</b>으로 알려 주기<br>③ 시간표가 이상하면 아래로 당겨 새로고침<br><br>다시 보려면 메뉴의 <b>사용법 따라하기</b>를 누르세요."}
+       body:"① 앱 아이콘 누르기 → 우리 아이 <b>오늘 카드</b> 확인, 대회·행사는 <b>월간 스케줄</b><br>② 결석·개인픽업은 <b>코치 개인톡</b>으로 알려 주기<br>③ 시간표가 이상하면 아래로 당겨 새로고침<br><br>다시 보려면 메뉴의 <b>사용법 따라하기</b>를 누르세요."}
     ]
   });
 })();
