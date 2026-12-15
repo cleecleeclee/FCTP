@@ -257,6 +257,15 @@ a.bd{text-decoration:none}
   .pk-t tr{display:grid;grid-template-columns:36px 112px minmax(0,1fr) 36px;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
   .pk-t td{padding:0!important;border:0!important}.pk-t td:nth-child(1){display:none}.pk-t td:nth-child(5){grid-column:1/-1;grid-row:2}.pk-t td:nth-child(6){grid-column:4;grid-row:1}
   .pk-t td[colspan]{grid-column:1/-1}.pk-top .pk-date .inp{width:150px}}
+
+/* 정류장 지도 검색 */
+.dlg.wide{width:min(780px,calc(100% - 24px))}
+.mp-s{display:flex;gap:8px}.mp-s .srch{flex:1;max-width:none}
+.mp-key{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mp-key .inp{max-width:260px}
+.mp-res{display:grid;gap:4px;max-height:190px;overflow:auto}
+.mp-res .pk-li.on{background:var(--b50);border-color:var(--b400)}
+.mp-map{height:300px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--soft);display:grid}
+.mp-map .empty{align-self:center}
 </style>
 </head>
 <body>
@@ -1160,13 +1169,87 @@ function vStops(){
   const list=rows("정류장").filter(r=>r["정류장"]||r._new);
   const used=n=>({r:M.route.filter(x=>x.place===n).length,m:M.members.filter(m=>DAYS.some(d=>m[d]&&Object.values(cellState(d,m[d]).sess).includes(n))).length});
   const missing=[...new Set(M.route.map(r=>r.place))].filter(p=>p&&!M.stops[p]);
-  return `<div class="mh"><div><h2>정류장</h2><p>이름을 바꾸면 노선·명단·변경에 모두 반영됩니다. 좌표가 있어야 보호자 지도에 표시됩니다</p></div><div class="row">${missing.length?`<button class="btn out" data-a="stopAddMissing">노선에만 있는 ${missing.length}곳 추가</button>`:""}<button class="btn out" data-a="gridOpen" data-v="정류장">${ic("grid",15)}표로 편집·붙여넣기</button><button class="btn" data-a="stopNew">${ic("plus",16)}정류장 추가</button></div></div>
-  <div class="card"><div class="scroll"><table class="t"><thead><tr><th>정류장</th><th>상세위치</th><th>위도</th><th>경도</th><th>사용</th><th></th></tr></thead><tbody>
-  ${list.map(r=>{ const u=used(r["정류장"]); const has=r["위도"]&&r["경도"]; return `<tr><td><input class="inp sm" data-stf="정류장" data-i="${r._i}" value="${esc(r["정류장"])}" aria-label="정류장 이름" style="min-width:150px"></td><td><input class="inp sm" data-stf="상세위치" data-i="${r._i}" value="${esc(r["상세위치"])}" aria-label="상세위치" style="min-width:150px"></td><td><input class="inp sm" data-stf="위도" data-i="${r._i}" value="${esc(r["위도"])}" inputmode="decimal" style="width:100px" aria-label="위도"></td><td><input class="inp sm" data-stf="경도" data-i="${r._i}" value="${esc(r["경도"])}" inputmode="decimal" style="width:110px" aria-label="경도"></td>
+  const noPos=list.filter(r=>!(r["위도"]&&r["경도"])).length;
+  return `<div class="mh"><div><h2>정류장</h2><p>정류장을 추가할 때 지도에서 장소를 검색해 고르면 위치가 저장됩니다. 이름은 언제든 바꿀 수 있고, 바꾸면 노선·명단·변경에 모두 반영됩니다</p></div><div class="row">${missing.length?`<button class="btn out" data-a="stopAddMissing">노선에만 있는 ${missing.length}곳 추가</button>`:""}<button class="btn out" data-a="gridOpen" data-v="정류장">${ic("grid",15)}표로 편집·붙여넣기</button><button class="btn" data-a="stopNew">${ic("plus",16)}정류장 추가</button></div></div>
+  ${noPos?`<div class="card pad pk-note">${ic("pin",15)} 지도 위치가 없는 정류장 ${noPos}곳 · 보호자 지도에 표시되지 않습니다. <b>지도에서 찾기</b>로 위치를 정해 주세요.</div>`:""}
+  <div class="card"><div class="scroll"><table class="t st-t"><thead><tr><th>정류장 이름</th><th>상세위치</th><th>지도 위치</th><th>사용</th><th></th></tr></thead><tbody>
+  ${list.map(r=>{ const u=used(r["정류장"]); const has=r["위도"]&&r["경도"]; return `<tr><td><input class="inp sm" id="stN${r._i}" data-stf="정류장" data-i="${r._i}" value="${esc(r["정류장"])}" aria-label="정류장 이름" style="min-width:170px"></td><td><input class="inp sm" id="stA${r._i}" data-stf="상세위치" data-i="${r._i}" value="${esc(r["상세위치"])}" aria-label="상세위치" placeholder="예: 정문 앞" style="min-width:170px"></td>
+   <td style="white-space:nowrap">${has?`<span class="bd green">${ic("pin",12)}지정됨</span> <a class="btn sm ghost" href="https://map.kakao.com/link/map/${encodeURIComponent(r["정류장"])},${encodeURIComponent(r["위도"])},${encodeURIComponent(r["경도"])}" target="_blank" rel="noopener">카카오맵</a>`:`<span class="bd amber">위치 없음</span>`} <button class="btn sm ${has?"out":""}" data-a="stMap" data-i="${r._i}">${ic("search",14)}${has?"위치 변경":"지도에서 찾기"}</button></td>
    <td style="white-space:nowrap"><span class="bd ${u.r?"blue":""}">노선 ${u.r}</span> <span class="bd">명단 ${u.m}</span></td>
-   <td><div class="row" style="flex-wrap:nowrap">${has?`<a class="btn icon ghost" href="https://map.kakao.com/link/map/${encodeURIComponent(r["정류장"])},${encodeURIComponent(r["위도"])},${encodeURIComponent(r["경도"])}" target="_blank" rel="noopener" aria-label="지도에서 보기">${ic("pin",16)}</a>`:`<span class="bd amber" title="보호자 지도에 표시 안 됨">좌표 없음</span>`}<button class="btn icon ghost" style="color:var(--r600)" data-a="stDel" data-i="${r._i}" ${u.r||u.m?`disabled title="노선·명단에서 쓰는 중"`:""} aria-label="삭제">${ic("trash",16)}</button></div></td></tr>`; }).join("")}
-  </tbody></table></div></div>
-  <p class="hint">좌표는 카카오맵·네이버지도에서 장소를 찾아 위도·경도를 복사해 넣거나, 보호자 화면 관리자 모드(?admin=1)의 [지도에서 지정]을 쓰세요.</p>`;
+   <td><button class="btn icon ghost" style="color:var(--r600)" data-a="stDel" data-i="${r._i}" ${u.r||u.m?`disabled title="노선·명단에서 쓰는 중"`:""} aria-label="삭제">${ic("trash",16)}</button></td></tr>`; }).join("")||`<tr><td colspan="5"><div class="empty">정류장이 없습니다</div></td></tr>`}
+  </tbody></table></div></div>`;
+}
+/* 지도 검색으로 위치 저장: 카카오 키가 있으면 카카오 장소검색, 없으면 OpenStreetMap 주소검색 + 지도 클릭 */
+const KAKAO_LS="fctp-kakao-js-key";
+const kakaoKey=()=>{ try{ return localStorage.getItem(KAKAO_LS)||""; }catch(e){ return ""; } };
+const loadScript=src=>new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=()=>no(new Error("불러오기 실패")); document.head.appendChild(s); });
+let leafP=null, kakaoP=null, MP=null;
+function loadLeaflet(){ if(window.L) return Promise.resolve(); if(!leafP){ const l=document.createElement("link"); l.rel="stylesheet"; l.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(l); leafP=loadScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js").catch(e=>{ leafP=null; throw e; }); } return leafP; }
+function loadKakao(){ const k=kakaoKey(); if(!k) return Promise.reject(new Error("키 없음")); if(window.kakao&&kakao.maps&&kakao.maps.services) return Promise.resolve();
+  if(!kakaoP) kakaoP=Promise.race([loadScript(`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(k)}&libraries=services&autoload=false`).then(()=>new Promise(ok=>kakao.maps.load(ok))),new Promise((_,no)=>setTimeout(()=>no(new Error("시간 초과")),8000))]).catch(e=>{ kakaoP=null; throw e; });
+  return kakaoP; }
+const timeout=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("시간 초과")),ms))]);
+async function placeSearch(q){
+  if(kakaoKey()){ try{ await loadKakao(); const S=kakao.maps.services;
+      return {src:"카카오",list:await timeout(new Promise((ok,no)=>new S.Places().keywordSearch(q,(d,st)=>{ if(st===S.Status.OK) ok(d.slice(0,10).map(x=>({name:x.place_name,addr:x.road_address_name||x.address_name,lat:+x.y,lng:+x.x}))); else if(st===S.Status.ZERO_RESULT) ok([]); else no(new Error("카카오 검색 오류")); },{location:new kakao.maps.LatLng(37.655,127.08),radius:20000})),8000)}; }
+    catch(e){ MP&&(MP.kErr="카카오 검색을 쓸 수 없어 주소 검색으로 대신합니다 ("+e.message+" · 키·사이트 도메인 등록 확인)"); } }
+  const r=await timeout(fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=kr&accept-language=ko&limit=8&viewbox=126.95,37.75,127.20,37.58&q=${encodeURIComponent(q)}`),10000);
+  const j=await r.json();
+  return {src:"OpenStreetMap",list:j.map(x=>({name:x.name||String(x.display_name).split(",")[0],addr:String(x.display_name).split(",").slice(0,3).join(",").trim(),lat:+x.lat,lng:+x.lon}))};
+}
+function mapDlg(i){
+  const r=i==null?null:rows("정류장").find(x=>x._i===i);
+  MP={i,old:r?r["정류장"]:"",lat:r&&parseFloat(r["위도"])||null,lng:r&&parseFloat(r["경도"])||null,nameT:!!r,addrT:!!(r&&r["상세위치"]),res:[]};
+  openLayer(`${head(r?`‘${r["정류장"]}’ 지도 위치`:"정류장 추가","장소를 검색해 고르거나 지도를 눌러 위치를 정하세요 · 핀은 끌어서 옮길 수 있습니다")}
+  <div class="ob">
+   <form class="mp-s" id="mpF"><div class="srch">${ic("search",16)}<input class="inp" id="mpQ" placeholder="장소·주소 검색 (예: 수암초등학교)" value="${esc(r?r["정류장"]:"")}" aria-label="장소 검색"></div><button class="btn" type="submit">검색</button></form>
+   <p class="hint" id="mpSrc">${kakaoKey()?"카카오 장소검색":"주소 검색 (OpenStreetMap) · 상호·정류장 이름은 잘 안 나올 수 있어 지도를 눌러 지정하세요"} · <a href="#" data-a="mpKey">${kakaoKey()?"카카오 키 변경":"카카오 장소검색 켜기"}</a></p>
+   <div id="mpKeyBox" class="mp-key" hidden><input class="inp" type="password" id="mpKeyIn" placeholder="카카오 JavaScript 키" autocomplete="off" aria-label="카카오 JavaScript 키"><button type="button" class="btn sm" data-a="mpKeySave">저장</button><span class="hint">이 기기에만 저장 · 카카오 개발자 사이트에서 만든 <b>JavaScript 키</b> (도메인 cleecleeclee.github.io 등록 필요) · 비우고 저장하면 끔</span></div>
+   <div class="mp-res" id="mpRes" hidden></div>
+   <div class="mp-map" id="mpMap"><div class="empty">지도 불러오는 중…</div></div>
+   <div class="two"><label class="f">정류장 이름 * <small>보호자 화면 표시 · 나중에도 수정 가능</small><input class="inp" id="mpName" value="${esc(r?r["정류장"]:"")}" placeholder="예: 수암초 정문"></label><label class="f">상세위치<input class="inp" id="mpAddr" value="${esc(r?r["상세위치"]:"")}" placeholder="예: 정문 앞 횡단보도"></label></div>
+   <p class="hint" id="mpPos"></p>
+  </div><div class="of"><button class="btn out" data-a="close">취소</button><button class="btn" data-a="mpSave">${r?"위치 저장":"정류장 추가"}</button></div>`,"dlg");
+  $("#layer .dlg").classList.add("wide");
+  $("#mpF").onsubmit=e=>{ e.preventDefault(); mpSearch(); };
+  mpPosText();
+  loadLeaflet().then(()=>{ if(!MP||!$("#mpMap")) return; $("#mpMap").innerHTML="";
+    MP.map=L.map("mpMap").setView(MP.lat?[MP.lat,MP.lng]:[37.655,127.075],MP.lat?17:13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap",maxZoom:19}).addTo(MP.map);
+    if(MP.lat) mpPin(MP.lat,MP.lng,false);
+    MP.map.on("click",e=>mpPin(e.latlng.lat,e.latlng.lng,false));
+    setTimeout(()=>MP.map&&MP.map.invalidateSize(),200);
+  }).catch(()=>{ const m=$("#mpMap"); if(m) m.innerHTML=`<div class="empty">지도를 불러오지 못했습니다 · 검색 결과를 고르면 위치는 저장됩니다</div>`; });
+  if(r&&!MP.lat) setTimeout(mpSearch,80);
+}
+function mpPosText(){ const p=$("#mpPos"); if(!p||!MP) return; p.innerHTML=MP.lat?`${ic("pin",13)} 위치 지정됨 · <a href="https://map.kakao.com/link/map/${encodeURIComponent($("#mpName").value||"정류장")},${MP.lat},${MP.lng}" target="_blank" rel="noopener">카카오맵에서 확인</a>`:`<span style="color:var(--a700)">아직 위치가 없습니다 · 검색 결과를 고르거나 지도를 누르세요</span>`; }
+function mpPin(lat,lng,pan=true){
+  MP.lat=Math.round(lat*1e6)/1e6; MP.lng=Math.round(lng*1e6)/1e6;
+  if(MP.map&&window.L){ if(MP.mk) MP.mk.setLatLng([MP.lat,MP.lng]); else { MP.mk=L.marker([MP.lat,MP.lng],{draggable:true}).addTo(MP.map); MP.mk.on("dragend",()=>{ const p=MP.mk.getLatLng(); MP.lat=Math.round(p.lat*1e6)/1e6; MP.lng=Math.round(p.lng*1e6)/1e6; mpPosText(); }); }
+    if(pan) MP.map.setView([MP.lat,MP.lng],17); }
+  mpPosText();
+}
+async function mpSearch(){
+  const q=$("#mpQ").value.trim(), box=$("#mpRes"); if(!q||!box) return;
+  box.hidden=false; box.innerHTML=`<div class="hint">검색 중…</div>`; MP.kErr="";
+  try{ const {src,list}=await placeSearch(q); if(!MP||!$("#mpRes")) return; MP.res=list;
+    box.innerHTML=(MP.kErr?`<div class="hint" style="color:var(--a700)">${esc(MP.kErr)}</div>`:"")+(list.length?list.map((x,k)=>`<button type="button" class="pk-li" data-a="mpPick" data-k="${k}"><span><b>${esc(x.name)}</b><br><span class="hint">${esc(x.addr)}</span></span><span class="bd">${src==="카카오"?"카카오":"OSM"}</span></button>`).join(""):`<div class="hint">‘${esc(q)}’ 검색 결과가 없습니다 · 지도를 직접 눌러 위치를 정하세요</div>`);
+  }catch(e){ box.innerHTML=`<div class="hint" style="color:var(--r700)">검색 실패: ${esc(e.message)} · 지도를 직접 눌러 위치를 정하세요</div>`; }
+}
+function mpPick(k){
+  const x=MP.res[k]; if(!x) return; mpPin(x.lat,x.lng,true);
+  if(!MP.nameT||!$("#mpName").value.trim()) $("#mpName").value=x.name;
+  if(!MP.addrT||!$("#mpAddr").value.trim()) $("#mpAddr").value=x.addr;
+  $("#mpRes").querySelectorAll(".pk-li").forEach((b,j)=>b.classList.toggle("on",j===+k)); mpPosText();
+}
+function mpSave(){
+  const name=$("#mpName").value.trim(), addr=$("#mpAddr").value.trim();
+  if(!name){ $("#mpName").classList.add("err"); $("#mpName").focus(); return toast("정류장 이름을 입력하세요",false,true); }
+  if(MP.lat==null){ return toast("위치를 정하세요 · 검색 결과를 고르거나 지도를 누르세요",false,true); }
+  if(name!==MP.old&&M.stops[name]) return toast(`‘${name}’은 이미 있는 정류장 이름입니다`,false,true);
+  const i=MP.i, old=MP.old, lat=String(MP.lat), lng=String(MP.lng); closeLayer(); MP=null;
+  if(i==null) return mut(`‘${name}’ 정류장을 추가했습니다`,()=>{ const l=rows("정류장"); l.push({"정류장":name,"상세위치":addr,"위도":lat,"경도":lng}); setRows("정류장",l); });
+  mut(name!==old?`‘${old}’ → ‘${name}’ · 위치와 이름을 모든 탭에 반영했습니다`:`‘${name}’ 위치를 저장했습니다`,()=>{ const l=rows("정류장"), o=l.find(x=>x._i===i); o["상세위치"]=addr; o["위도"]=lat; o["경도"]=lng; if(name!==old){ o["정류장"]=name; setRows("정류장",l); renameStop(old,name); } else setRows("정류장",l); });
 }
 function renameStop(oldN, newN){
   setRows("노선",rows("노선").map(r=>r["정류장"]===oldN?{...r,"정류장":newN}:r));
@@ -1500,7 +1583,7 @@ function go(target){
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-a]"); if(!b) return;
   const a=b.dataset.a, d=b.dataset, i=d.i!==undefined&&d.i!==""?+d.i:null;
-  if(b.tagName==="A"&&a!=="routeDay"&&a!=="pkScope") return;
+  if(b.tagName==="A"&&a!=="routeDay"&&a!=="pkScope"&&a!=="mpKey") return;
   switch(a){
     case "close": closeLayer(); break;
     case "dlgOk": { const f=dlgFn; dlgFn=null; closeLayer(); f&&f(); break; }
@@ -1594,8 +1677,13 @@ document.addEventListener("click",e=>{
     case "copyDayGo": { const from=$("#cpF [name=from]").value; closeLayer(); const src=rows("노선").filter(r=>r["요일"]===from); if(!src.length) return toast(`${from}요일 노선이 없습니다`,false,true);
       mut(`${from}요일 노선을 ${A.day}요일로 복사했습니다`,()=>setRows("노선",rows("노선").filter(r=>r["요일"]!==A.day).concat(src.map(r=>({...r,"요일":A.day}))))); break; }
     /* 정류장 */
-    case "stopNew": mut(null,()=>{ const l=rows("정류장"); l.push({"정류장":"새 정류장 "+(l.length+1),"상세위치":"","위도":"","경도":""}); setRows("정류장",l); }); { const ins=document.querySelectorAll('[data-stf="정류장"]'); const x=ins[ins.length-1]; if(x){ x.focus(); x.select(); } } break;
-    case "stopAddMissing": { const ms=[...new Set(M.route.map(r=>r.place))].filter(p=>p&&!M.stops[p]); mut(`${ms.length}곳을 추가했습니다 · 좌표를 입력하세요`,()=>{ const l=rows("정류장"); ms.forEach(p=>l.push({"정류장":p,"상세위치":"","위도":"","경도":""})); setRows("정류장",l); }); break; }
+    case "stopNew": mapDlg(null); break;
+    case "stMap": mapDlg(i); break;
+    case "mpPick": mpPick(+d.k); break;
+    case "mpSave": mpSave(); break;
+    case "mpKey": e.preventDefault(); { const k=$("#mpKeyBox"); if(k){ k.hidden=!k.hidden; if(!k.hidden) $("#mpKeyIn").focus(); } } break;
+    case "mpKeySave": { const v=$("#mpKeyIn").value.trim(); try{ v?localStorage.setItem(KAKAO_LS,v):localStorage.removeItem(KAKAO_LS); }catch(err){} kakaoP=null; $("#mpKeyIn").value=""; $("#mpKeyBox").hidden=true; $("#mpSrc").firstChild.textContent=v?"카카오 장소검색 · ":"주소 검색 (OpenStreetMap) · "; toast(v?"카카오 장소검색을 켰습니다 (이 기기)":"카카오 장소검색을 껐습니다"); if($("#mpQ").value.trim()) mpSearch(); break; }
+    case "stopAddMissing": { const ms=[...new Set(M.route.map(r=>r.place))].filter(p=>p&&!M.stops[p]); mut(`${ms.length}곳을 추가했습니다 · 지도에서 찾기로 위치를 정하세요`,()=>{ const l=rows("정류장"); ms.forEach(p=>l.push({"정류장":p,"상세위치":"","위도":"","경도":""})); setRows("정류장",l); }); break; }
     case "stDel": { const r=rows("정류장").find(x=>x._i===i); mut(`‘${r["정류장"]}’을 삭제했습니다`,()=>setRows("정류장",rows("정류장").filter(x=>x._i!==i))); break; }
   }
 });
@@ -1623,6 +1711,7 @@ document.addEventListener("input",e=>{
   const t=e.target;
   if(t.id==="mq"){ A.q=t.value; render(); }
   else if(t.id==="chq"){ A.chQ=t.value; render(); }
+  else if(t.id==="mpName"||t.id==="mpAddr"){ if(MP){ MP[t.id==="mpName"?"nameT":"addrT"]=true; if(t.id==="mpName") mpPosText(); } }
   else if(t.id==="pkKq"){ const q=t.value.trim(); document.querySelectorAll("#pkKl .pk-li").forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q)); }
   else if(t.id==="pkDate"&&t.value){ const w=$("#pkWd"), x=parseDate(t.value); if(w&&x) w.textContent=WEEK[x.getDay()]+"요일"; }
   else if(t.id==="logq"){ A.logF.q=t.value; render(); }
