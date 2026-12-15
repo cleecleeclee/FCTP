@@ -2877,6 +2877,29 @@ const PWA = (()=>{
   else showView(params.get("view")||"days");
   if(savedKey){ ED.key=savedKey; try{ const j=await api({action:"read"}); edLoad(j.data); }catch(e){ ED.key=""; sessionStorage.removeItem("fctp-admin-key"); localStorage.removeItem("fctp-admin-key"); renderAdmin(); } }
 })();
+
+/* ===== 자동 새로고침: 앱을 다시 화면에 띄우면(5분 이상 지난 경우) 시트를 다시 읽음 =====
+   홈 화면 앱(특히 iPhone)은 껐다 켜도 이어서 열리기 때문에, 휴강·장소 변경이 바로 보이도록 함 */
+const AUTO_REFRESH_MS = 5*60*1000;
+let autoBusy=false;
+async function autoRefresh(force){
+  if(autoBusy || document.visibilityState!=="visible" || IS_ADMIN || ED.on) return;
+  if(document.querySelector(".ft-root")) return;               /* 따라하기 진행 중엔 건너뜀 */
+  if(!force && S.loadedAt && Date.now()-S.loadedAt.getTime() < AUTO_REFRESH_MS) return;
+  autoBusy=true;
+  try{
+    const dayBefore = S.loadedAt ? S.loadedAt.toDateString() : "";
+    const y=scrollY;
+    await loadData();
+    if(dayBefore && dayBefore!==new Date().toDateString()) initDate();   /* 날짜가 바뀌었으면 오늘로 */
+    renderStatus(); renderAll();
+    scrollTo(0,y);
+  }catch(e){} finally{ autoBusy=false; }
+}
+document.addEventListener("visibilitychange",()=>autoRefresh(false));
+addEventListener("pageshow",e=>{ if(e.persisted) autoRefresh(false); });
+addEventListener("online",()=>autoRefresh(true));
+setInterval(()=>autoRefresh(false), 60*1000);   /* 켜 둔 채로 있어도 5분마다 갱신 */
 </script>
 <script src="tour.js"></script>
 <script>
