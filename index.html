@@ -1590,10 +1590,16 @@ const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n)
 /* ===== 네비게이션 ===== */
 document.querySelectorAll(".nav-btn[data-view]").forEach(btn=>btn.addEventListener("click",()=>{ showView(btn.dataset.view); $("sidebar").classList.remove("open"); }));
 const VIEW_TITLE={days:"픽업 시간표",schedule:"월간 스케줄",kids:"아이별 스케줄",map:"노선별 보기",info:"유니폼과 회비",admin:"관리자",stops:"정류장별 정리"};
-let lastCalView="days";
-function showView(v){
+let lastCalView="days", kidMemory=null;
+const isCal=v=>v==="days"||v==="schedule";
+function showView(v, keepKid){
   if(v==="calendar") v=lastCalView;
   if(v==="stops" && !IS_ADMIN) v="days";
+  /* 아이별·노선별에서 고른 아이는 캘린더로 돌아오면 비움 (그 화면으로 다시 가면 복원) */
+  if(!keepKid && isCal(v) && currentView && !isCal(currentView) && currentKid){
+    kidMemory=currentKid; currentKid=null; $("kidSearch").value="";
+    try{ const u=new URL(location.href); u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){}
+  } else if((v==="kids"||v==="map") && !currentKid && kidMemory){ currentKid=kidMemory; $("kidSearch").value=kidMemory; }
   const swapped=(currentView==="days"&&v==="schedule")||(currentView==="schedule"&&v==="days");
   if(v==="days"||v==="schedule") lastCalView=v;
   currentView=v;
@@ -1774,7 +1780,7 @@ function renderKidToday(){
     <div class="kt-act"><button class="btn" onclick="showView('kids')">주간 일정 보기</button><button class="btn" onclick="copyKidLink(this)">우리 아이 링크 복사</button></div>
   </div>`;
 }
-function clearKid(){ currentKid=null; try{ localStorage.removeItem("fctp-kid"); }catch(e){} $("kidSearch").value=""; try{ const u=new URL(location.href); u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){} renderAll(); }
+function clearKid(){ currentKid=null; kidMemory=null; try{ localStorage.removeItem("fctp-kid"); }catch(e){} $("kidSearch").value=""; try{ const u=new URL(location.href); u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){} renderAll(); }
 
 /* ===== 날짜별 ===== */
 /* 보호자 화면: 확인 필요(?)는 관리자 전용, 변경 메모는 선택한 아이에게만 */
@@ -1879,7 +1885,7 @@ function renderKidGrid(){
   g.querySelectorAll(".kid-btn").forEach(b=>b.onclick=()=>selectKid(b.dataset.kid));
 }
 function selectKid(n){ currentKid=n; try{ localStorage.setItem("fctp-kid",n); }catch(e){} $("kidSearch").value=n; renderWeekbar(); renderKidGrid(); renderKidDetail(); try{ const u=new URL(location.href); u.searchParams.set("kid",n); history.replaceState(null,"",u); }catch(e){} }
-function goKid(n){ currentKid=n; try{ localStorage.setItem("fctp-kid",n); }catch(e){} $("kidSearch").value=n; closeSuggest(); showView("days"); window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
+function goKid(n){ currentKid=n; try{ localStorage.setItem("fctp-kid",n); }catch(e){} $("kidSearch").value=n; closeSuggest(); showView("days",true); window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
 function renderKidDetail(){
   const n=currentKid; if(!n){ $("kidDetail").innerHTML=`<div class="empty"><b>아이를 선택하세요</b>상단 검색창에 이름을 입력하거나 위 목록에서 선택합니다.</div>`; return; }
   const kid=S.roster.find(k=>k.name===n)||{};
