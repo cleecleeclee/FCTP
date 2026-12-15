@@ -421,6 +421,17 @@ body.sk .ev-kv dt { color: var(--color-muted); } body.sk .ev-kv dd { margin: 0; 
 body.sk .ev-month { display: grid; gap: 6px; margin-top: var(--space-sm); }
 body.sk .ev-row { display: flex; align-items: center; gap: var(--space-xs); width: 100%; padding: 10px 12px; background: #fff; border: 1px solid var(--color-rule); border-radius: 10px; text-align: left; cursor: pointer; font: inherit; color: var(--color-ink); }
 body.sk .ev-row:hover { background: var(--color-paper-2); }
+body.sk .ev-grp { background: #fff; border: 1px solid var(--color-rule); border-radius: 10px; overflow: hidden; }
+body.sk .ev-grp .ev-grp-h { border: 0; border-radius: 0; }
+body.sk .ev-n { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--color-muted); background: var(--color-paper-2); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+body.sk .ev-grp-b { padding: 0 12px 12px; display: grid; gap: 8px; }
+body.sk .ev-grp-s { font-size: var(--text-sm); color: var(--color-muted); }
+body.sk .ev-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+body.sk .ev-chip { display: inline-flex; align-items: baseline; gap: 2px; min-width: 52px; justify-content: center; padding: 5px 8px; border: 1px solid var(--color-rule); border-radius: 8px; background: #fff; font: 600 13px/1.2 inherit; color: var(--color-ink); cursor: pointer; }
+body.sk .ev-chip small { font-size: 11px; font-weight: 500; color: var(--color-muted); }
+body.sk .ev-chip.past { color: #94a3b8; background: var(--color-paper-2); }
+body.sk .ev-chip.on { border-color: var(--cal-accent, #db2777); background: var(--cal-accent, #db2777); color: #fff; }
+body.sk .ev-chip.on small { color: #fff; }
 body.sk .ev-d { min-width: 74px; font-size: var(--text-sm); color: var(--color-muted); }
 body.sk .ev-t { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px){ body.sk .evt { font-size: 10px; padding: 0 3px; } }
@@ -1711,6 +1722,18 @@ function schedCell(d, inMonth){
   const tags=list.slice(0,2).map(e=>`<span class="evt ${EV_CLS[e.type]||"event"}">${esc(e.title)}</span>`).join("")+(list.length>2?`<span class="evt more">+${list.length-2}</span>`:"");
   return `<button class="${cls.join(" ")}" onclick="pickDate('${k}')"${k===sel?' aria-current="date"':""}><span class="visually-hidden">${d.getMonth()+1}월 </span><b>${d.getDate()}</b>${mine?'<i class="evt-dot" title="우리 아이 참가"></i>':""}<span class="visually-hidden">일${list.length?`, 일정 ${list.length}건`:""}</span><span class="evts">${tags}</span></button>`;
 }
+/* 같은 일정(유형·제목·시간·장소 동일)이 여러 날에 걸치면 한 묶음으로 */
+const evKey=e=>[e.src||"ev",e.type,e.title,e.start,e.place].join("|");
+function evSeries(e){ if((e.src||"ev")!=="ev") return [e.date]; const k=evKey({...e,src:"ev"}); return (S.events||[]).filter(x=>evKey({...x,src:"ev"})===k).map(x=>x.date).sort((a,b)=>a-b); }
+function seriesText(dates){
+  if(dates.length<2) return "";
+  const wds=[...new Set(dates.map(d=>d.getDay()))].sort((a,b)=>((a+6)%7)-((b+6)%7));
+  const f=dates[0], l=dates[dates.length-1], have=new Set(dates.map(ymd)), miss=[];
+  for(let d=new Date(f); d<=l; d=addDays(d,1)) if(wds.includes(d.getDay())&&!have.has(ymd(d))) miss.push(d);
+  if(miss.length>3) return "";
+  const wdTxt=wds.join()==="1,2,3,4,5"?"평일":wds.join()==="1,2,3,4,5,6,0"?"매일":"매주 "+wds.map(w=>WEEK[w]).join("·");
+  return `${wdTxt}${miss.length?` (${miss.map(md).join(", ")} 제외)`:""}`;
+}
 function evCard(e){
   const range=e.end>e.date?`${mdw(e.date)} ~ ${mdw(e.end)}`:mdw(e.date);
   const time=e.start?`${esc(e.start)}${e.endT?" ~ "+esc(e.endT):""}`:"";
@@ -1723,6 +1746,8 @@ function evCard(e){
   if(e.memo) rows.push(["안내",esc(e.memo)]);
   const n=e.people?e.people.length:0, mine=currentKid&&n&&e.people.includes(currentKid);
   if(n) rows.push(["참가",`${n}명${mine?` <span class="badge green">${esc(currentKid)} 참가</span>`:""}`]);
+  const ser=evSeries(e);
+  if(ser.length>1){ const i=ser.findIndex(d=>ymd(d)===ymd(e.date)); rows.unshift(["기간",`${mdw(ser[0])} ~ ${mdw(ser[ser.length-1])} · ${seriesText(ser)||"총"} ${ser.length}회${i>=0?` <span class="badge">${i+1}회차</span>`:""}`]); }
   return `<div class="ev-card ${EV_CLS[e.type]||"event"}"><div class="ev-top"><span class="evt ${EV_CLS[e.type]||"event"}">${esc(e.type)}</span><span class="ev-date">${range}</span></div>
     <div class="ev-title">${esc(e.title)}</div>${rows.length?`<dl class="ev-kv">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`:""}</div>`;
 }
@@ -1731,10 +1756,20 @@ function renderSchedule(){
   $("schedTitle").textContent=`${selDate.getMonth()+1}월 ${selDate.getDate()}일 (${WEEK[selDate.getDay()]}) 일정`;
   $("schedDay").innerHTML=day.length?`<div class="ev-list">${day.map(evCard).join("")}</div>`:`<div class="empty"><b>등록된 일정 없음</b>이 날은 대회·행사·휴강 일정이 없습니다. 픽업 시간은 ‘픽업 시간표’ 탭에서 확인하세요.</div>`;
   const y=selDate.getFullYear(), m=selDate.getMonth(), first=new Date(y,m,1), last=new Date(y,m+1,0);
-  const seen=new Set(), items=[];
-  for(let d=new Date(first); d<=last; d=addDays(d,1)) schedOn(d).forEach(e=>{ const key=e.src+e.type+e.title+ymd(e.date); if(seen.has(key)) return; seen.add(key); items.push({...e,show:e.date<first?first:e.date}); });
+  const seen=new Set(), items=[], groups=new Map();
+  for(let d=new Date(first); d<=last; d=addDays(d,1)) schedOn(d).forEach(e=>{ const key=e.src+e.type+e.title+ymd(e.date); if(seen.has(key)) return; seen.add(key);
+    const it={...e,show:e.date<first?first:e.date}; const gk=evKey(e);
+    if(groups.has(gk)) groups.get(gk).dates.push(it); else { const g={...it,dates:[it]}; groups.set(gk,g); items.push(g); } });
+  const sel=ymd(selDate), td=todayKey();
+  const rowHTML=g=>{ const mine=currentKid&&g.people&&g.people.includes(currentKid)?'<span class="badge green">참가</span>':"";
+    const cls=EV_CLS[g.type]||"event";
+    if(g.dates.length===1){ const rng=g.end>g.date?`${mdw(g.show)} ~ ${mdw(g.end)}`:mdw(g.show);
+      return `<button class="ev-row" onclick="pickDate('${ymd(g.show)}')"><span class="ev-d">${rng}</span><span class="evt ${cls}">${esc(g.type)}</span><span class="ev-t">${esc(g.title)}</span>${mine}</button>`; }
+    const ds=g.dates.map(x=>x.date), txt=seriesText(ds), next=ds.find(d=>ymd(d)>=td)||ds[0];
+    return `<div class="ev-grp ${cls}"><button class="ev-row ev-grp-h" onclick="pickDate('${ymd(next)}')"><span class="ev-d">${md(ds[0])}~${md(ds[ds.length-1])}</span><span class="evt ${cls}">${esc(g.type)}</span><span class="ev-t">${esc(g.title)}</span><span class="ev-n">${ds.length}회</span>${mine}</button>
+      <div class="ev-grp-b"><span class="ev-grp-s">${txt?esc(txt)+" · ":""}${g.start?esc(g.start)+" · ":""}${esc(g.place||"")}</span><div class="ev-chips">${ds.map(d=>`<button class="ev-chip${ymd(d)===sel?" on":""}${ymd(d)<td?" past":""}" onclick="pickDate('${ymd(d)}')">${md(d)}<small>${WEEK[d.getDay()]}</small></button>`).join("")}</div></div></div>`; };
   $("schedMonth").innerHTML=`<div class="session-title" style="margin-top:28px"><span class="sn">${m+1}월 전체 일정</span><span class="sr">${items.length}건</span></div>`+
-    (items.length?`<div class="ev-month">${items.map(e=>`<button class="ev-row" onclick="pickDate('${ymd(e.show)}')"><span class="ev-d">${mdw(e.show)}</span><span class="evt ${EV_CLS[e.type]||"event"}">${esc(e.type)}</span><span class="ev-t">${esc(e.title)}</span>${currentKid&&e.people&&e.people.includes(currentKid)?'<span class="badge green">참가</span>':""}</button>`).join("")}</div>`
+    (items.length?`<div class="ev-month">${items.map(rowHTML).join("")}</div>`
     :`<div class="empty"><b>이번 달 일정 없음</b>코치가 관리자 콘솔에서 일정을 등록하면 여기에 나옵니다.</div>`);
 }
 
