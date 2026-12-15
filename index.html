@@ -358,9 +358,24 @@ body.sk .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1f
 body.sk .cal-dow { padding: var(--space-2xs) 0; text-align: center; font: 500 var(--text-xs)/1.4 var(--font-body); color: var(--color-muted); border-right: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
 body.sk .cal-dow.we { color: var(--color-ink-2); }
 /* 달력 탭: 픽업 시간표 | 월간 스케줄 */
-body.sk .cal-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: var(--space-sm); background: var(--color-paper-2); border-radius: 10px; }
-body.sk .cal-tabs button { min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: var(--color-muted); font: 600 var(--text-sm)/1 var(--font-kr); cursor: pointer; }
-body.sk .cal-tabs button[aria-selected="true"] { background: #fff; color: var(--color-ink); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+body.sk #weekbar { --cal-accent: #1f55e6; --cal-soft: #eef3ff; }
+body.sk #weekbar.mode-sched { --cal-accent: #db2777; --cal-soft: #fdf0f6; }
+body.sk .cal-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; margin-bottom: var(--space-md); background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 14px; }
+body.sk .cal-tabs button { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 6px 10px; border: 0; border-radius: 10px; background: transparent; color: #64748b; font: 600 var(--text-sm)/1.2 var(--font-kr); text-align: left; cursor: pointer; transition: background-color .2s, color .2s, box-shadow .2s, transform .1s; }
+body.sk .cal-tabs button:hover:not([aria-selected="true"]) { background: #fff; color: #0f172a; }
+body.sk .cal-tabs button:active { transform: scale(.98); }
+body.sk .cal-tabs button svg { width: 22px; height: 22px; flex-shrink: 0; }
+body.sk .cal-tabs button span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.sk .cal-tabs button b { font-size: 15px; font-weight: 700; }
+body.sk .cal-tabs button small { font-size: 11px; font-weight: 500; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.sk .cal-tabs button[aria-selected="true"] { background: var(--cal-accent); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--cal-accent) 35%, transparent); cursor: default; }
+body.sk .cal-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 50%; bottom: -13px; width: 12px; height: 12px; background: var(--cal-accent); transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+body.sk #weekbar .cal-grid { border-top: 3px solid var(--cal-accent); }
+body.sk #weekbar .cal-dow, body.sk #weekbar .cal-grid > .dow { background: var(--cal-soft); }
+body.sk #weekbar .cal-title { color: var(--cal-accent); }
+@keyframes calSwap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+body.sk .cal-swap .cal-grid, body.sk .view.cal-swap { animation: calSwap .28s cubic-bezier(.2,.7,.3,1); }
+@media (max-width: 640px){ body.sk .cal-tabs button { min-height: 52px; gap: 8px; } body.sk .cal-tabs button small { font-size: 10px; } }
 body.sk .evts { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; }
 body.sk .evt { display: inline-block; max-width: 100%; padding: 1px 6px; border-radius: 4px; font: 600 11px/1.5 var(--font-kr); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #eef2ff; color: #3730a3; }
 body.sk .evt.match { background: #fce7f3; color: #be185d; }
@@ -884,13 +899,9 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
       <h1>태풍축구클럽<span>스케줄 및 픽업 안내</span></h1>
     </div>
     <div class="nav-label">보기</div>
-    <button class="nav-btn active" data-view="days">
+    <button class="nav-btn active" data-view="calendar">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      날짜별 시간표
-    </button>
-    <button class="nav-btn" data-view="schedule">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
-      월간 스케줄
+      캘린더
     </button>
     <button class="nav-btn" data-view="kids">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -932,7 +943,7 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
       사용 안내
     </a>
     <div class="sidebar-foot">
-      픽업·수업 문의는 <strong>개인톡</strong>으로 부탁드립니다.
+      픽업·수업 문의는 <strong>감독님 개인톡</strong>으로 부탁드립니다.
     </div>
   </aside>
 
@@ -1045,7 +1056,7 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
             <button class="copy-btn" onclick="copyAccount(this)">계좌 복사</button>
           </div>
           <h3 class="info-sub">기타</h3>
-          <div class="notice-li">픽업 및 수업 관련 문의는 개인톡으로 부탁드립니다.</div>
+          <div class="notice-li">픽업 및 수업 관련 문의는 감독님 개인톡으로 부탁드립니다.</div>
           <div class="notice-li">점선 테두리 이름( ? )은 그날 확인이 필요한 인원, 검은 바탕 이름은 그날만 변경된 인원입니다.</div>
         </div>
       </div>
@@ -1158,94 +1169,94 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
 <!-- 내장 예시 데이터: 구글시트 미연결/연결 실패 시 사용. sheet-template/*.csv 와 동일 (실제 편성은 시트에서) -->
 <script type="text/csv" id="csv-stops">
 정류장,상세위치,위도,경도
-도깨비시장 입구신호등,,,
-현무검도,,,
-수암초 정문,,37.648,127.0817
+도깨비시장 입구신호등,,37.62186,127.07405
+현무검도,,37.62356,127.08138
 불암주유소,,37.6514,127.0772
-어린이도서관,,,
-상계주공9단지상가,,,
-수암초,,37.648,127.0817
+어린이도서관,,37.65730,127.07660
 중계역,,37.6445,127.0642
-삿갓봉사거리,,37.641,127.073
-상계동 성당,,,
+삿갓봉사거리,,37.6410,127.0730
+상계동 성당,,37.65560,127.07010
 은행사거리 버스정류장,,37.6447,127.0729
 불암고등학교,,37.6485,127.0802
-현무 검도관,,,
-육사유치원,,,
+육사유치원,,37.62419,127.09913
 공릉역1번출구,,37.6256,127.0727
 중계역 2번출구,,37.6447,127.0646
-수암초등학교,,37.648,127.0817
-중계역 4번출구 롯데동물병원,,,
-공릉 스타벅스,,,
-상계주공9단지 상가,,,
-도깨비시장,,,
+수암초등학교,,37.6480,127.0817
+중계역 4번출구 롯데동물병원,,37.64403,127.06441
+공릉 스타벅스,,37.62636,127.07231
+상계주공9단지 상가,,37.66115,127.06082
+도깨비시장,,37.62252,127.07607
+상계점,서울특별시 노원구 덕릉로 805 당고개스포츠클럽 2층,37.66931,127.08017
+별내점,경기도 남양주시 덕송2로6번길 16-71 옥상층,37.66555,127.11624
+불암고 정문,,37.6485,127.0802
 </script>
 <script type="text/csv" id="csv-route">
 요일,회차,시간,정류장,차량,훈련장소,안내
-월,오후 픽업,15:10,도깨비시장 입구신호등,,상계근린공원,
-월,오후 픽업,15:15,현무검도,,상계근린공원,
-월,오후 픽업,15:20,수암초 정문,,상계근린공원,
-월,오후 픽업,15:25,불암주유소,,상계근린공원,
-월,오후 픽업,15:30,어린이도서관,,상계근린공원,
-월,오후 픽업,15:40,상계주공9단지상가,,상계근린공원,
-화,오후 픽업,15:10,수암초,,태풍풋살장 별내점,
-화,오후 픽업,15:15,어린이도서관,,태풍풋살장 별내점,
+월,1호차,15:35,상계주공9단지 상가,,태풍풋살장 별내점,
+월,1호차,15:45,중계역 2번출구,,태풍풋살장 별내점,
+월,1호차,15:50,삿갓봉사거리,,태풍풋살장 별내점,
+월,2호차,15:25,은행사거리 버스정류장,,태풍풋살장 별내점,
+월,2호차,15:30,불암고 정문,,태풍풋살장 별내점,
+월,2호차,15:40,현무검도,,태풍풋살장 별내점,
+화,팀레슨,15:10,수암초등학교,,태풍풋살장 별내점,
+화,팀레슨,15:15,어린이도서관,,태풍풋살장 별내점,
 화,저녁 픽업,17:15,도깨비시장 입구신호등,,태풍풋살장 별내점,
 화,저녁 픽업,17:25,중계역,,태풍풋살장 별내점,
 화,저녁 픽업,17:35,불암주유소,,태풍풋살장 별내점,
 화,저녁 픽업,17:40,삿갓봉사거리,,태풍풋살장 별내점,
 화,저녁 픽업,17:45,상계동 성당,,태풍풋살장 별내점,
 수,1호차,15:25,은행사거리 버스정류장,,태풍풋살장 별내점,
-수,1호차,15:30,불암고등학교,,태풍풋살장 별내점,
-수,1호차,15:35,현무 검도관,,태풍풋살장 별내점,
-수,1호차,15:40,육사유치원,,태풍풋살장 별내점,
+수,1호차,15:30,불암고 정문,,태풍풋살장 별내점,
+수,1호차,15:35,현무검도,,태풍풋살장 별내점,
 수,2호차,15:20,공릉역1번출구,,태풍풋살장 별내점,
 수,2호차,15:30,중계역 2번출구,,태풍풋살장 별내점,
 수,2호차,15:35,삿갓봉사거리,,태풍풋살장 별내점,
-목,오후 픽업,14:45,수암초등학교,,태풍풋살장 별내점,
-목,저녁 픽업,16:35,중계역 4번출구 롯데동물병원,,태풍풋살장 별내점,
-목,저녁 픽업,16:50,공릉 스타벅스,,태풍풋살장 별내점,
-목,저녁 픽업,17:35,불암주유소,,태풍풋살장 별내점,
-목,저녁 픽업,17:43,어린이도서관,,태풍풋살장 별내점,
-금,오후 픽업,15:10,도깨비시장 입구신호등,,상계근린공원,
-금,오후 픽업,15:15,현무검도,,상계근린공원,
-금,오후 픽업,15:25,수암초등학교,,상계근린공원,
-금,오후 픽업,15:30,은행사거리 버스정류장,,상계근린공원,
-금,오후 픽업,15:35,어린이도서관,,상계근린공원,
-금,오후 픽업,15:45,상계주공9단지 상가,,상계근린공원,
+목,팀레슨,14:45,수암초등학교,,태풍풋살장 별내점,
+목,1호차,16:35,중계역 4번출구 롯데동물병원,,태풍풋살장 별내점,
+목,1호차,16:50,공릉 스타벅스,,태풍풋살장 별내점,
+목,2호차,17:35,불암주유소,,태풍풋살장 별내점,
+목,2호차,17:43,어린이도서관,,태풍풋살장 별내점,
+금,1호차,15:35,상계주공9단지 상가,,태풍풋살장 별내점,
+금,1호차,15:45,중계역 2번출구,,태풍풋살장 별내점,
+금,1호차,15:50,삿갓봉사거리,,태풍풋살장 별내점,
+금,2호차,15:25,은행사거리 버스정류장,,태풍풋살장 별내점,
+금,2호차,15:30,불암고 정문,,태풍풋살장 별내점,
+금,2호차,15:40,현무검도,,태풍풋살장 별내점,
 토,주말 픽업,13:20,도깨비시장,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
-토,주말 픽업,13:35,불암주유소,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
-토,주말 픽업,13:40,어린이도서관,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
+토,주말 픽업,13:30,중계역 2번출구,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
+토,주말 픽업,13:40,불암주유소,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
+토,주말 픽업,13:45,어린이도서관,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
 일,주말 픽업,14:20,도깨비시장,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
+일,주말 픽업,14:30,중계역 2번출구,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
 일,주말 픽업,14:35,불암주유소,,,주말 픽업 시간은 상황에 따라 변동될 수 있음
 </script>
 <script type="text/csv" id="csv-roster">
 이름,월,화,수,목,금,토,일,상태,등록일,수정일,메모
-김민수,,개인,,개인,,,,재원,,,
-김민찬,현무검도,,현무 검도관,,현무검도,,,재원,,,
-김시윤,,개인,,개인,,,,재원,,,
-김유준,상계주공9단지상가,,,,상계주공9단지 상가,,,재원,,,
-김재준,수암초 정문 / 저녁운동,수암초,불암고등학교 / 저녁운동,수암초등학교,수암초등학교 / 저녁운동,개인,,재원,,,
-김주원,,개인,,개인,,,,재원,,,
-김주호,,개인,,개인,,,,재원,,,
-박시우,현무검도,,육사유치원,,현무검도,,,재원,,,
-박지율,어린이도서관 / 저녁운동,삿갓봉사거리,삿갓봉사거리 / 저녁운동,어린이도서관,어린이도서관,어린이도서관,,재원,,,
-박한빈,개인 / 저녁운동,중계역,중계역 2번출구 / 저녁운동,중계역 4번출구 롯데동물병원,개인 / 저녁운동,,,재원,,,
-서민재,수암초 정문,불암주유소,불암고등학교,불암주유소,수암초등학교,,,재원,,,
-서민준,수암초 정문,,불암고등학교,,수암초등학교,,,재원,,,
-성윤하,,상계동 성당,,어린이도서관,,,,재원,,,
-손동권,어린이도서관 / 저녁운동,어린이도서관,삿갓봉사거리 / 저녁운동,개인@오후 픽업,어린이도서관 / 저녁운동,개인,개인,재원,,,
-신준서,,도깨비시장 입구신호등,,공릉 스타벅스,도깨비시장 입구신호등 / 저녁운동,도깨비시장,도깨비시장,재원,,,
-윤권비,저녁운동,개인,개인,개인,저녁운동,,,재원,,,
-윤한비,저녁운동,개인,개인,개인,저녁운동,,,재원,,,
-이로운,,개인,,개인,,,,재원,,,
-이승현,도깨비시장 입구신호등 / 저녁운동,도깨비시장 입구신호등,공릉역1번출구 / 저녁운동,공릉 스타벅스,,도깨비시장,도깨비시장,재원,,,
-이은기,수암초 정문 / 저녁운동,불암주유소,불암고등학교 / 저녁운동,불암주유소,수암초등학교 / 저녁운동,불암주유소,불암주유소,재원,,,
-임시윤,,개인,,개인,,,,재원,,,
-정원준,,개인,,개인,,,,재원,,,
-채우진,불암주유소 / 저녁운동,삿갓봉사거리,은행사거리 버스정류장 / 저녁운동,어린이도서관,은행사거리 버스정류장 / 저녁운동,,,재원,,,
-한기준,불암주유소,,은행사거리 버스정류장,,은행사거리 버스정류장,불암주유소,불암주유소,재원,,,
-한자운,수암초 정문 / 저녁운동,수암초,불암고등학교 / 저녁운동,수암초등학교,수암초등학교 / 저녁운동,개인,개인,재원,,,
+김민수,,개인,,개인,,,,재원,,2026-12-15,
+김민찬,현무검도,,현무검도,,현무검도,,,재원,,2026-12-15,
+김시윤,,개인,,개인,,,,재원,,2026-12-15,
+김유준,상계주공9단지 상가,,,,상계주공9단지 상가,,,재원,,2026-12-15,
+김재준,불암고 정문 / 저녁운동,수암초등학교,불암고 정문 / 저녁운동,수암초등학교,불암고 정문 / 저녁운동,개인,개인,재원,,2026-12-15,
+김주원,,,,,,,,재원,,,
+김주호,,개인,,개인,,,,재원,,2026-12-15,
+박시우,,,,,,,,재원,,,
+박지율,삿갓봉사거리 / 저녁운동,삿갓봉사거리,삿갓봉사거리 / 저녁운동,어린이도서관,삿갓봉사거리,어린이도서관,,재원,,2026-12-15,
+박한빈,중계역 2번출구 / 저녁운동,중계역,중계역 2번출구 / 저녁운동,중계역 4번출구 롯데동물병원,중계역 2번출구 / 저녁운동,중계역 2번출구,중계역 2번출구,재원,,2026-12-15,
+서민재,불암고 정문,불암주유소,불암고 정문,불암주유소,불암고 정문,,,재원,,2026-12-15,
+서민준,불암고 정문,,불암고 정문,,불암고 정문,,,재원,,2026-12-15,
+성윤하,,상계동 성당,,어린이도서관,,,,재원,,2026-12-15,
+손동권,삿갓봉사거리 / 저녁운동,어린이도서관,삿갓봉사거리 / 저녁운동,개인@팀레슨,삿갓봉사거리 / 저녁운동,개인,개인,재원,,2026-12-15,
+신준서,,도깨비시장 입구신호등,,공릉 스타벅스,현무검도 / 저녁운동,도깨비시장,도깨비시장,재원,,2026-12-15,
+윤권비,개인 / 저녁운동,개인,개인 / 저녁운동,개인,개인 / 저녁운동,,,재원,,2026-12-15,
+윤한비,개인 / 저녁운동,개인,개인 / 저녁운동,개인,개인 / 저녁운동,,,재원,,2026-12-15,
+이로운,,개인,개인,,,,,재원,,2026-12-15,
+이승현,현무검도 / 저녁운동,도깨비시장 입구신호등,공릉역1번출구 / 저녁운동,공릉 스타벅스,,도깨비시장,도깨비시장,재원,,2026-12-15,
+이은기,불암고 정문 / 저녁운동,불암주유소,불암고 정문 / 저녁운동,불암주유소,불암고 정문 / 저녁운동,개인,개인,재원,,2026-12-15,
+임시윤,,개인,,개인,,,,재원,,2026-12-15,
+정원준,,개인,,개인,,,,재원,,2026-12-15,
+채우진,은행사거리 버스정류장 / 저녁운동,삿갓봉사거리,은행사거리 버스정류장 / 저녁운동,어린이도서관,은행사거리 버스정류장 / 저녁운동,,,재원,,2026-12-15,
+한기준,은행사거리 버스정류장,,은행사거리 버스정류장,,은행사거리 버스정류장,불암주유소,불암주유소,재원,,2026-12-15,
+한자운,불암고 정문 / 저녁운동,수암초등학교,불암고 정문 / 저녁운동,수암초등학교,불암고 정문 / 저녁운동,개인,개인,재원,,2026-12-15,
 </script>
 <script type="text/csv" id="csv-changes">
 시작일,종료일,이름,유형,회차,정류장,시간,메모
@@ -1486,7 +1497,8 @@ function computeDay(date){
   });
   if(res.cancelled) entries=[];
 
-  const order=[...S.sessionOrder];
+  /* 회차 순서: 그 요일 노선 탭에 적힌 순서 그대로 */
+  const order=[]; S.route.forEach(r=>{ if(r.day===wd && !order.includes(r.session)) order.push(r.session); }); S.sessionOrder.forEach(x=>{ if(!order.includes(x)) order.push(x); });
   entries.forEach(e=>{ if(isRide(e) && !order.includes(e.session)) order.push(e.session); });
   order.forEach(sn=>{
     const list=entries.filter(e=>isRide(e) && e.session===sn);
@@ -1577,19 +1589,26 @@ const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n)
 
 /* ===== 네비게이션 ===== */
 document.querySelectorAll(".nav-btn[data-view]").forEach(btn=>btn.addEventListener("click",()=>{ showView(btn.dataset.view); $("sidebar").classList.remove("open"); }));
-const VIEW_TITLE={days:"날짜별 시간표",schedule:"월간 스케줄",kids:"아이별 스케줄",map:"노선별 보기",info:"유니폼과 회비",admin:"관리자",stops:"정류장별 정리"};
+const VIEW_TITLE={days:"픽업 시간표",schedule:"월간 스케줄",kids:"아이별 스케줄",map:"노선별 보기",info:"유니폼과 회비",admin:"관리자",stops:"정류장별 정리"};
+let lastCalView="days";
 function showView(v){
+  if(v==="calendar") v=lastCalView;
   if(v==="stops" && !IS_ADMIN) v="days";
+  const swapped=(currentView==="days"&&v==="schedule")||(currentView==="schedule"&&v==="days");
+  if(v==="days"||v==="schedule") lastCalView=v;
   currentView=v;
   if(v==="days"||v==="kids"||v==="map") lastPickView=v;
   { const t=document.querySelector(".mtop .mtitle"); if(t) t.textContent=VIEW_TITLE[v]||"태풍FC"; }
   document.body.classList.add("sk");
-  document.querySelectorAll(".nav-btn").forEach(b=>{ b.classList.toggle("active",b.dataset.view===v); if(b.dataset.view===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll(".nav-btn").forEach(b=>{ const on=b.dataset.view===v||(b.dataset.view==="calendar"&&(v==="days"||v==="schedule")); b.classList.toggle("active",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   try{ const u=new URL(location.href); if(v==="days") u.searchParams.delete("view"); else u.searchParams.set("view",v); if(currentKid&&(v==="kids"||v==="days")) u.searchParams.set("kid",currentKid); else u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){}
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
   $("weekbar").style.display = (v==="info"||v==="admin") ? "none" : "";
   renderWeekbar();
   renderCurrent();
+  if(swapped && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    [$("weekbar"), $("view-"+v)].forEach(el=>{ if(!el) return; el.classList.remove("cal-swap"); void el.offsetWidth; el.classList.add("cal-swap"); });
+  }
 }
 document.addEventListener("click",e=>{
   const k=e.target.closest("[data-kid]");
@@ -1687,8 +1706,9 @@ function renderWeekbar(){
   }
   const unit=calMode==="month"?"달":"주";
   const isNow = calMode==="month" ? (sel.getMonth()===new Date().getMonth()&&sel.getFullYear()===new Date().getFullYear()) : mondayOf(sel).getTime()===mondayOf(new Date()).getTime();
-  wk.innerHTML=`<div class="cal-tabs" role="tablist" aria-label="달력 내용">
-      <button role="tab" aria-selected="${!isSched}" onclick="showView(lastPickView)">픽업 시간표</button><button role="tab" aria-selected="${isSched}" onclick="showView('schedule')">월간 스케줄</button>
+  wk.className=isSched?"mode-sched":"mode-pick";
+  wk.innerHTML=`<div class="cal-tabs" role="tablist" aria-label="캘린더 보기 선택">
+      <button role="tab" class="t-pick" aria-selected="${!isSched}" onclick="${isSched?"showView('days')":""}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="11" rx="2"/><path d="M3 11h18M7 17v2M17 17v2"/></svg><span><b>픽업 시간표</b><small>버스 탑승 시간·정류장</small></span></button><button role="tab" class="t-sched" aria-selected="${isSched}" onclick="${isSched?"":"showView('schedule')"}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span><b>월간 스케줄</b><small>대회·행사·휴강</small></span></button>
     </div>
     <div class="cal-head">
       <button class="wk-arrow" onclick="moveCal(-1)" aria-label="이전 ${unit}">‹</button>
@@ -1738,7 +1758,7 @@ function renderKidToday(){
       </div></div>`;
     }
     else if(it.type==="self") rows+=`<div class="kt-row"><div class="kt-time sm">개인</div><div class="kt-body"><div class="kt-place">개인픽업</div>${it.e.changed?`<div class="kt-sub">${esc(it.e.memo)}</div>`:""}</div></div>`;
-    else if(it.type==="evening") rows+=`<div class="kt-row"><div class="kt-time sm">저녁</div><div class="kt-body"><div class="kt-place">저녁운동</div></div></div>`;
+    else if(it.type==="evening") rows+=`<div class="kt-row"><div class="kt-time sm">저녁</div><div class="kt-body"><div class="kt-place">저녁 팀레슨</div></div></div>`;
     else if(it.type==="absent") rows+=`<div class="kt-row"><div class="kt-time sm">결석</div><div class="kt-body"><div class="kt-place">결석</div>${it.memo?`<div class="kt-sub">${esc(it.memo)}</div>`:""}</div></div>`;
     else if(it.type==="cancel") rows+=`<div class="kt-row"><div class="kt-time sm">휴강</div><div class="kt-body"><div class="kt-place">휴강</div>${it.memo?`<div class="kt-sub">${esc(it.memo)}</div>`:""}</div></div>`;
     else if(it.type==="pending") rows+=`<div class="kt-row empty-row"><div class="kt-body"><div class="kt-place">${mdw(it.from)}부터 탑승 시작</div></div></div>`;
@@ -1829,7 +1849,7 @@ function renderDay(){
   if(!r.sessions.length) h+=`<div class="empty"><b>버스 운행 없음</b>이 날은 버스 탑승 인원이 없습니다.</div>`;
   const selfRest=r.self.filter(e=>!e.session||!r.sessions.some(s=>s.name===e.session));
   if(selfRest.length) h+=`<div class="self-pickup"><span class="label">개인픽업</span><div class="stop-kids" style="margin-left:0">${selfRest.map(e=>chip(e,currentKid)).join("")}</div></div>`;
-  if(r.evening.length) h+=`<div class="self-pickup eve"><span class="label">저녁운동</span><div class="stop-kids" style="margin-left:0">${r.evening.map(e=>chip(e,currentKid)).join("")}</div></div>`;
+  if(r.evening.length) h+=`<div class="self-pickup eve"><span class="label">저녁 팀레슨</span><div class="stop-kids" style="margin-left:0">${r.evening.map(e=>chip(e,currentKid)).join("")}</div></div>`;
   const absentShown=IS_ADMIN?r.absent:r.absent.filter(a=>currentKid&&a.name===currentKid);
   if(absentShown.length) h+=`<div class="self-pickup" style="margin-top:8px"><span class="label">결석</span><div class="stop-kids" style="margin-left:0">${absentShown.map(a=>`<span class="kid-chip absent" data-kid="${esc(a.name)}" role="button" tabindex="0" title="${esc(a.memo)}">${esc(a.name)}<span class="visually-hidden"> (결석)</span></span>`).join("")}</div></div>`;
   h+=IS_ADMIN?`<div class="legend-bar"><span>표시</span><span class="kid-chip">기본</span><span class="kid-chip changed">그날 변경</span><span class="kid-chip tentative">확인 필요 ?</span><span class="kid-chip absent">결석</span></div>`
@@ -1881,7 +1901,7 @@ function renderKidDetail(){
       else if(it.type==="none") h+=`<div class="my-line muted">${r.noClass?"수업 없음":"탑승 없음"}</div>`;
       else if(it.type==="cancel") h+=`<div class="my-line"><span class="badge pink">휴강</span> <span class="memo">${esc(it.memo||"")}</span></div>`;
       else if(it.type==="absent") h+=`<div class="my-line"><span class="badge gray">결석</span> <span class="memo">${esc(it.memo||"")}</span></div>`;
-      else if(it.type==="evening") h+=`<div class="my-line"><span class="badge eve">저녁운동</span></div>`;
+      else if(it.type==="evening") h+=`<div class="my-line"><span class="badge eve">저녁 팀레슨</span></div>`;
       else if(it.type==="self") h+=`<div class="my-line"><span class="badge ${it.e.changed?"blue":"gray"}">개인픽업</span>${it.e.changed?` <span class="memo">${esc(it.e.memo)}</span>`:""}</div>`;
       else h+=`<div class="my-line">
           <span class="my-time">${fmtTime(it.time)}</span>
@@ -2042,7 +2062,7 @@ function kidSummary(n){
   const r=computeDay(selDate); let s="";
   r.sessions.forEach(se=>se.stops.forEach(st=>{ if(st.kids.some(k=>k.name===n)) s=`${r.wd} ${fmtTime(st.time)} ${st.place}`; }));
   if(!s && r.self.some(e=>e.name===n)) s=`${r.wd} 개인픽업`;
-  if(!s && r.evening.some(e=>e.name===n)) s=`${r.wd} 저녁운동`;
+  if(!s && r.evening.some(e=>e.name===n)) s=`${r.wd} 저녁 팀레슨`;
   if(!s && r.absent.some(a=>a.name===n)) s=`${r.wd} 결석`;
   return s||`${r.wd} 탑승 없음`;
 }
@@ -2352,7 +2372,7 @@ function openKid(i){
         ${sess.length>1?`<select class="input ride">${rideOpts(st.rides[1])}</select>`:""}`:`<span class="muted">이 요일 노선 없음</span>`}
         <label class="chk"><input type="checkbox" class="self" ${st.self?"checked":""}> 개인픽업</label>
         ${sess.length>1?`<select class="input selfs" title="개인픽업 표시 위치">${opt("__all","맨 아래 표시",!st.self||st.self==="__all")}${sess.map(s=>opt(s,s+" 아래",st.self===s)).join("")}</select>`:""}
-        <label class="chk"><input type="checkbox" class="eve" ${st.evening?"checked":""}> 저녁운동</label>
+        <label class="chk"><input type="checkbox" class="eve" ${st.evening?"checked":""}> 저녁 팀레슨</label>
         <label class="chk"><input type="checkbox" class="tent" ${st.tent?"checked":""}> 확인 필요</label>
         ${st.bad.length?`<span class="badge pink">노선에 없는 값 유지: ${esc(st.bad.join(", "))}</span>`:""}
       </div></div>`;
@@ -3053,7 +3073,7 @@ setInterval(()=>autoRefresh(false), 60*1000);   /* 켜 둔 채로 있어도 5분
       {ch:"아이 찾기",sel:function(){ return filled("kidToday"); },opt:true,title:"② 오늘 카드",
        body:"오늘 <b>픽업 시간·정류장·유니폼 색·훈련 장소</b>가 한 장에 나옵니다. <span class='k'>우리 아이 링크 복사</span>로 가족 단톡에 공유하면 바로 이 아이 화면이 열립니다."},
       {ch:"날짜별",sel:"#weekbar",title:"③ 달력에서 날짜 고르기",
-       body:"위 탭으로 <span class='k'>픽업 시간표</span> ↔ <span class='k'>월간 스케줄</span> 달력을 바꿔 봅니다. 색 줄은 그날 <b>유니폼 색</b>(파랑 월·수·금, 핑크 화·목)입니다. ‘변경 2’처럼 적힌 날은 결석·장소 변경이 있는 날이에요. <span class='k'>주간</span>으로 바꿔 볼 수도 있습니다."},
+       body:"맨 위 탭으로 <span class='k'>픽업 시간표</span>(파랑) ↔ <span class='k'>월간 스케줄</span>(핑크) 달력을 바꿔 봅니다. 색 줄은 그날 <b>유니폼 색</b>(파랑 월·수·금, 핑크 화·목)입니다. ‘변경 2’처럼 적힌 날은 결석·장소 변경이 있는 날이에요. <span class='k'>주간</span>으로 바꿔 볼 수도 있습니다."},
       {ch:"날짜별",sel:function(){ return filled("dayAlerts"); },opt:true,title:"④ 이 날 변경",
        body:"결석·개인픽업·장소 변경처럼 <b>그날만 달라지는 것</b>이 맨 위에 모입니다."},
       {ch:"날짜별",sel:"#dayMeta",opt:true,title:"⑤ 훈련장소 · 유니폼 · 탑승 인원",
@@ -3074,7 +3094,7 @@ setInterval(()=>autoRefresh(false), 60*1000);   /* 켜 둔 채로 있어도 5분
        skip:function(){ try{ return typeof PWA!=="undefined" && (typeof PWA.standalone==="function"?PWA.standalone():PWA.standalone); }catch(e){ return false; } },title:"⑫ 홈 화면에 추가하면 앱처럼",
        body:"<span class='k'>방법 보기</span>를 누르면 기기에 맞는 방법이 나옵니다. 앱스토어 설치가 아니라 <b>용량·로그인 없이</b> 아이콘만 생깁니다. 카톡에서 열었다면 먼저 Chrome·Safari로 열어 주세요."},
       {ch:"앱처럼",sel:[".mtop .menu-toggle","#sidebar"],pre:view("days"),title:"⑬ 메뉴",
-       body:"날짜별 시간표·월간 스케줄·아이별·노선별 보기, 유니폼과 회비, 그리고 이 <b>사용법 따라하기</b>를 다시 열 수 있습니다."},
+       body:"캘린더(픽업 시간표·월간 스케줄)·아이별·노선별 보기, 유니폼과 회비, 그리고 이 <b>사용법 따라하기</b>를 다시 열 수 있습니다."},
       {ch:"마무리",sel:null,title:"끝! 매일은 이렇게만 보세요",
        body:"① 앱 아이콘 누르기 → 우리 아이 <b>오늘 카드</b> 확인, 대회·행사는 <b>월간 스케줄</b><br>② 결석·개인픽업은 <b>코치 개인톡</b>으로 알려 주기<br>③ 시간표가 이상하면 아래로 당겨 새로고침<br><br>다시 보려면 메뉴의 <b>사용법 따라하기</b>를 누르세요."}
     ]
