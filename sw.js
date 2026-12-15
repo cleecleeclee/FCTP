@@ -2,10 +2,11 @@
  * - 화면(HTML): 네트워크 우선, 끊기면 저장해 둔 화면으로 열림
  * - 글꼴·라이브러리(CDN)·아이콘: 저장본을 먼저 쓰고 뒤에서 갱신
  * - 구글시트 데이터·관리자 저장·지도 타일: 관여하지 않음 (데이터 오프라인은 index.html 의 자체 캐시가 담당)
+ * - 푸시 알림: Firebase가 보낸 data 메시지를 받아 알림을 띄우고, 누르면 해당 화면을 엽니다.
  * 배포 후 화면이 안 바뀌면 VERSION 숫자를 올리세요.
  */
-const VERSION = 'fctp-v3';
-const CORE = ['./', './index.html', './manifest.webmanifest', './tour.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/logo-256.png'];
+const VERSION = 'fctp-v4';
+const CORE = ['./', './index.html', './manifest.webmanifest', './tour.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/logo-256.png', './push.js'];
 const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com'];
 
 self.addEventListener('install', e => {
@@ -45,4 +46,24 @@ self.addEventListener('fetch', e => {
     );
   }
   // 그 외(구글시트, Apps Script, 지도 타일, 길찾기)는 브라우저 기본 동작
+});
+
+/* ===== 푸시 알림 ===== */
+self.addEventListener('push', e => {
+  let d = {};
+  try { const j = e.data ? e.data.json() : {}; d = j.data || j.notification || j; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+  const title = d.title || '태풍FC';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png',
+    tag: d.tag || 'fctp', renotify: true, data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const same = list.find(c => c.url.split('#')[0].split('?')[0] === target.split('#')[0].split('?')[0]);
+    if (same) return same.focus().then(c => (c && c.navigate ? c.navigate(target) : c));
+    return self.clients.openWindow(target);
+  }));
 });
