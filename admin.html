@@ -478,7 +478,7 @@ function renderNav(){
   const cnt={dash:errs?`<span class="cnt">${errs}</span>`:"",changes:upCh?`<span class="cnt gray">${upCh}</span>`:""};
   $("#anav").innerHTML=`<div class="brand">${logo(38)}<div><b>태풍FC</b><small>클럽 관리자${DEMO?" · 데모":""}</small></div></div><div class="navl">운영</div>`+
     NAV.map(([v,i,n])=>`<a class="nav ${A.view===v?"on":""}" href="#${v}" ${A.view===v?'aria-current="page"':""}>${ic(i)}${n}${cnt[v]||""}</a>`).join("")+
-    `<div class="navl">바로가기</div><a class="nav" href="${PARENT_URL}" target="_blank" rel="noopener">${ic("ext")}보호자 화면</a><a class="nav" href="#" onclick="event.preventDefault();window.FCTPTour&&FCTPTour.start()">${ic("dash")}사용법 따라하기</a><a class="nav" href="tutorial.html#admin" target="_blank" rel="noopener">${ic("ext")}사용 안내</a>
+    `<div class="navl">바로가기</div><a class="nav" href="${PARENT_URL}" target="_blank" rel="noopener">${ic("ext")}보호자 화면</a><a class="nav" href="#" onclick="event.preventDefault();window.FCTPTour&&FCTPTour.start()">${ic("dash")}사용법 따라하기</a>
     <div class="afoot"><span>${A.loadedAt?"불러온 시각 "+fmtT(A.loadedAt.getHours()*60+A.loadedAt.getMinutes()):""}</span><button class="btn sm out" data-a="logout">로그아웃</button></div>`;
 }
 function renderBar(){
