@@ -5,8 +5,8 @@
  * - 푸시 알림: Firebase가 보낸 data 메시지를 받아 알림을 띄우고, 누르면 해당 화면을 엽니다.
  * 배포 후 화면이 안 바뀌면 VERSION 숫자를 올리세요.
  */
-const VERSION = 'fctp-v7';
-const CORE = ['./', './index.html', './manifest.webmanifest', './tour.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/logo-256.png', './push.js'];
+const VERSION = 'fctp-v8';
+const CORE = ['./', './index.html', './manifest.webmanifest', './tour.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/badge-96.png', './icons/logo-256.png', './push.js'];
 const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com'];
 
 self.addEventListener('install', e => {
@@ -54,7 +54,7 @@ self.addEventListener('push', e => {
   try { const j = e.data ? e.data.json() : {}; d = j.data || j.notification || j; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
   const title = d.title || '태풍FC';
   e.waitUntil(self.registration.showNotification(title, {
-    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/favicon-32.png',
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png',
     tag: d.tag || 'fctp', renotify: true, data: { url: d.url || './' }
   }));
 });
