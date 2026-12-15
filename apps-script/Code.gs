@@ -60,6 +60,7 @@ function onOpen() {
     .addItem('푸시 ② 웹 푸시 인증서(공개 키) 붙여넣기', 'setPushVapid')
     .addItem('푸시 ③ 서비스 계정 키(JSON) 붙여넣기', 'setPushServiceAccount')
     .addItem('푸시 설정 상태 보기', 'showPushStatus')
+    .addItem('푸시 ④ 외부 발송 권한 허용 (처음 한 번)', 'authorizePush')
     .addToUi();
 }
 
@@ -338,6 +339,13 @@ function setPushServiceAccount() {
   CacheService.getScriptCache().remove('fcm_at');
   ui.alert('저장했습니다 (프로젝트 ' + j.project_id + '). 내려받은 JSON 파일은 지금 삭제하세요.');
 }
+/** 처음 한 번 편집기·메뉴에서 실행해 외부 요청(UrlFetchApp) 권한을 승인 */
+function authorizePush() {
+  let msg;
+  try { UrlFetchApp.fetch('https://oauth2.googleapis.com/token', { method: 'post', muteHttpExceptions: true, payload: {} }); fcmAccessToken(); msg = '권한 승인 완료 · Firebase 인증도 정상입니다. 관리자 콘솔에서 테스트 알림을 다시 보내 보세요.'; }
+  catch (e) { msg = '권한은 승인됐지만 Firebase 인증 확인 중 오류: ' + e.message; }
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
+}
 function showPushStatus() {
   const s = pushStats();
   SpreadsheetApp.getUi().alert('웹 앱 설정: ' + (s.web ? 'O' : 'X') + '\n공개 키: ' + (s.vapid ? 'O' : 'X') + '\n서비스 계정: ' + (s.server ? 'O' : 'X') + '\n알림 받는 기기: ' + s.active + '대');
@@ -361,21 +369,26 @@ function subscribe(req, target) {
     const i = toks.indexOf(token);
     const now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
     const dev = ['iOS', 'Android', 'PC'].indexOf(req.platform) >= 0 ? req.platform : '기타';
-    const state = (req.action === 'unsubscribe' || req.unsubscribe === true) ? '해지' : '활성';
+    const off = (req.action === 'unsubscribe' || req.unsubscribe === true);
     const tgt = target === '관리자' ? '관리자' : '보호자';
-    if (i >= 0) sh.getRange(i + 2, 3, 1, 4).setValues([[now, dev, state, tgt]]);
-    else if (state === '활성') {
+    // 같은 브라우저에서 보호자 앱·관리자 콘솔을 함께 쓰면 토큰이 같으므로 대상은 '보호자,관리자'처럼 합쳐 저장
+    if (i >= 0) {
+      const cur = sh.getRange(i + 2, 5, 1, 2).getValues()[0];
+      let set = String(cur[0]) === '활성' ? String(cur[1] || '보호자').split(',').filter(Boolean) : [];
+      set = set.filter(x => x !== tgt); if (!off) set.push(tgt);
+      sh.getRange(i + 2, 3, 1, 4).setValues([[now, dev, set.length ? '활성' : '해지', set.length ? set.join(',') : tgt]]);
+    } else if (!off) {
       if (toks.length > 5000) return { ok: false, error: '구독 수 한도' };
-      sh.getRange(last + 1, 1, 1, 6).setNumberFormat('@').setValues([[token, now, now, dev, state, tgt]]);
+      sh.getRange(last + 1, 1, 1, 6).setNumberFormat('@').setValues([[token, now, now, dev, '활성', tgt]]);
     }
-    return { ok: true, state: state };
+    return { ok: true, state: off ? '해지' : '활성' };
   } finally { lock.releaseLock(); }
 }
 function activeSubs(target) {
   const sh = privTab(SUBS_TAB), last = sh.getLastRow();
   if (last < 2) return [];
   return sh.getRange(2, 1, last - 1, 6).getValues().map((r, i) => ({ row: i + 2, token: r[0], dev: r[3], state: r[4], target: r[5] || '보호자' }))
-    .filter(x => x.token && x.state === '활성' && (!target || x.target === target));
+    .filter(x => x.token && x.state === '활성' && (!target || String(x.target).split(',').indexOf(target) >= 0));
 }
 function pushStats() {
   const p = PropertiesService.getScriptProperties();
