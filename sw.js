@@ -4,8 +4,8 @@
  * - 구글시트 데이터·관리자 저장·지도 타일: 관여하지 않음 (데이터 오프라인은 index.html 의 자체 캐시가 담당)
  * 배포 후 화면이 안 바뀌면 VERSION 숫자를 올리세요.
  */
-const VERSION = 'fctp-v1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
+const VERSION = 'fctp-v2';
+const CORE = ['./', './index.html', './manifest.webmanifest', './tour.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com'];
 
 self.addEventListener('install', e => {
