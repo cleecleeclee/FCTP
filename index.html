@@ -428,6 +428,21 @@ body.sk .ev-kv dt { color: var(--color-muted); } body.sk .ev-kv dd { margin: 0; 
 body.sk .ev-month { display: grid; gap: 6px; margin-top: var(--space-sm); }
 body.sk .ev-row { display: flex; align-items: center; gap: var(--space-xs); width: 100%; padding: 10px 12px; background: #fff; border: 1px solid var(--color-rule); border-radius: 10px; text-align: left; cursor: pointer; font: inherit; color: var(--color-ink); }
 body.sk .ev-row:hover { background: var(--color-paper-2); }
+body.sk .bell-btn { position: relative; display: inline-grid; place-items: center; width: 38px; height: 38px; margin-left: auto; border: 1px solid var(--color-rule); border-radius: 10px; background: #fff; color: var(--color-ink); cursor: pointer; }
+body.sk .bell-btn:hover { background: var(--color-paper-2); }
+body.sk .bell-n { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e11d48; color: #fff; font: 700 11px/18px var(--font-body); font-style: normal; text-align: center; }
+body.sk .bell-n[hidden] { display: none; }
+body.sk .nav-btn .bell-n { position: static; margin-left: auto; }
+body.sk .bell-push { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 4px; padding: 10px 12px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper-2); font-size: var(--text-sm); }
+body.sk .bell-list { display: grid; gap: 6px; margin-top: 10px; max-height: 60vh; overflow: auto; }
+body.sk .bell-i { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px 12px; border: 1px solid var(--color-rule); border-radius: 10px; background: #fff; font: inherit; color: var(--color-ink); text-align: left; }
+body.sk button.bell-i { cursor: pointer; } body.sk button.bell-i:hover { background: var(--color-paper-2); }
+body.sk .bell-i.new { border-color: #93c5fd; background: #eff6ff; }
+body.sk .bell-i.k-sent { opacity: .75; }
+body.sk .bell-ic { font-size: 16px; line-height: 1.4; }
+body.sk .bell-tx { display: grid; gap: 2px; min-width: 0; }
+body.sk .bell-tx span { font-size: var(--text-sm); color: var(--color-ink-2); }
+body.sk .bell-tx small { font-size: 11px; color: var(--color-muted); }
 body.sk .ev-day { display: flex; background: #fff; border: 1px solid var(--color-rule); border-radius: 10px; overflow: hidden; }
 body.sk .ev-day-d { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 86px; padding: 10px 12px; border: 0; border-right: 1px solid var(--color-rule); background: var(--color-paper-2); font: inherit; font-size: var(--text-sm); color: var(--color-ink-2); text-align: left; cursor: pointer; }
 body.sk .ev-day-d small { font-size: 11px; color: var(--color-muted); }
@@ -987,6 +1002,7 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
       감독님께 알리기
     </button>
+    <button class="nav-btn" id="bellNav" onclick="bellOpen();document.getElementById('sidebar').classList.remove('open')"><svg aria-hidden="true" viewBox="0 0 24 24"  fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>알림함</span><i class="bell-n" hidden></i></button>
     <button class="nav-btn" id="pushNav" onclick="pushToggle();document.getElementById('sidebar').classList.remove('open')" hidden>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       <span id="pushNavT">알림 받기</span>
@@ -1012,6 +1028,7 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
     <div class="mtop">
       <button class="menu-toggle" aria-controls="sidebar" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>
       <img class="mlogo" src="icons/logo-256.png" alt="" width="28" height="28"><span class="mtitle">날짜별 시간표</span>
+      <button class="bell-btn" id="bellTop" onclick="bellOpen()" aria-label="알림함"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="bell-n" hidden></i></button>
     </div>
 
     <!-- 앱 설치 안내 (설치 전·카톡 안에서만 보임) -->
@@ -2350,6 +2367,59 @@ function pushToggle(){
 }
 function pushOff(){ FCTPPush.disable(pushCfg,PUSH_KEY,pushSend).then(()=>{ closeModal(); toast("알림을 껐어요"); pushRender(); }).catch(e=>toast(e.message)); }
 
+/* ===== 알림함 (종 아이콘) ===== */
+let bellItems=[], bellAt=0;
+const BELL_SEEN="fctp-bell-seen";
+function bellSeen(){ try{ return localStorage.getItem(BELL_SEEN)||""; }catch(e){ return ""; } }
+async function bellLoad(force){
+  if(IS_ADMIN) return;
+  if(!force&&Date.now()-bellAt<180e3) return bellBadge();
+  bellAt=Date.now();
+  let notices=[]; try{ notices=JSON.parse(localStorage.getItem("fctp-notices")||"[]"); }catch(e){}
+  if(!IS_DEMO){
+    try{ const j=await fetch(WRITE_URL+"?action=notices").then(r=>r.json()); if(j.ok&&Array.isArray(j.notices)){ notices=j.notices; localStorage.setItem("fctp-notices",JSON.stringify(notices)); } }catch(e){}
+  }
+  const items=notices.map(n=>({at:n[0],title:n[1],body:n[2],url:n[3],kind:"notice"}));
+  const sent=rptSent().slice(0,10);
+  if(sent.length&&!IS_DEMO){
+    try{ const j=await fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"reportStatus",ids:sent.map(x=>x.id)})}).then(r=>r.json());
+      if(j.ok){ const l=rptSent(); l.forEach(x=>{ const st=j.status[x.id]; if(st){ x.state=typeof st==="string"?st:st.state; x.doneAt=typeof st==="string"?"":st.at; } }); try{ localStorage.setItem("fctp-rpt-sent",JSON.stringify(l)); }catch(e){} } }catch(e){}
+  }
+  const fmt=t=>{ const d=new Date(t); return `${ymd(d)} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  rptSent().slice(0,10).forEach(x=>{
+    const md=String(x.date||"").slice(5).replace("-","/");
+    if(x.state==="반영"||x.state==="확인") items.push({at:x.doneAt||fmt(x.at),title:"감독님이 확인했습니다",body:`${x.kid} ${md} ${x.type} 요청이 ${x.state==="반영"?"반영됐어요":"확인됐어요"}.`,kind:"mine"});
+    else if(x.state==="보류") items.push({at:x.doneAt||fmt(x.at),title:"감독님이 요청을 보류했습니다",body:`${x.kid} ${md} ${x.type} · 필요하면 감독님께 연락해 주세요.`,kind:"mine"});
+    else items.push({at:fmt(x.at),title:"감독님께 전달됨 · 확인 전",body:`${x.kid} ${md} ${x.type}`,kind:"sent"});
+  });
+  bellItems=items.sort((a,b)=>a.at<b.at?1:-1).slice(0,40);
+  bellBadge();
+  if($("bellList")) bellRender();
+}
+function bellBadge(){
+  const seen=bellSeen(), n=bellItems.filter(x=>x.kind!=="sent"&&x.at>seen).length;
+  document.querySelectorAll(".bell-n").forEach(b=>{ b.hidden=!n; b.textContent=n>9?"9+":n; });
+}
+function bellRender(){
+  const seen=bellSeen(), el=$("bellList"); if(!el) return;
+  el.innerHTML=bellItems.length?bellItems.map(x=>`<${x.url?"button":"div"} class="bell-i${x.at>seen&&x.kind!=="sent"?" new":""} k-${x.kind}"${x.url?` onclick="bellGo('${esc(x.url)}')"`:""}><span class="bell-ic">${x.kind==="notice"?"📢":x.kind==="mine"?"✅":"📨"}</span><span class="bell-tx"><b>${esc(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}<small>${esc(String(x.at).slice(5,16).replace("-","/"))}</small></span></${x.url?"button":"div"}>`).join("")
+    :`<div class="empty"><b>알림이 없어요</b>휴강·일정 변경 소식과 감독님 확인 결과가 여기에 모입니다.</div>`;
+}
+function bellOpen(){
+  const P=window.FCTPPush, can=pushCfg&&P&&!IS_DEMO, on=can&&P.isOn(PUSH_KEY);
+  openModal(`<h3>알림함</h3>
+    ${can?`<div class="bell-push"><span>${on?"휴대폰 알림 켜짐 ✓":"휴대폰 알림이 꺼져 있어요"}</span><button class="btn${on?"":" primary"}" onclick="closeModal();pushToggle()">${on?"끄기":"알림 켜기"}</button></div>`:""}
+    <div id="bellList" class="bell-list"></div>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">닫기</button></div>`,false,true);
+  bellRender(); bellLoad(true).then(()=>{ const top=bellItems.find(x=>x.kind!=="sent"); if(top){ try{ localStorage.setItem(BELL_SEEN,top.at>bellSeen()?top.at:bellSeen()); }catch(e){} } bellBadge(); });
+}
+function bellGo(u){
+  closeModal();
+  try{ const url=new URL(u,location.href); const v=url.searchParams.get("view"); if(v){ showView(v==="schedule"?"schedule":v); return; } }catch(e){}
+  showView("days");
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") bellLoad(); });
+
 /* ===== 감독님께 알리기 (보호자 → 관리자) ===== */
 const RPT_TYPES=[["결석","그날 수업·버스 모두 빠져요"],["지각","늦게 도착해요"],["개인픽업","버스 대신 직접 데려가요"],["참여","대회·행사에 참가해요"],["불참","대회·행사에 빠져요"]];
 const RPT_MEMO={결석:"예: 감기로 쉽니다",지각:"예: 16시 30분쯤 도착합니다",개인픽업:"예: 1회차 직접 데려갑니다",참여:"예: 유니폼 2벌 준비했습니다",불참:"예: 가족 행사로 빠집니다"};
@@ -2410,11 +2480,13 @@ async function reportSend(){
   try{
     let j;
     if(IS_DEMO) j={ok:true,id:"DEMO"+Date.now()};
-    else j=await fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"report",...v})}).then(r=>r.json());
+    else { const tk=window.FCTPPush?FCTPPush.token(PUSH_KEY):""; j=await fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"report",...v,token:tk})}).then(r=>r.json()); }
     if(!j.ok) throw new Error(j.error||"보내지 못했습니다");
     try{ localStorage.setItem("fctp-rpt-me",JSON.stringify({sender:v.sender,last4:v.last4})); const l=rptSent(); l.unshift({id:j.id,kid:v.kid,type:v.type,date:v.date,at:Date.now()}); localStorage.setItem("fctp-rpt-sent",JSON.stringify(l.slice(0,20))); }catch(e){}
-    openModal(`<h3>감독님께 전달했어요</h3><p class="muted" style="margin:6px 0 12px"><b>${esc(v.kid)} · ${esc(v.type)}</b> (${esc(v.date.slice(5).replace("-","/"))})<br>감독님이 확인하면 시간표에 반영되고, 이 창의 ‘최근 보낸 요청’에서 상태를 볼 수 있어요.</p>
-      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">확인</button></div>`);
+    openModal(`<h3>감독님께 전달했어요</h3><p class="muted" style="margin:6px 0 12px"><b>${esc(v.kid)} · ${esc(v.type)}</b> (${esc(v.date.slice(5).replace("-","/"))})<br>감독님이 확인하면 시간표에 반영되고, 오른쪽 위 <b>🔔 알림함</b>에서 확인 여부를 볼 수 있어요.</p>
+      ${pushCfg&&window.FCTPPush&&!FCTPPush.isOn(PUSH_KEY)&&!IS_DEMO?`<p class="rpt-note">휴대폰 알림을 켜 두면 감독님이 확인했을 때 바로 알려 드려요.</p>`:""}
+      <div class="modal-actions">${pushCfg&&window.FCTPPush&&!FCTPPush.isOn(PUSH_KEY)&&!IS_DEMO?`<button class="btn" onclick="closeModal()">닫기</button><button class="btn primary" onclick="closeModal();pushToggle()">확인 알림 받기</button>`:`<button class="btn primary" onclick="closeModal()">확인</button>`}</div>`);
+    bellLoad(true);
   }catch(e){ msg.textContent=(e.message||"보내지 못했습니다")+" · 급하면 감독님께 전화해 주세요."; btn.disabled=false; btn.textContent="보내기"; }
 }
 
@@ -3258,7 +3330,7 @@ const PWA = (()=>{
   if(!kid && PWA.launched){ try{ kid=localStorage.getItem("fctp-kid"); }catch(e){} }
   if(kid && S.kidNames.includes(kid)){ currentKid=kid; $("kidSearch").value=kid; { const v=params.get("view"); showView(["kids","schedule","map"].includes(v)?v:"days"); } }
   else showView(params.get("view")||"days");
-  pushInit();
+  pushInit(); bellLoad(true).then(()=>{ if(params.get("notice")) bellOpen(); });
   if(savedKey){ ED.key=savedKey; try{ const j=await api({action:"read"}); edLoad(j.data); }catch(e){ ED.key=""; sessionStorage.removeItem("fctp-admin-key"); localStorage.removeItem("fctp-admin-key"); renderAdmin(); } }
 })();
 

@@ -70,6 +70,10 @@ label.f small,.hint{font-weight:400;color:var(--mut);font-size:12px}
 .g-n{width:100%;height:100%;min-height:32px;border:0;background:transparent;color:var(--mut);font:600 12px/1 inherit;cursor:pointer}.g-n:hover{background:#fee2e2;color:#b91c1c}
 @media(max-width:700px){.grid-ed{inset:0;border-radius:0}}
 body:has(#layer .ov) .ft-launch{display:none !important}
+.bellb{position:relative;margin-left:6px}.bell-n{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e11d48;color:#fff;font:700 11px/18px inherit;font-style:normal;text-align:center}
+.bell-li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:inherit}.bell-li.new{background:#eff6ff;border-color:#bfdbfe}.bell-li p{font-size:13px;color:var(--ink2);margin-top:2px}
+.notify-chk{padding:10px 12px;border:1px dashed #f9a8d4;border-radius:10px;background:#fdf2f8;width:100%}
+.diag-g{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:10px 0;font-size:13px}.diag-g span{color:var(--mut)}.diag-g b.ok{color:#15803d}.diag-g b.no{color:#b91c1c}
 .kpi b{display:block;font-size:26px;margin:4px 0 2px}.kpi b small{font-size:13px;font-weight:600;color:var(--mut)}
 .notice-old{background:var(--a50);border-color:#fde68a}.notice-old p{font-size:13px;color:var(--ink2);margin-top:4px}
 .nprev{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:16px;background:#f1f5f9;border:1px solid var(--line)}
@@ -288,7 +292,7 @@ function mut(msg, fn, opts={}){
   derive(); render();
   if(msg) toast(msg, true);
 }
-function doUndo(){ const s=undoStack.pop(); if(!s) return toast("되돌릴 작업이 없습니다"); A.d=s; derive(); render(); toast("되돌렸습니다"); }
+function doUndo(){ const s=undoStack.pop(); if(!s) return toast("되돌릴 작업이 없습니다"); A.d=s; A.pushQ=(A.pushQ||[]).filter(x=>x.depth<=undoStack.length); derive(); render(); toast("되돌렸습니다"); }
 
 /* ================= 파생 데이터 · 검사 ================= */
 function derive(){
@@ -436,6 +440,7 @@ async function save(skipCheck){
     load(j.data); try{ localStorage.removeItem("fctp-cache"); }catch(e){}
     flushReqQueue();
     A.logs=null;
+    if((A.pushQ||[]).length){ flushPushQ(); }
     const big=tabs.filter(t=>["일정","노선","명단","변경"].includes(t));
     if(big.length){ A.lastSaved={tabs:big,at:Date.now()}; toast(`저장 완료 (${tabs.join(", ")}) · 보호자에게 알리려면 [알림 발송]`); }
     else toast(`저장 완료 (${tabs.join(", ")}) · 보호자 화면에 반영됩니다`);
@@ -517,11 +522,13 @@ function renderNav(){
 function renderBar(){
   const b=$("#abar"); if(!b) return; const d=dirtyTabs();
   b.className="bar"+(d.length?" dirty":"");
+  const waitN=(A.reqs||[]).filter(r=>r[2]==="대기").length, q=(A.pushQ||[]).length;
   b.innerHTML=(DEMO?`<span class="bd amber">데모 · 실제 시트에 저장 안 됨</span>`:"")+(d.length
-    ? `<span class="dot" style="background:var(--a500)"></span><b>저장 안 된 변경</b><span class="muted">${d.join(" · ")}</span><span class="sp"></span>
+    ? `<span class="dot" style="background:var(--a500)"></span><b>저장 안 된 변경</b><span class="muted">${d.join(" · ")}</span>${q?`<span class="bd pink" title="저장하면 보호자에게 알림이 발송됩니다">${ic("bell",12)} 저장 시 알림 ${q}건 발송</span>`:""}<span class="sp"></span>
        <button class="btn sm ghost" data-a="undo" ${undoStack.length?"":"disabled"} title="Ctrl+Z">${ic("undo",15)}실행 취소</button>
        <button class="btn sm out" data-a="revert">모두 되돌리기</button><button class="btn sm" data-a="save" ${A.busy?"disabled":""}>${A.busy?"저장 중…":"시트에 저장"}</button>`
-    : `<span class="dot" style="background:#10b981"></span><b>시트와 동기화됨</b><span class="muted">수정하면 여기에 저장 버튼이 나타납니다</span><span class="sp"></span><button class="btn sm out" data-a="reload">${ic("refresh",15)}다시 불러오기</button>`);
+    : `<span class="dot" style="background:#10b981"></span><b>시트와 동기화됨</b><span class="muted">수정하면 여기에 저장 버튼이 나타납니다</span><span class="sp"></span><button class="btn sm out" data-a="reload">${ic("refresh",15)}다시 불러오기</button>`)
+    +`<button class="btn sm icon out bellb" data-a="bell" aria-label="알림함${waitN?` · 확인할 요청 ${waitN}건`:""}">${ic("bell",16)}${waitN?`<i class="bell-n">${waitN>9?"9+":waitN}</i>`:""}</button>`;
 }
 
 /* ================= 대시보드 ================= */
@@ -709,6 +716,7 @@ function evDlg(i, date, type, from){
      <div class="rep-multi" hidden><div class="row"><input class="inp" type="date" id="repAddD" style="max-width:190px"><button type="button" class="btn sm" data-a="repAdd">날짜 추가</button><button type="button" class="btn sm sec" data-a="repAddWeek">+1주 뒤 추가</button></div><div class="row" id="repChips" style="gap:6px;margin-top:8px"></div></div>
      <p class="hint" id="repN" aria-live="polite">일정 1개가 만들어집니다</p></fieldset>
    <label class="chk"><input type="checkbox" name="game"> 보호자 픽업 안내에도 ‘경기’ 알림 표시 (변경 탭에 추가)</label>`:""}
+   ${notifyBox(isNew?"일정 등록":"일정 변경")}
   </form>
   <div class="of">${isNew?"":`<button class="btn ghost" style="color:var(--r600);margin-right:auto" data-a="evDel" data-i="${i}">${ic("trash",16)}삭제</button><button class="btn out" data-a="evCopy" data-i="${i}">복제해서 다른 날짜에</button>`}<button class="btn out" data-a="close">취소</button><button class="btn" data-a="evSave" data-i="${isNew?"":i}">저장</button></div>`,"dlg");
 }
@@ -730,6 +738,7 @@ function evSave(iStr){
     setRows("일정",list);
     const d=parseDate(f["날짜"]); A.pick=ymd(d); A.y=d.getFullYear(); A.m=d.getMonth();
   });
+  if(f.notify){ const d=parseDate(f["날짜"]); queuePush(`[${isNew?f["유형"]:"일정 변경"}] ${mdw(d)}${nNew>1?` 외 ${nNew-1}일`:""} ${f["제목"]}`.slice(0,60), [f["시작"]?hhmm(f["시작"]):"",f["장소"],isNew?"일정이 등록됐어요.":"일정이 바뀌었어요. 앱에서 확인해 주세요."].filter(Boolean).join(" · "), "./?view=schedule"); }
   closeLayer();
 }
 
@@ -854,13 +863,14 @@ function chDlg(i, preset={}){
    <label class="f" data-fld="회차">회차 <small>비우면 그날 모든 회차</small><input class="inp" name="회차" list="dlSess" value="${esc(c["회차"])}"></label>
    <div class="two"><label class="f" data-fld="정류장">정류장<input class="inp" name="정류장" list="dlStops" value="${esc(c["정류장"])}"></label><label class="f" data-fld="시간">시간<input class="inp" type="time" name="시간" value="${esc(hhmm(c["시간"]))}"></label></div>
    <label class="f">메모 <small>보호자 화면에 표시</small><input class="inp" name="메모" value="${esc(c["메모"])}"></label>
+   <div data-fld-g="notify">${notifyBox("휴강·경기 안내")}</div>
   </form>
   <div class="of">${isNew?"":`<button class="btn ghost" style="color:var(--r600);margin-right:auto" data-a="chDel" data-i="${i}">${ic("trash",16)}삭제</button>`}<button class="btn out" data-a="close">취소</button><button class="btn" data-a="chSave" data-i="${isNew?"":i}">저장</button></div>`,"dlg");
   chFields();
 }
 const CH_HELP={결석:"그날 버스·개인 모두 빠짐",개인픽업:"버스 대신 보호자가 직접 데려다줌",장소변경:"정류장만 바꿈 (시간은 노선 기준, 직접 입력도 가능)",시간변경:"탑승 시간만 바꿈",추가탑승:"평소 안 타는 날 탑승 (정류장 필수)",휴강:"이름 비움 · 회차를 적으면 그 회차만 휴강",경기:"이름 비움 · 보호자 화면에 경기 알림"};
 const CH_FLD={결석:["이름","회차"],개인픽업:["이름","회차"],장소변경:["이름","회차","정류장","시간"],시간변경:["이름","회차","시간"],추가탑승:["이름","회차","정류장","시간"],휴강:["회차"],경기:[]};
-function chFields(){ const t=$("#chType"); if(!t) return; $("#chHelp").textContent=CH_HELP[t.value]||""; document.querySelectorAll("#chF [data-fld]").forEach(l=>l.hidden=!CH_FLD[t.value].includes(l.dataset.fld)); }
+function chFields(){ const t=$("#chType"); if(!t) return; $("#chHelp").textContent=CH_HELP[t.value]||""; document.querySelectorAll("#chF [data-fld]").forEach(l=>l.hidden=!CH_FLD[t.value].includes(l.dataset.fld)); const ng=$("#chF [data-fld-g=notify]"); if(ng){ ng.hidden=!GLOBAL.includes(t.value); if(ng.hidden){ const c=ng.querySelector("[name=notify]"); if(c) c.checked=false; } } }
 function chSave(iStr){
   const f=fd("chF"), type=f["유형"];
   if(!req("chF","시작일","시작일을 고르세요")) return;
@@ -878,6 +888,8 @@ function chSave(iStr){
     list.sort((a,b)=>(nd(a["시작일"])||"")<(nd(b["시작일"])||"")?-1:1);
     setRows("변경",list);
   });
+  if(f.notify&&GLOBAL.includes(type)){ const d=parseDate(f["시작일"]), e=f["종료일"]?parseDate(f["종료일"]):null;
+    queuePush(`[${type}${isNew?"":" 변경"}] ${mdw(d)}${e&&ymd(e)!==ymd(d)?` ~ ${mdw(e)}`:""}${f["회차"]?" "+f["회차"]:""}`, f["메모"]||(type==="휴강"?"휴강입니다. 픽업 시간표를 확인해 주세요.":"경기 안내입니다. 앱에서 확인해 주세요."), "./"); }
   closeLayer();
 }
 
@@ -1135,6 +1147,33 @@ async function adminPushToggle(){
    .catch(e=>toast(e.code==="denied"?"알림이 차단돼 있습니다. 브라우저 사이트 설정에서 알림을 허용해 주세요.":e.code?"알림 허용을 누르지 않았습니다":e.message,false,true));
 }
 
+/* ================= 저장과 함께 알림 보내기 ================= */
+function notifyBox(kind){ return `<label class="chk notify-chk"><input type="checkbox" name="notify"> ${ic("bell",14)} 저장할 때 보호자에게 알림 보내기 <small class="muted">(${kind} 푸시 발송)</small></label>`; }
+function queuePush(title,body,url){ A.pushQ=A.pushQ||[]; A.pushQ.push({title,body,url,depth:undoStack.length}); renderBar(); toast(`[시트에 저장]을 누르면 보호자에게 알림이 발송됩니다`,true); }
+async function flushPushQ(){
+  const q=A.pushQ||[]; if(!q.length) return; A.pushQ=[];
+  const one=q.length===1?q[0]:{title:`일정이 ${q.length}건 업데이트됐어요`,body:q.map(x=>x.title.replace(/^\[[^\]]*\]\s*/,"")).join(", ").slice(0,190),url:q.every(x=>x.url===q[0].url)?q[0].url:"./?view=schedule"};
+  try{ const j=await api({action:"push",title:one.title,body:one.body,url:one.url}); toast(`저장 완료 · 보호자 ${j.sent}대에 알림 발송${j.failed?` (실패 ${j.failed}${j.error?": "+j.error:""})`:""}`,false,!!j.failed&&!j.sent); }
+  catch(e){ toast("저장은 됐지만 알림 발송 실패: "+e.message,false,true); }
+  A.pstats=undefined; A.logs=null; renderBar();
+}
+/* ================= 알림함 (종) ================= */
+async function bellOpen(){
+  openLayer(`${head("알림함","확인할 보호자 요청과 최근 발송된 알림")}<div class="ob" id="bellB"><div class="empty">불러오는 중…</div></div><div class="of"><a class="btn out" href="#push" data-a="close">알림 발송</a><a class="btn" href="#requests" data-a="close">보호자 요청 열기</a></div>`,"dlg");
+  let notices=[]; try{ const j=await api({action:"notices",limit:40}); notices=j.notices||[]; }catch(e){ notices=null; }
+  const wait=(A.reqs||[]).map(reqObj).filter(o=>o["상태"]==="대기");
+  const el=$("#bellB"); if(!el) return;
+  el.innerHTML=`${wait.length?`<b style="font-size:13px">확인할 보호자 요청 ${wait.length}</b>${wait.slice(0,8).map(o=>`<a class="li bell-li new" href="#requests" data-a="close"><div><b>${esc(o["아이"])} · ${esc(o["유형"])}</b><p>${esc(o["날짜"])} ${esc(o["메모"])} · ${esc(o["보낸 사람"])}</p></div><span class="bd red">확인 전</span></a>`).join("")}`:""}
+   <b style="font-size:13px;margin-top:6px">최근 알림</b>
+   ${notices===null?`<div class="empty">알림 기록을 불러오지 못했습니다 (Apps Script 새 버전 배포 필요)</div>`:notices.length?notices.map(r=>`<div class="li bell-li"><div><b>${esc(r[2])}</b><p>${esc(r[3])}</p><p class="muted" style="font-size:12px">${esc(r[0].slice(5))} · ${esc(r[1])}${r[5]?" · "+esc(r[5]):""} · ${esc(r[6])}</p></div><span class="bd ${r[1]==="보호자"?"pink":r[1]==="관리자"?"blue":"green"}">${esc(r[1]==="개인"?"보호자 개인":r[1])}</span></div>`).join(""):`<div class="empty">아직 알림이 없습니다</div>`}`;
+}
+async function pushTestNow(){
+  const P=window.FCTPPush, tk=P?P.token("fctp-push-admin"):"";
+  try{ const j=await api({action:"pushTest",token:tk}); A.ptest=j; toast(j.sent?`관리자 기기 ${j.sent}대에 테스트 알림을 보냈습니다. 휴대폰을 확인하세요`:`발송 실패: ${j.error||"원인 불명"}`,false,!j.sent); }
+  catch(e){ A.ptest={error:e.message}; toast(e.message,false,true); }
+  A.pstats=undefined; render();
+}
+
 /* ================= 알림 발송 ================= */
 const PUSH_TPL=[["월간 스케줄 업데이트","월간 스케줄이 업데이트됐어요","대회·행사 일정을 확인해 주세요.","./?view=schedule"],["픽업 시간표 변경","픽업 시간표가 바뀌었어요","우리 아이 탑승 시간과 정류장을 다시 확인해 주세요.","./"],["휴강 안내","휴강 안내","오늘 수업은 휴강입니다. 자세한 내용은 앱에서 확인해 주세요.","./"],["경기 안내","경기 안내","경기일입니다. 유니폼 2벌을 챙겨 주세요.","./?view=schedule"]];
 async function loadPushStats(){
@@ -1155,6 +1194,14 @@ function vPush(){
    <div class="card pad kpi"><span class="muted">요청 알림 받는 관리자</span><b>${st.admins||0}<small> 대</small></b><span class="muted" style="font-size:12px">보호자 요청 메뉴에서 켜기</span></div>
    <div class="card pad kpi" style="grid-column:span 2"><span class="muted">발송 준비</span><div class="row" style="gap:6px;margin-top:6px">${[["web","① 웹 앱 설정"],["vapid","② 공개 키"],["server","③ 서비스 계정"]].map(([k,l])=>`<span class="bd ${st[k]?"green":"red"}">${st[k]?"✓":"✕"} ${l}</span>`).join("")}</div>${ready?"":`<p class="muted" style="font-size:12px;margin-top:6px">시트 메뉴 [픽업 관리 → 푸시 ①②③]에서 설정합니다. 설정 안내서를 참고하세요.</p>`}</div>
   </div>
+  ${(()=>{ const P=window.FCTPPush, perm=P?P.permission():"-", on=P&&P.isOn("fctp-push-admin"), L=st.last, T=A.ptest;
+    return `<div class="card pad diag"><div class="row" style="justify-content:space-between"><b>발송 점검</b><button class="btn sm out" data-a="pushTest" ${ready?"":"disabled"}>${ic("send",14)}관리자 기기로 테스트 알림</button></div>
+     <div class="diag-g"><span>이 기기 알림 권한</span><b class="${perm==="granted"?"ok":"no"}">${perm==="granted"?"허용":perm==="denied"?"차단됨":perm==="default"?"아직 안 물어봄":esc(perm)}</b>
+      <span>이 기기 등록</span><b class="${on?"ok":"no"}">${on?"요청 알림 켜짐":"꺼짐 · 보호자 요청 메뉴에서 켜기"}</b>
+      <span>마지막 발송</span><b>${L?`${esc(L.at)} · ${esc(L.target)} · 성공 ${L.sent} / 실패 ${L.failed}`:"기록 없음"}</b>
+      ${L&&L.error?`<span>마지막 오류</span><b class="no">${esc(L.error)}</b>`:""}
+      ${T?`<span>방금 테스트</span><b class="${T.sent?"ok":"no"}">${T.sent?`${T.sent}대 발송 성공 · 휴대폰에 안 오면 아래 ‘안 올 때’ 확인`:esc(T.error||"실패")}</b>`:""}</div>
+     <p class="hint">안 올 때: ① 휴대폰 방해금지·절전 모드 해제 ② 아이폰은 홈 화면 아이콘으로 연 콘솔에서 알림을 켰는지 ③ 안드로이드는 크롬 앱 알림 허용 ④ 성공인데 안 오면 [이 기기로 요청 알림 받기]를 껐다 다시 켜기</p></div>`; })()}
   <div class="grid g2">
    <div class="card pad"><form id="pushF" class="grid" style="gap:12px">
     <div class="row" style="gap:6px">${PUSH_TPL.map((t,i)=>`<button type="button" class="chip" data-a="pushTpl" data-v="${i}">${t[0]}</button>`).join("")}</div>
@@ -1230,7 +1277,7 @@ document.addEventListener("click",e=>{
     case "save": save(); break;
     case "reload": reload(); break;
     case "undo": doUndo(); break;
-    case "revert": confirmDlg("저장하지 않은 변경을 모두 되돌릴까요?","시트에서 불러온 상태로 돌아갑니다.","모두 되돌리기",()=>{ undoStack.push(clone(A.d)); A.d=clone(A.base); derive(); render(); toast("되돌렸습니다",true); },true); break;
+    case "revert": confirmDlg("저장하지 않은 변경을 모두 되돌릴까요?","시트에서 불러온 상태로 돌아갑니다.","모두 되돌리기",()=>{ undoStack.push(clone(A.d)); A.d=clone(A.base); A.pushQ=[]; derive(); render(); toast("되돌렸습니다",true); },true); break;
     case "go": go(JSON.parse(d.go)); break;
     /* 회원 */
     case "memNew": memSheet(null); break;
@@ -1256,6 +1303,8 @@ document.addEventListener("click",e=>{
     case "adminPush": adminPushToggle(); break;
     case "pushTpl": { const t=PUSH_TPL[+d.v]; A.pushDraft={title:t[1],body:t[2],url:t[3]}; render(); break; }
     case "pushSend": pushSendNow(); break;
+    case "pushTest": pushTestNow(); break;
+    case "bell": bellOpen(); break;
     case "logReload": A.logs=null; A.logErr=""; render(); break;
     case "evNew": evDlg(null,d.d||A.pick||ymd(today()),d.type); break;
     case "evEdit": evDlg(i); break;
@@ -1372,11 +1421,13 @@ function demoApi(req){
     if(!DEMO_DB) DEMO_DB=demoData();
     if(req.action==="read") return res({ok:true,data:clone(DEMO_DB)});
     if(req.action==="log") return res({ok:true,log:DEMO_LOG});
-    if(req.action==="pushStats") return res({ok:true,stats:{web:true,vapid:true,server:true,active:12,byDevice:{iOS:5,Android:6,PC:1},admins:1}});
+    if(req.action==="pushStats") return res({ok:true,stats:{web:true,vapid:true,server:true,active:12,byDevice:{iOS:5,Android:6,PC:1},admins:1,last:{at:"2026-12-15 10:12",target:"보호자",sent:11,failed:1,error:"FCM 404 NOT_FOUND Requested entity was not found."}}});
     if(req.action==="push"){ DEMO_LOG.unshift([nowStr(),A.who,"알림","발송",req.title,(req.body||"")+" · 12대 발송"]); return res({ok:true,sent:12,failed:0,removed:0}); }
     if(req.action==="requests"){ const ev=(DEMO_DB["일정"]||[]).slice(1).find(e=>e[2]==="대회"); if(ev&&!DEMO_REQ[2][7]){ DEMO_REQ[2][4]=ev[0]; DEMO_REQ[2][7]=mdw(parseDate(ev[0]))+" "+ev[3]; } return res({ok:true,requests:clone(DEMO_REQ)}); }
     if(req.action==="requestSet"){ req.items.forEach(it=>{ const r=DEMO_REQ.find(x=>x[0]===it.id); if(r){ r[2]=it.state; r[11]=A.who; r[12]=nowStr().slice(0,16); DEMO_LOG.unshift([nowStr(),A.who,"보호자요청",it.state,r[3]+" · "+r[5],r[4]]); } }); return res({ok:true}); }
     if(req.action==="adminSubscribe") return res({ok:true});
+    if(req.action==="notices") return res({ok:true,notices:DEMO_LOG.filter(r=>r[2]==="알림").map(r=>[r[0].slice(0,16),"보호자",r[4],r[5],"./?view=schedule",r[1],"12대 발송"])});
+    if(req.action==="pushTest") return res({ok:true,sent:1,failed:0,removed:0,error:"",devices:1});
     if(req.action==="save"){ for(const c of req.changes){ if(JSON.stringify(DEMO_DB[c.tab])!==JSON.stringify(c.base)){ const e=new Error(`‘${c.tab}’ 탭이 그사이 수정되었습니다`); e.res={ok:false,conflict:c.tab}; return rej(e); } }
       req.changes.forEach(c=>DEMO_DB[c.tab]=clone(c.rows)); return res({ok:true,data:clone(DEMO_DB)}); }
   },250));
