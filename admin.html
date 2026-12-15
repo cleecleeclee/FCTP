@@ -53,6 +53,10 @@ label.f small,.hint{font-weight:400;color:var(--mut);font-size:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink2);white-space:nowrap}
 .chip:hover{background:var(--soft)}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.wd{min-width:36px;justify-content:center;padding:0 8px}
+.chip .x{border:0;background:transparent;color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0 0 0 2px}
+fieldset.rep{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;display:grid;gap:10px}
+fieldset.rep legend{padding:0 6px;font-size:13px;font-weight:700}
 .chip .n{opacity:.65;font-weight:500}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh)}
@@ -215,7 +219,7 @@ const VENUES = ["상계점","별내점","상계근린공원","마들스타디움
 const CHANGE_TYPES = ["결석","개인픽업","장소변경","시간변경","추가탑승","휴강","경기"];
 const GLOBAL = ["휴강","경기"];
 const STATUS = ["재원","휴원","퇴원"];
-const EV_TYPES = {대회:"match",행사:"event",훈련:"train"};
+const EV_TYPES = {대회:"match",연습경기:"match",행사:"event",훈련:"train"};
 const inactive = s => /휴원|퇴원|중단/.test(s||"");
 
 /* ================= 유틸 ================= */
@@ -493,7 +497,7 @@ function vDash(){
   const rc=rideCount(t), errs=M.issues.filter(i=>i.lv==="err"), warns=M.issues.filter(i=>i.lv!=="err");
   const soon=[];
   for(let i=0;i<14;i++){ const d=addDays(t,i);
-    M.events.filter(e=>{ const s=parseDate(e["날짜"]); return s&&ymd(s)===ymd(d); }).forEach(e=>soon.push({d,kind:EV_TYPES[e["유형"]]||"event",title:e["제목"]||e["유형"],sub:[e["시작"],e["장소"]].filter(Boolean).join(" · "),go:`data-a="evEdit" data-i="${e._i}"`}));
+    M.events.filter(e=>{ const s=parseDate(e["날짜"]); return s&&ymd(s)===ymd(d); }).forEach(e=>soon.push({d,kind:EV_TYPES[e["유형"]]||"event",lab:e["유형"],title:e["제목"]||e["유형"],sub:[e["시작"],e["장소"]].filter(Boolean).join(" · "),go:`data-a="evEdit" data-i="${e._i}"`}));
     M.changes.filter(c=>nd(c["시작일"])===ymd(d)).forEach(c=>soon.push({d,kind:c["유형"]==="휴강"?"off":c["유형"]==="경기"?"match":"chg",title:GLOBAL.includes(c["유형"])?`${c["유형"]}${c["회차"]?" ("+c["회차"]+")":""}`:`${c["이름"]} · ${c["유형"]}`,sub:c["메모"]||"",go:`data-a="chEdit" data-i="${c._i}"`}));
   }
   const noPriv=!A.priv?`<div class="banner amber">${ic("alert",16)}<span>보호자 연락처·반 정보를 저장할 <b>비공개 회원정보 시트</b>가 아직 없습니다. 시트 메뉴 [픽업 관리 → 회원 개인정보 시트 만들기]를 1회 실행하세요. (현재 시트는 링크 공개라 연락처를 넣으면 안 됩니다)</span></div>`:"";
@@ -508,7 +512,7 @@ function vDash(){
   </div>
   <div class="grid g2">
    <div class="card pad"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>앞으로 2주</b><a class="btn sm ghost" href="#schedule">달력 보기 ${ic("cr",14)}</a></div>
-    ${soon.length?soon.map(s=>`<div class="li"><div><b>${mdw(s.d)} · ${esc(s.title)}</b>${s.sub?`<p>${esc(s.sub)}</p>`:""}</div><div class="row"><span class="ev ${s.kind}" style="font-size:12px">${{match:"대회",event:"행사",train:"훈련",off:"휴강",chg:"변경"}[s.kind]}</span><button class="btn icon ghost" ${s.go} aria-label="수정">${ic("edit",15)}</button></div></div>`).join(""):`<div class="empty">2주 안에 등록된 일정·변경이 없습니다</div>`}</div>
+    ${soon.length?soon.map(s=>`<div class="li"><div><b>${mdw(s.d)} · ${esc(s.title)}</b>${s.sub?`<p>${esc(s.sub)}</p>`:""}</div><div class="row"><span class="ev ${s.kind}" style="font-size:12px">${esc(s.lab||{match:"대회",event:"행사",train:"훈련",off:"휴강",chg:"변경"}[s.kind])}</span><button class="btn icon ghost" ${s.go} aria-label="수정">${ic("edit",15)}</button></div></div>`).join(""):`<div class="empty">2주 안에 등록된 일정·변경이 없습니다</div>`}</div>
    <div class="card pad"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>확인 필요</b>${errs.length?`<span class="bd red">오류 ${errs.length}</span>`:`<span class="bd green">이상 없음</span>`}</div>
     ${M.issues.length?M.issues.slice(0,12).map(i=>`<div class="issue"><span class="bd ${i.lv==="err"?"red":"amber"}">${i.tab}</span><span>${esc(i.msg)}</span><button class="btn sm out" data-a="go" data-go="${esc(JSON.stringify(i.go))}">${i.go[0]==="addstop"?"정류장 추가":"고치기"}</button></div>`).join("")+(M.issues.length>12?`<p class="hint" style="padding-top:8px">외 ${M.issues.length-12}건</p>`:""):`<div class="empty">시트 데이터에 문제가 없습니다</div>`}</div>
   </div>
@@ -643,7 +647,7 @@ function vSchedule(){
   const first=new Date(A.y,A.m,1), start=addDays(first,-first.getDay());
   const pk=parseDate(A.pick)||t, items=dayItems(pk);
   return `<div class="mh"><div><h2>월간 스케줄</h2><p>대회·행사는 ‘일정’ 탭, 휴강·경기 알림은 ‘변경’ 탭에 저장되어 보호자 픽업 안내에도 반영됩니다</p></div>
-   <div class="row"><button class="btn icon out" data-a="mon" data-v="-1" aria-label="이전 달">${ic("cl")}</button><b style="min-width:108px;text-align:center;font-size:16px">${A.y}년 ${A.m+1}월</b><button class="btn icon out" data-a="mon" data-v="1" aria-label="다음 달">${ic("cr")}</button><button class="btn sm ghost" data-a="monToday">오늘</button><button class="btn pink" data-a="evNew">${ic("plus",16)}일정 추가</button></div></div>
+   <div class="row"><button class="btn icon out" data-a="mon" data-v="-1" aria-label="이전 달">${ic("cl")}</button><b style="min-width:108px;text-align:center;font-size:16px">${A.y}년 ${A.m+1}월</b><button class="btn icon out" data-a="mon" data-v="1" aria-label="다음 달">${ic("cr")}</button><button class="btn sm ghost" data-a="monToday">오늘</button><button class="btn out" data-a="evPaste">${ic("plus",16)}붙여넣기로 여러 개</button><button class="btn pink" data-a="evNew">${ic("plus",16)}일정 추가</button></div></div>
   <div class="row"><label class="chk"><input type="checkbox" id="showTrain" ${A.showTrain?"checked":""}> 요일별 픽업 운행 표시</label><span class="hint">· 날짜를 누르면 오른쪽에 상세, 한 번 더 누르면 일정 추가</span></div>
   <div class="calwrap"><div class="cal">${WEEK.map((w,i)=>`<div class="h" style="${i===0?"color:var(--r600)":i===6?"color:var(--b600)":""}">${w}</div>`).join("")}
    ${Array.from({length:42},(_,i)=>{ const d=addDays(start,i), k=ymd(d), it=dayItems(d); return `<button class="c ${d.getMonth()!==A.m?"out":""} ${k===ymd(t)?"today":""} ${k===A.pick?"pick":""}" data-a="calDay" data-d="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 ${it.length}건"><span class="dn" style="${d.getDay()===0?"color:var(--r600)":""}">${d.getDate()}</span>${it.slice(0,3).map(x=>`<span class="ev ${x.kind}">${esc(x.label)}</span>`).join("")}${it.length>3?`<span class="hint" style="font-size:11px">+${it.length-3}</span>`:""}</button>`; }).join("")}</div>
@@ -652,11 +656,12 @@ function vSchedule(){
     <div class="grid" style="gap:6px;margin-top:10px"><button class="btn sec" data-a="evNew" data-d="${A.pick}">${ic("plus",16)}이 날짜에 일정 추가</button><div class="row"><button class="btn sm out" style="flex:1" data-a="chNew" data-type="휴강" data-d="${A.pick}">휴강</button><button class="btn sm out" style="flex:1" data-a="chNew" data-type="결석" data-d="${A.pick}">결석</button><button class="btn sm out" style="flex:1" data-a="chNew" data-type="장소변경" data-d="${A.pick}">장소변경</button></div></div>
    </div></div>`;
 }
-function evDlg(i, date, type){
-  const isNew=i==null, e=isNew?{"날짜":date||A.pick||ymd(today()),"유형":type||"대회","제목":"","시작":"","종료":"","장소":"","대상":"","집합":"","준비물":"","참가":"","메모":"","종료일":""}:M.events.find(x=>x._i===i);
+function evDlg(i, date, type, from){
+  const isNew=i==null; A.repDates=[];
+  const e=isNew&&from?{...from,"날짜":date||from["날짜"],"참가":""}:isNew?{"날짜":date||A.pick||ymd(today()),"유형":type||"대회","제목":"","시작":"","종료":"","장소":"","대상":"","집합":"","준비물":"","참가":"","메모":"","종료일":""}:M.events.find(x=>x._i===i);
   if(!e) return;
   openLayer(`${head(isNew?"일정 추가":"일정 수정","‘일정’ 탭에 저장 · 휴강은 [휴강] 버튼으로 등록하면 픽업 안내에도 반영됩니다")}
-  <form class="ob" id="evF">
+  <form class="ob" id="evF" onchange="evRepPrev()">
    <div class="row" role="radiogroup" aria-label="유형">${Object.keys(EV_TYPES).map(k=>`<label class="chip ${e["유형"]===k?"on":""}"><input type="radio" name="유형" value="${k}" ${e["유형"]===k?"checked":""} style="position:absolute;opacity:0;width:1px">${k}</label>`).join("")}<button type="button" class="chip" data-a="evToOff">휴강 →</button></div>
    <label class="f">제목 *<input class="inp" name="제목" value="${esc(e["제목"])}" placeholder="예: 겨울 유소년 리그 1R"></label>
    <div class="two"><label class="f">날짜 *<input class="inp" type="date" name="날짜" value="${esc(nd(e["날짜"]))}"></label><label class="f">종료일 <small>여러 날일 때</small><input class="inp" type="date" name="종료일" value="${esc(nd(e["종료일"]))}"></label></div>
@@ -664,19 +669,27 @@ function evDlg(i, date, type){
    <div class="two"><label class="f">장소<input class="inp" name="장소" list="dlVenues" value="${esc(e["장소"])}"></label><label class="f">대상 <small>비우면 전체</small><input class="inp" name="대상" list="dlCls" value="${esc(e["대상"])}" placeholder="예: U10, U12"></label></div>
    <div class="two"><label class="f">집합 시간<input class="inp" type="time" name="집합" value="${esc(hhmm(e["집합"]))}"></label><label class="f">준비물<input class="inp" name="준비물" value="${esc(e["준비물"])}"></label></div>
    <label class="f">메모<input class="inp" name="메모" value="${esc(e["메모"])}"></label>
-   ${isNew?`<label class="chk"><input type="checkbox" name="game"> 보호자 픽업 안내에도 ‘경기’ 알림 표시 (변경 탭에 추가)</label><label class="chk"><input type="checkbox" name="rep"> 이번 달 매주 같은 요일 반복</label>`:""}
+   ${isNew?`<fieldset class="rep" oninput="evRepPrev()"><legend>같은 일정을 여러 날짜에</legend>
+     <div class="row" role="radiogroup" aria-label="반복 방식">${[["one","한 번"],["week","기간 안 요일 반복"],["multi","날짜 직접 고르기"]].map(([v,t],k)=>`<label class="chip ${k?"":"on"}"><input type="radio" name="repMode" value="${v}" ${k?"":"checked"} style="position:absolute;opacity:0;width:1px">${t}</label>`).join("")}</div>
+     <div class="rep-week" hidden><div class="two"><label class="f">반복 끝나는 날<input class="inp" type="date" name="repUntil"></label><div class="f">요일<div class="row" style="gap:4px">${["월","화","수","목","금","토","일"].map((t,k)=>`<label class="chip wd"><input type="checkbox" name="wd" value="${(k+1)%7}" style="position:absolute;opacity:0;width:1px">${t}</label>`).join("")}</div></div></div>
+       <div class="row" style="gap:6px"><button type="button" class="btn sm sec" data-a="repWd" data-v="1,2,3,4,5">평일(월~금)</button><button type="button" class="btn sm sec" data-a="repWd" data-v="0,6">주말</button><button type="button" class="btn sm sec" data-a="repWd" data-v="">요일 비우기</button></div></div>
+     <div class="rep-multi" hidden><div class="row"><input class="inp" type="date" id="repAddD" style="max-width:190px"><button type="button" class="btn sm" data-a="repAdd">날짜 추가</button><button type="button" class="btn sm sec" data-a="repAddWeek">+1주 뒤 추가</button></div><div class="row" id="repChips" style="gap:6px;margin-top:8px"></div></div>
+     <p class="hint" id="repN" aria-live="polite">일정 1개가 만들어집니다</p></fieldset>
+   <label class="chk"><input type="checkbox" name="game"> 보호자 픽업 안내에도 ‘경기’ 알림 표시 (변경 탭에 추가)</label>`:""}
   </form>
-  <div class="of">${isNew?"":`<button class="btn ghost" style="color:var(--r600);margin-right:auto" data-a="evDel" data-i="${i}">${ic("trash",16)}삭제</button>`}<button class="btn out" data-a="close">취소</button><button class="btn" data-a="evSave" data-i="${isNew?"":i}">저장</button></div>`,"dlg");
+  <div class="of">${isNew?"":`<button class="btn ghost" style="color:var(--r600);margin-right:auto" data-a="evDel" data-i="${i}">${ic("trash",16)}삭제</button><button class="btn out" data-a="evCopy" data-i="${i}">복제해서 다른 날짜에</button>`}<button class="btn out" data-a="close">취소</button><button class="btn" data-a="evSave" data-i="${isNew?"":i}">저장</button></div>`,"dlg");
 }
 function evSave(iStr){
   if(!req("evF","제목","제목을 입력하세요")||!req("evF","날짜","날짜를 고르세요")) return;
   const f=fd("evF"), isNew=iStr==="";
-  mut(isNew?"일정을 추가했습니다":"일정을 수정했습니다",()=>{
+  if(isNew){ const n=evRepDates().length; if(!n){ toast("반복할 날짜가 없습니다. 요일·끝나는 날을 확인하세요"); return; } if(n>60){ toast("한 번에 60개까지 만들 수 있습니다"); return; } }
+  const DATES=isNew?evRepDates():[], nNew=DATES.length;
+  mut(isNew?(nNew>1?`일정 ${nNew}개를 추가했습니다`:"일정을 추가했습니다"):"일정을 수정했습니다",()=>{
     const list=rows("일정"), keys=["날짜","종료일","유형","제목","시작","종료","장소","대상","집합","준비물","메모"];
     if(isNew){
-      const base=parseDate(f["날짜"]), n=f.rep?6:1;
-      for(let w=0;w<n;w++){ const d=addDays(base,7*w); if(w&&d.getMonth()!==base.getMonth()) break;
-        const o=Object.fromEntries(COLS.일정.map(k=>[k,""])); keys.forEach(k=>o[k]=f[k]||""); o["날짜"]=ymd(d); if(f["종료일"]) o["종료일"]=ymd(addDays(parseDate(f["종료일"]),7*w)); list.push(o);
+      const dates=DATES, multi=dates.length>1, span=f["종료일"]?Math.round((parseDate(f["종료일"])-parseDate(f["날짜"]))/864e5):0;
+      for(const d of dates){
+        const o=Object.fromEntries(COLS.일정.map(k=>[k,""])); keys.forEach(k=>o[k]=f[k]||""); o["날짜"]=ymd(d); o["종료일"]=span>0?ymd(addDays(d,span)):(multi?"":o["종료일"]); list.push(o);
         if(f.game){ const ch=rows("변경"); ch.push({"시작일":o["날짜"],"종료일":o["종료일"]||o["날짜"],"이름":"","유형":"경기","회차":"","정류장":"","시간":"","메모":o["제목"]}); setRows("변경",ch); }
       }
     } else { const o=list.find(r=>r._i===+iStr); keys.forEach(k=>o[k]=f[k]||""); }
@@ -685,6 +698,64 @@ function evSave(iStr){
     const d=parseDate(f["날짜"]); A.pick=ymd(d); A.y=d.getFullYear(); A.m=d.getMonth();
   });
   closeLayer();
+}
+
+/* 여러 날짜 등록 */
+function evRepDates(){
+  const F=document.getElementById("evF"); if(!F) return [];
+  const base=parseDate(F.querySelector("[name=날짜]").value); if(!base) return [];
+  const mode=(F.querySelector("[name=repMode]:checked")||{}).value||"one";
+  if(mode==="week"){
+    const until=parseDate(F.querySelector("[name=repUntil]").value), wd=[...F.querySelectorAll("[name=wd]:checked")].map(x=>+x.value);
+    if(!until||!wd.length||until<base) return [];
+    const out=[]; for(let d=new Date(base); d<=until && out.length<=60; d=addDays(d,1)) if(wd.includes(d.getDay())) out.push(new Date(d)); return out;
+  }
+  if(mode==="multi"){ const set=new Set([ymd(base),...(A.repDates||[])]); return [...set].sort().map(parseDate); }
+  return [base];
+}
+function evRepPrev(){
+  const F=document.getElementById("evF"); if(!F||!F.querySelector(".rep")) return;
+  const mode=(F.querySelector("[name=repMode]:checked")||{}).value||"one";
+  F.querySelectorAll(".rep .chip").forEach(c=>{ const i=c.querySelector("input"); if(i) c.classList.toggle("on",i.checked); });
+  F.querySelector(".rep-week").hidden=mode!=="week"; F.querySelector(".rep-multi").hidden=mode!=="multi";
+  if(mode==="week"){ const u=F.querySelector("[name=repUntil]"); if(!u.value){ const b=parseDate(F.querySelector("[name=날짜]").value); if(b) u.value=ymd(addDays(b,27)); }
+    if(!F.querySelector("[name=wd]:checked")){ const b=parseDate(F.querySelector("[name=날짜]").value); const x=b&&F.querySelector(`[name=wd][value="${b.getDay()}"]`); if(x){ x.checked=true; x.closest(".chip").classList.add("on"); } } }
+  const base=F.querySelector("[name=날짜]").value;
+  document.getElementById("repChips").innerHTML=evRepDates().map(d=>`<span class="chip on">${mdw(d)}${ymd(d)!==nd(base)?` <button type="button" class="x" data-a="repDel" data-v="${ymd(d)}" aria-label="${mdw(d)} 빼기">×</button>`:""}</span>`).join("");
+  const ds=evRepDates(); document.getElementById("repN").innerHTML=ds.length?`일정 <b>${ds.length}개</b>가 만들어집니다${ds.length>1?` · ${mdw(ds[0])} ~ ${mdw(ds[ds.length-1])}`:""}`:`<span style="color:var(--r600)">만들어질 날짜가 없습니다</span>`;
+}
+/* 붙여넣기: 엑셀·시트에서 복사한 표 또는 쉼표 구분 텍스트 */
+const PASTE_COLS=["날짜","종료일","유형","제목","시작","종료","장소","대상","집합","준비물","메모"];
+function parsePaste(txt){
+  const lines=String(txt||"").split(/\r?\n/).map(l=>l.replace(/\s+$/,"")).filter(l=>l.trim());
+  if(!lines.length) return [];
+  const sp=l=>l.includes("\t")?l.split("\t"):l.split(/\s*,\s*/);
+  let cols=PASTE_COLS, start=0; const h=sp(lines[0]).map(x=>x.trim());
+  if(h.includes("날짜")){ cols=h; start=1; }
+  return lines.slice(start).map(l=>{ const c=sp(l), o=Object.fromEntries(COLS.일정.map(k=>[k,""])); cols.forEach((k,j)=>{ if(k in o) o[k]=(c[j]||"").trim(); });
+    const d=parseDate(o["날짜"]), e=o["종료일"]?parseDate(o["종료일"]):null; let err="";
+    if(!d) err="날짜 인식 불가"; else if(!o["제목"]) err="제목 없음"; else if(o["종료일"]&&!e) err="종료일 인식 불가";
+    if(!o["유형"]) o["유형"]="행사"; if(d) o["날짜"]=ymd(d); if(e) o["종료일"]=ymd(e);
+    o["시작"]=hhmm(o["시작"])||o["시작"]; o["종료"]=hhmm(o["종료"])||o["종료"];
+    const dup=d&&M.events.some(x=>nd(x["날짜"])===o["날짜"]&&x["제목"]===o["제목"]);
+    return {o,err,dup}; });
+}
+function evPasteDlg(){
+  openLayer(`${head("붙여넣기로 일정 여러 개 추가","엑셀·구글시트에서 복사한 표를 그대로 붙여넣으세요. 첫 줄이 제목줄이면 열 순서는 자유")}
+  <div class="ob"><p class="hint">열 순서(제목줄 없을 때): ${PASTE_COLS.join(" · ")}</p>
+   <textarea class="inp" id="pasteT" rows="9" style="font:13px/1.5 ui-monospace,monospace;white-space:pre" placeholder="2027-01-04		훈련	동계 특강	10:00		별내점" oninput="evPastePrev()"></textarea>
+   <div id="pasteP" style="margin-top:10px"></div></div>
+  <div class="of"><button class="btn out" data-a="close">취소</button><button class="btn" data-a="evPasteSave" id="pasteBtn" disabled>추가</button></div>`,"dlg");
+}
+function evPastePrev(){
+  const r=parsePaste(document.getElementById("pasteT").value), ok=r.filter(x=>!x.err&&!x.dup);
+  document.getElementById("pasteBtn").disabled=!ok.length; document.getElementById("pasteBtn").textContent=ok.length?`${ok.length}개 추가`:"추가";
+  document.getElementById("pasteP").innerHTML=r.length?`<div class="scroll"><table class="t"><thead><tr><th>날짜</th><th>유형</th><th>제목</th><th>시간</th><th>장소</th><th>상태</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.o["날짜"])}${x.o["종료일"]?" ~ "+esc(x.o["종료일"]):""}</td><td>${esc(x.o["유형"])}</td><td>${esc(x.o["제목"])}</td><td>${esc(x.o["시작"])}</td><td>${esc(x.o["장소"])}</td><td>${x.err?`<span class="bd red">${esc(x.err)}</span>`:x.dup?`<span class="bd amber">이미 있음 · 건너뜀</span>`:`<span class="bd green">추가</span>`}</td></tr>`).join("")}</tbody></table></div>`:"";
+}
+function evPasteSave(){
+  const ok=parsePaste(document.getElementById("pasteT").value).filter(x=>!x.err&&!x.dup).map(x=>x.o); if(!ok.length) return;
+  closeLayer();
+  mut(`일정 ${ok.length}개를 추가했습니다`,()=>{ const l=rows("일정").concat(ok); l.sort((a,b)=>(nd(a["날짜"])||"9")<(nd(b["날짜"])||"9")?-1:1); setRows("일정",l); const d=parseDate(ok[0]["날짜"]); A.pick=ymd(d); A.y=d.getFullYear(); A.m=d.getMonth(); });
 }
 
 /* ================= 대회 ================= */
@@ -868,6 +939,13 @@ document.addEventListener("click",e=>{
     case "calDay": if(A.pick===d.d) evDlg(null,d.d); else { A.pick=d.d; render(); } break;
     case "evNew": evDlg(null,d.d||A.pick||ymd(today()),d.type); break;
     case "evEdit": evDlg(i); break;
+    case "evCopy": { const src=M.events.find(x=>x._i===i); closeLayer(); evDlg(null,null,null,src); setTimeout(()=>{ const r=document.querySelector('#evF [name=repMode][value=multi]'); if(r){ r.checked=true; evRepPrev(); } },0); break; }
+    case "repWd": { const vs=d.v?d.v.split(","):[]; document.querySelectorAll("#evF [name=wd]").forEach(x=>{ x.checked=vs.includes(x.value); }); evRepPrev(); break; }
+    case "repAdd": { const v=nd($("#repAddD").value); if(v&&!A.repDates.includes(v)) A.repDates.push(v); $("#repAddD").value=""; evRepPrev(); break; }
+    case "repAddWeek": { const ds=evRepDates(); if(ds.length){ const v=ymd(addDays(ds[ds.length-1],7)); if(!A.repDates.includes(v)) A.repDates.push(v); } evRepPrev(); break; }
+    case "repDel": A.repDates=A.repDates.filter(x=>x!==d.v); evRepPrev(); break;
+    case "evPaste": evPasteDlg(); break;
+    case "evPasteSave": evPasteSave(); break;
     case "evSave": evSave(d.i); break;
     case "evDel": { const ev=M.events.find(x=>x._i===i); closeLayer(); mut(`‘${ev["제목"]}’ 일정을 삭제했습니다`,()=>setRows("일정",rows("일정").filter(r=>r._i!==i))); break; }
     case "evToOff": { const dt=$("#evF [name=날짜]").value; closeLayer(); chDlg(null,{type:"휴강",d:dt}); break; }
