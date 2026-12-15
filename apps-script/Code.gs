@@ -35,8 +35,11 @@ const REQ_TAB = '보호자요청';    // 비공개 시트
 const PRIV_HEADERS = {
   '변경로그': ['시각', '관리자', '탭', '작업', '대상', '내용'],
   '알림구독': ['토큰', '등록일', '마지막 확인', '기기', '상태', '대상'],
-  '보호자요청': ['번호', '접수 시각', '상태', '아이', '날짜', '유형', '회차', '일정', '메모', '보낸 사람', '연락처 끝4', '처리자', '처리 시각']
+  '보호자요청': ['번호', '접수 시각', '상태', '아이', '날짜', '유형', '회차', '일정', '메모', '보낸 사람', '연락처 끝4', '처리자', '처리 시각', '알림토큰'],
+  '알림기록': ['시각', '대상', '제목', '내용', '링크', '보낸 사람', '결과']
 };
+const NOTI_TAB = '알림기록';
+const TOKEN_RE = /^[A-Za-z0-9_:\-]{20,4096}$/;
 const REQ_TYPES = ['결석', '지각', '개인픽업', '참여', '불참'];
 /** 행을 구분하는 열 (변경 기록의 '대상') */
 const KEYS = {
@@ -100,6 +103,10 @@ function privTab(name) {
     sh = ps.insertSheet(name);
     sh.getRange(1, 1, 1, PRIV_HEADERS[name].length).setNumberFormat('@').setValues([PRIV_HEADERS[name]]);
     sh.setFrozenRows(1);
+  } else {
+    // 열이 새로 늘어난 경우 제목줄 보충
+    const H = PRIV_HEADERS[name], have = sh.getLastColumn();
+    if (H && have < H.length) sh.getRange(1, have + 1, 1, H.length - have).setNumberFormat('@').setValues([H.slice(have)]);
   }
   return sh;
 }
@@ -132,6 +139,7 @@ function setAdminKey() {
 /** GET: 상태 확인 + 보호자 앱이 쓰는 푸시 공개 설정(비밀 아님) */
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'config') return out({ ok: true, push: pushPublicConfig() });
+  if (e && e.parameter && e.parameter.action === 'notices') return out({ ok: true, notices: readNotices(40, true) });
   return out({ ok: true, service: 'fctp-admin' });
 }
 
@@ -159,6 +167,8 @@ function doPost(e) {
     if (req.action === 'adminSubscribe') return out(subscribe(req, '관리자'));
     if (req.action === 'requests') return out({ ok: true, requests: readRequests(Number(req.limit) || 300) });
     if (req.action === 'requestSet') return out(setRequests(req, who));
+    if (req.action === 'notices') return out({ ok: true, notices: readNotices(Number(req.limit) || 100, false) });
+    if (req.action === 'pushTest') return out(pushTest(req, who));
 
     if (req.action === 'save') {
       const changes = req.changes || [];
@@ -371,7 +381,8 @@ function pushStats() {
   const p = PropertiesService.getScriptProperties();
   const subs = activeSubs('보호자'), by = {};
   subs.forEach(s => by[s.dev] = (by[s.dev] || 0) + 1);
-  return { web: !!p.getProperty('PUSH_WEB'), vapid: !!p.getProperty('PUSH_VAPID'), server: !!p.getProperty('FCM_KEY'), active: subs.length, byDevice: by, admins: activeSubs('관리자').length };
+  let last = null; try { last = JSON.parse(p.getProperty('PUSH_LAST') || 'null'); } catch (e) {}
+  return { web: !!p.getProperty('PUSH_WEB'), vapid: !!p.getProperty('PUSH_VAPID'), server: !!p.getProperty('FCM_KEY'), active: subs.length, byDevice: by, admins: activeSubs('관리자').length, last: last };
 }
 function b64url(v) { return Utilities.base64EncodeWebSafe(v).replace(/=+$/, ''); }
 function fcmAccessToken() {
@@ -397,16 +408,47 @@ function sendPush(req, who) {
   const url = /^\?[\w=&%.-]*$|^\.\/[\w?=&%.-]*$/.test(req.url || '') ? req.url : './';
   const subs = activeSubs('보호자');
   if (!subs.length) return { ok: false, error: '알림을 받는 기기가 아직 없습니다' };
-  const r = pushTo(subs, { title: title, body: body, url: url, tag: 'fctp-' + Date.now() });
+  const r = notify('보호자', subs, title, body, url, who);
+  if (!r.sent && r.error) return { ok: false, error: '발송 실패: ' + r.error };
   writeLog(who, [{ tab: '알림', action: '발송', target: title, detail: clip(body + ' · ' + r.sent + '대 발송' + (r.failed ? ', 실패 ' + r.failed + (r.removed ? ' (해지 ' + r.removed + ')' : '') : ''), 400) }]);
-  return { ok: true, sent: r.sent, failed: r.failed, removed: r.removed };
+  return { ok: true, sent: r.sent, failed: r.failed, removed: r.removed, error: r.error || '' };
+}
+/** 발송 + 알림기록 저장 + 마지막 결과 보관 */
+function notify(target, subs, title, body, url, who) {
+  let r;
+  try { r = pushTo(subs, { title: title, body: body, url: url, tag: 'fctp-' + Date.now() }); }
+  catch (e) { r = { sent: 0, failed: subs.length, removed: 0, error: String(e.message || e) }; }
+  const res = subs.length ? (r.sent + '대 발송' + (r.failed ? ', 실패 ' + r.failed : '') + (r.error ? ' · ' + r.error : '')) : '받는 기기 없음';
+  try {
+    const now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
+    const sh = privTab(NOTI_TAB);
+    sh.getRange(sh.getLastRow() + 1, 1, 1, 7).setNumberFormat('@').setValues([[now, target, clip(title, 60), clip(body, 200), url, who || '', clip(res, 300)]]);
+    if (subs.length) PropertiesService.getScriptProperties().setProperty('PUSH_LAST', JSON.stringify({ at: now, target: target, sent: r.sent, failed: r.failed, error: clip(r.error || '', 300) }));
+  } catch (e) {}
+  return r;
+}
+function readNotices(limit, publicOnly) {
+  const sh = privTab(NOTI_TAB), last = sh.getLastRow();
+  if (last < 2) return [];
+  const n = Math.min(400, last - 1);
+  let rows = sh.getRange(last - n + 1, 1, n, 7).getDisplayValues().reverse();
+  if (publicOnly) rows = rows.filter(r => r[1] === '보호자').map(r => [r[0], r[2], r[3], r[4]]);
+  return rows.slice(0, limit);
+}
+/** 관리자 기기로 테스트 발송 (원인 확인용 상세 결과) */
+function pushTest(req, who) {
+  const subs = activeSubs('관리자');
+  if (TOKEN_RE.test(String(req.token || '')) && !subs.some(s => s.token === req.token)) subs.push({ token: req.token, row: 0 });
+  if (!subs.length) return { ok: false, error: '알림을 켠 관리자 기기가 없습니다. [보호자 요청 → 이 기기로 요청 알림 받기]를 먼저 켜 주세요.' };
+  const r = notify('관리자', subs, '테스트 알림', '태풍FC 알림이 정상적으로 도착했습니다. (' + (who || '') + ')', 'admin.html#push', who);
+  return { ok: true, sent: r.sent, failed: r.failed, removed: r.removed, error: r.error || '', devices: subs.length };
 }
 /** 토큰 목록에 data 메시지 발송 (서비스 워커가 알림을 그림) */
 function pushTo(subs, data) {
   const p = PropertiesService.getScriptProperties();
   if (!subs.length || !p.getProperty('FCM_KEY')) return { sent: 0, failed: 0, removed: 0 };
   const at = fcmAccessToken(), project = p.getProperty('FCM_PROJECT');
-  let sent = 0, failed = 0;
+  let sent = 0, failed = 0, error = '';
   const dead = [];
   for (let i = 0; i < subs.length; i += 100) {
     const chunk = subs.slice(i, i + 100);
@@ -418,11 +460,15 @@ function pushTo(subs, data) {
     res.forEach((r, k) => {
       const code = r.getResponseCode();
       if (code === 200) sent++;
-      else { failed++; if (code === 404 || /UNREGISTERED|registration-token-not-registered/.test(r.getContentText())) dead.push(chunk[k].row); }
+      else {
+        failed++; const txt = r.getContentText();
+        if (!error) { let m = ''; try { const j = JSON.parse(txt); m = (j.error && (j.error.status + ' ' + j.error.message)) || ''; } catch (e) {} error = 'FCM ' + code + ' ' + clip(m || txt, 200); }
+        if ((code === 404 || /UNREGISTERED|registration-token-not-registered/.test(txt)) && chunk[k].row) dead.push(chunk[k].row);
+      }
     });
   }
   if (dead.length) { const sh = privTab(SUBS_TAB); dead.forEach(row => sh.getRange(row, 5).setValue('해지')); }
-  return { sent: sent, failed: failed, removed: dead.length };
+  return { sent: sent, failed: failed, removed: dead.length, error: error };
 }
 
 /* ===================== 보호자 요청 ===================== */
@@ -449,14 +495,14 @@ function report(req) {
     const sh = privTab(REQ_TAB);
     id = 'R' + Utilities.formatDate(now, 'Asia/Seoul', 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10);
     const at = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
-    sh.getRange(sh.getLastRow() + 1, 1, 1, 13).setNumberFormat('@').setValues([[id, at, '대기', kid, date, type,
-      clip(String(req.session || ''), 20), clip(String(req.event || ''), 60), clip(String(req.memo || '').trim(), 200), sender, last4, '', '']]);
+    sh.getRange(sh.getLastRow() + 1, 1, 1, 14).setNumberFormat('@').setValues([[id, at, '대기', kid, date, type,
+      clip(String(req.session || ''), 20), clip(String(req.event || ''), 60), clip(String(req.memo || '').trim(), 200), sender, last4, '', '', TOKEN_RE.test(String(req.token || '')) ? String(req.token) : '']]);
   } finally { lock.releaseLock(); }
   cache.put(dk, '1', 120); cache.put(day, String(cnt + 1), 21600);
   try {
     const md = date.slice(5).replace('-', '/');
-    pushTo(activeSubs('관리자'), { title: '보호자 요청 · ' + kid + ' ' + type, body: md + (req.session ? ' ' + req.session : '') + (req.event ? ' · ' + req.event : '') + (req.memo ? ' · ' + clip(req.memo, 60) : '') + ' (' + sender + ')',
-      url: 'admin.html#requests', tag: 'fctp-req-' + id });
+    notify('관리자', activeSubs('관리자'), '보호자 요청 · ' + kid + ' ' + type, md + (req.session ? ' ' + req.session : '') + (req.event ? ' · ' + req.event : '') + (req.memo ? ' · ' + clip(req.memo, 60) : '') + ' (' + sender + ')',
+      'admin.html#requests', sender);
   } catch (e) { /* 알림 실패해도 접수는 유지 */ }
   return { ok: true, id: id };
 }
@@ -464,14 +510,14 @@ function reportStatus(req) {
   const ids = (req.ids || []).slice(0, 30).map(String);
   const sh = privTab(REQ_TAB), last = sh.getLastRow(), out = {};
   if (last < 2 || !ids.length) return { ok: true, status: out };
-  sh.getRange(2, 1, last - 1, 3).getValues().forEach(r => { if (ids.indexOf(String(r[0])) >= 0) out[r[0]] = r[2]; });
+  sh.getRange(2, 1, last - 1, 13).getDisplayValues().forEach(r => { if (ids.indexOf(String(r[0])) >= 0) out[r[0]] = { state: r[2], at: r[12] }; });
   return { ok: true, status: out };
 }
 function readRequests(limit) {
   const sh = privTab(REQ_TAB), last = sh.getLastRow();
   if (last < 2) return [];
   const n = Math.min(limit, last - 1);
-  return sh.getRange(last - n + 1, 1, n, 13).getDisplayValues().reverse();
+  return sh.getRange(last - n + 1, 1, n, 13).getDisplayValues().reverse();  // 알림토큰(14열)은 내보내지 않음
 }
 function setRequests(req, who) {
   const items = (req.items || []).slice(0, 100), states = ['대기', '반영', '확인', '보류'];
@@ -480,14 +526,22 @@ function setRequests(req, who) {
   const ids = sh.getRange(2, 1, last - 1, 1).getValues().map(r => String(r[0]));
   const now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
   const logs = [];
+  let pushed = 0;
   items.forEach(it => {
     const i = ids.indexOf(String(it.id)); if (i < 0 || states.indexOf(it.state) < 0) return;
-    const row = sh.getRange(i + 2, 1, 1, 13).getValues()[0];
+    const row = sh.getRange(i + 2, 1, 1, 14).getDisplayValues()[0];
+    const before = row[2];
     sh.getRange(i + 2, 3).setValue(it.state); sh.getRange(i + 2, 12, 1, 2).setValues([[who, now]]);
     logs.push({ tab: '보호자요청', action: it.state, target: row[3] + ' · ' + row[5], detail: row[4] + (row[8] ? ' · ' + row[8] : '') });
+    // 보낸 보호자에게 '감독님이 확인했습니다' 알림 (알림을 켠 기기만)
+    if ((it.state === '반영' || it.state === '확인') && before === '대기' && TOKEN_RE.test(row[13] || '')) {
+      const md = String(row[4]).slice(5).replace('-', '/');
+      const r = notify('개인', [{ token: row[13], row: 0 }], '감독님이 확인했습니다', row[3] + ' ' + md + ' ' + row[5] + ' 요청이 ' + (it.state === '반영' ? '반영됐어요.' : '확인됐어요.'), './?notice=1', who);
+      pushed += r.sent;
+    }
   });
   writeLog(who, logs);
-  return { ok: true };
+  return { ok: true, pushed: pushed };
 }
 
 function out(obj) {

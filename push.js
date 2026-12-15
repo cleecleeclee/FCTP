@@ -18,7 +18,7 @@
   P.permission = function () { return 'Notification' in window ? Notification.permission : 'unsupported'; };
 
   P.config = function (writeUrl) {
-    try { var c = JSON.parse(localStorage.getItem('fctp-push-cfg') || 'null'); if (c && Date.now() - c.at < 6 * 3600e3) return Promise.resolve(c.cfg); } catch (e) {}
+    try { var c = JSON.parse(localStorage.getItem('fctp-push-cfg') || 'null'); if (c && Date.now() - c.at < (c.cfg ? 6 * 3600e3 : 120e3)) return Promise.resolve(c.cfg); } catch (e) {}
     return fetch(writeUrl + '?action=config').then(function (r) { return r.json(); }).then(function (j) {
       var cfg = j && j.ok ? j.push : null;
       try { localStorage.setItem('fctp-push-cfg', JSON.stringify({ at: Date.now(), cfg: cfg })); } catch (e) {}
@@ -48,6 +48,7 @@
     });
   }
   function saved(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  P.token = function (key) { var s = saved(key); return s && P.permission() === 'granted' ? s.token : ''; };
   P.isOn = function (key) { return P.permission() === 'granted' && !!saved(key); };
 
   /* 반드시 버튼 클릭 안에서 바로 호출 (iPhone은 권한 요청 전에 다른 대기가 있으면 거절됨) */
