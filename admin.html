@@ -211,6 +211,11 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;padding:10px 12px 10px 16px;border-radius:10px;z-index:100;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:var(--sh2);transition:transform .22s;max-width:calc(100% - 24px)}
 .toast.show{transform:translateX(-50%)}
 .toast.err{background:var(--r700)}
+.seg{display:inline-flex;gap:4px;background:#f1f5f9;border-radius:10px;padding:4px;margin-top:4px;width:max-content}
+.seg-b{all:unset;cursor:pointer;padding:7px 14px;border-radius:7px;font-size:13.5px;font-weight:600;color:#475569}
+.seg-b:hover{color:#0f172a}.seg-b:focus-visible{outline:2px solid #0f172a;outline-offset:1px}
+.seg-b.on{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.12)}
+.seg-b.on.red{color:#b91c1c}.seg-b.on.blue{color:#1d4ed8}
 .reqpop{position:fixed;right:20px;top:16px;z-index:120;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line,#e2e8f0);border-left:4px solid #e11d48;border-radius:12px;padding:12px 12px 12px 14px;box-shadow:0 10px 30px rgba(15,23,42,.14);max-width:min(440px,calc(100% - 24px));transform:translateY(-160%);transition:transform .25s}
 .reqpop.show{transform:none}
 .reqpop .rp-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#fff1f2;color:#e11d48;flex:none}
@@ -1526,14 +1531,33 @@ async function pushTestNow(){
 }
 
 /* ================= 알림 발송 ================= */
-const PUSH_TPL=[["월간 스케줄 업데이트","월간 스케줄이 업데이트됐어요","대회·행사 일정을 확인해 주세요.","./?view=schedule"],["픽업 시간표 변경","픽업 시간표가 바뀌었어요","우리 아이 탑승 시간과 정류장을 다시 확인해 주세요.","./"],["휴강 안내","휴강 안내","오늘 수업은 휴강입니다. 자세한 내용은 앱에서 확인해 주세요.","./"],["경기 안내","경기 안내","경기일입니다. 유니폼 2벌을 챙겨 주세요.","./?view=schedule"]];
+/* 알림 분류: 일반 / 긴급 / 우천 — 제목 앞에 [긴급]·[우천]이 붙고, 보호자 앱 알림함에 색 배지로 보입니다.
+   ○○ 표시는 보내기 전에 실제 내용으로 바꿔야 발송됩니다. */
+const PUSH_CATS=[["일반","",""],["긴급","[긴급]","red"],["우천","[우천]","blue"]];
+const PUSH_SETS={
+ 일반:[["월간 스케줄 업데이트","월간 스케줄이 업데이트됐어요","대회·행사 일정을 확인해 주세요.","./?view=schedule"],["픽업 시간표 변경","픽업 시간표가 바뀌었어요","우리 아이 탑승 시간과 정류장을 다시 확인해 주세요.","./"],["휴강 안내","휴강 안내","오늘 수업은 휴강입니다. 자세한 내용은 앱에서 확인해 주세요.","./"],["경기 안내","경기 안내","경기일입니다. 유니폼 2벌을 챙겨 주세요.","./?view=schedule"]],
+ 우천:[["실내 수업 · 픽업 동일","오늘 실내점에서 수업합니다","비 소식으로 오늘 수업은 실내점에서 진행합니다. 픽업 시간은 같습니다.","./"],
+  ["실내 수업 · 픽업 변경","오늘 실내점 수업 · 픽업 시간 변경","비 소식으로 오늘 실내점에서 수업합니다. 바뀐 픽업 시간과 정류장을 앱에서 꼭 확인해 주세요.","./"],
+  ["우천 시 장소 예고","○○(토) 우천 시 장소 안내","비가 오면 실내구장에서 오후 2시, 비가 안 오면 ○○구장에서 진행합니다.","./?view=schedule"],
+  ["연습경기 취소","예정된 연습경기가 취소되었습니다","비 소식으로 ○○(토) 연습경기는 취소되었습니다. 바뀐 일정은 월간 스케줄에서 확인해 주세요.","./?view=schedule"],
+  ["우천 휴강","오늘 수업은 휴강합니다","비로 인해 오늘 수업은 휴강합니다. 자세한 내용은 앱에서 확인해 주세요.","./"]],
+ 긴급:[["버스 지연","픽업 버스가 늦어지고 있어요","교통 상황으로 약 ○○분 늦어지고 있습니다. 정류장에서 잠시만 기다려 주세요.","./"],
+  ["당일 휴강","오늘 수업이 휴강되었습니다","사정으로 오늘 수업은 휴강합니다. 자세한 내용은 앱에서 확인해 주세요.","./"],
+  ["훈련 장소 변경","오늘 훈련 장소가 바뀌었어요","오늘 훈련은 ○○에서 진행합니다. 픽업 시간과 정류장을 앱에서 확인해 주세요.","./"],
+  ["기상 특보","기상 특보로 오늘 일정이 바뀝니다","○○ 특보로 오늘 야외 훈련은 ○○(으)로 대체합니다. 자세한 내용은 앱에서 확인해 주세요.","./"]]};
+const PUSH_TPL=PUSH_SETS.일반;
+const pushPre=c=>(PUSH_CATS.find(x=>x[0]===c)||PUSH_CATS[0])[1];
+const pushStrip=t=>String(t||"").replace(/^\s*\[(긴급|우천)\]\s*/,"");
+const pushWithCat=(c,t)=>{ const b=pushStrip(t); const p=pushPre(c); return p&&b?p+" "+b:b; };
+const pushCatOf=t=>{ const m=String(t||"").match(/^\s*\[(긴급|우천)\]/); return m?m[1]:"일반"; };
+function pushCatBadge(t){ const c=pushCatOf(t), x=PUSH_CATS.find(k=>k[0]===c); return x&&x[2]?`<span class="bd ${x[2]}" style="margin-right:4px">${c}</span>`:""; }
 async function loadPushStats(){
   try{ const j=await api({action:"pushStats"}); A.pstats=j.stats; A.pErr=""; }catch(e){ A.pstats=null; A.pErr=/알 수 없는 요청/.test(e.message)?"old":e.message; }
   if(A.view==="push") render();
 }
 function vPush(){
   if(A.pstats===undefined&&!A.pErr){ loadPushStats(); return `<div class="mh"><div><h2>알림 발송</h2></div></div><div class="card pad"><div class="empty">불러오는 중…</div></div>`; }
-  const st=A.pstats||{}, ready=st.web&&st.vapid&&st.server, dr=A.pushDraft||(A.pushDraft={title:"",body:"",url:"./"});
+  const st=A.pstats||{}, ready=st.web&&st.vapid&&st.server, dr=A.pushDraft||(A.pushDraft={title:"",body:"",url:"./"}), cat=A.pushCat||"일반";
   if(A.lastSaved&&!dr.title&&Date.now()-A.lastSaved.at<36e5){ const t=A.lastSaved.tabs.includes("일정")?PUSH_TPL[0]:PUSH_TPL[1]; dr.title=t[1]; dr.body=t[2]; dr.url=t[3]; }
   const hist=(A.logs||[]).filter(r=>r[2]==="알림").slice(0,10);
   if(!A.logs&&!A.logErr) loadLogs();
@@ -1555,8 +1579,10 @@ function vPush(){
      <p class="hint">안 올 때: ① 휴대폰 방해금지·절전 모드 해제 ② 아이폰은 홈 화면 아이콘으로 연 콘솔에서 알림을 켰는지 ③ 안드로이드는 크롬 앱 알림 허용 ④ 성공인데 안 오면 [이 기기로 요청 알림 받기]를 껐다 다시 켜기</p></div>`; })()}
   <div class="grid g2">
    <div class="card pad"><form id="pushF" class="grid" style="gap:12px">
-    <div class="row" style="gap:6px">${PUSH_TPL.map((t,i)=>`<button type="button" class="chip" data-a="pushTpl" data-v="${i}">${t[0]}</button>`).join("")}</div>
-    <label class="f">제목 *<input class="inp" name="title" maxlength="60" value="${esc(dr.title)}" placeholder="예: 12월 월간 스케줄이 업데이트됐어요"></label>
+    <div class="f"><span>분류</span><div class="seg" role="radiogroup" aria-label="알림 분류">${PUSH_CATS.map(([c,,col])=>`<button type="button" role="radio" aria-checked="${cat===c}" class="seg-b ${cat===c?"on "+(col||""):""}" data-a="pushCat" data-v="${c}">${c==="긴급"?"🚨 ":c==="우천"?"☔ ":""}${c}</button>`).join("")}</div></div>
+    <div class="f"><span>${cat==="일반"?"자주 쓰는 문구":cat+" 문구"} <small class="muted">누르면 제목·내용이 채워집니다</small></span><div class="row" style="gap:6px">${PUSH_SETS[cat].map((t,i)=>`<button type="button" class="chip" data-a="pushTpl" data-v="${i}">${t[0]}</button>`).join("")}</div></div>
+    ${cat==="우천"?`<p class="hint" style="margin:0">픽업 시간·정류장이 바뀌면 먼저 <a href="#routes">픽업관리 → 이 날만</a>에서 고친 뒤 보내세요. 보호자는 알림을 누르면 바뀐 시간표를 봅니다.</p>`:cat==="긴급"?`<p class="hint" style="margin:0">긴급 알림은 보호자 휴대폰에서 직접 닫을 때까지 화면에 남습니다(안드로이드). 꼭 필요한 경우에만 쓰세요.</p>`:""}
+    <label class="f">제목 *<input class="inp" name="title" maxlength="60" value="${esc(dr.title)}" placeholder="${cat==="일반"?"예: 12월 월간 스케줄이 업데이트됐어요":pushPre(cat)+" 예: "+PUSH_SETS[cat][0][1]}"></label>
     <label class="f">내용<textarea class="inp" name="body" rows="3" maxlength="200" placeholder="한두 문장으로 짧게">${esc(dr.body)}</textarea></label>
     <label class="f">누르면 열 화면<select class="sel" name="url">${[["./","캘린더 · 픽업 시간표"],["./?view=schedule","캘린더 · 월간 스케줄"],["./?view=kids","아이별 스케줄"],["./?view=info","유니폼과 회비"]].map(([v,l])=>`<option value="${v}" ${dr.url===v?"selected":""}>${l}</option>`).join("")}</select></label>
     <label class="chk"><input type="checkbox" name="ok"> 감독님(담당자) 확인을 받은 내용입니다</label>
@@ -1566,12 +1592,14 @@ function vPush(){
    <div class="card pad"><b style="font-size:13px;color:var(--mut)">미리보기 (휴대폰 잠금화면)</b>
     <div class="nprev"><img src="icons/icon-192.png" alt=""><div><div class="nt"><b id="npT">${esc(dr.title||"제목")}</b><span>지금</span></div><p id="npB">${esc(dr.body||"내용")}</p></div></div>
     <b style="font-size:13px;color:var(--mut);display:block;margin-top:18px">최근 발송</b>
-    ${hist.length?hist.map(r=>`<div class="li"><div><b>${esc(r[4])}</b><p>${esc(r[5])}</p></div><span class="muted" style="font-size:12px;white-space:nowrap">${esc(r[0].slice(5,16))} · ${esc(r[1])}</span></div>`).join(""):`<div class="empty" style="padding:16px">아직 보낸 알림이 없습니다</div>`}
+    ${hist.length?hist.map(r=>`<div class="li"><div><b>${pushCatBadge(r[4])}${esc(pushStrip(r[4]))}</b><p>${esc(r[5])}</p></div><span class="muted" style="font-size:12px;white-space:nowrap">${esc(r[0].slice(5,16))} · ${esc(r[1])}</span></div>`).join(""):`<div class="empty" style="padding:16px">아직 보낸 알림이 없습니다</div>`}
    </div>
   </div>`;
 }
 async function pushSendNow(){
   const f=fd("pushF"); if(!f.title) return toast("제목을 입력하세요",false,true);
+  const cat=A.pushCat||"일반"; if(cat!=="일반") f.title=pushWithCat(cat,f.title);
+  if(/○○/.test(f.title+f.body)) return toast("○○ 부분을 실제 내용(날짜·장소·시간)으로 바꿔 주세요",false,true);
   if(!f.ok) return toast("담당자 확인 체크 후 보낼 수 있습니다",false,true);
   const n=(A.pstats||{}).active||0;
   confirmDlg(`보호자 ${n}대에 알림을 보낼까요?`,`${f.title}
@@ -1653,7 +1681,8 @@ document.addEventListener("click",e=>{
     case "reqApply": reqApply(d.v); break;
     case "reqSet": reqSet(d.v,d.s); break;
     case "adminPush": adminPushToggle(); break;
-    case "pushTpl": { const t=PUSH_TPL[+d.v]; A.pushDraft={title:t[1],body:t[2],url:t[3]}; render(); break; }
+    case "pushTpl": { const c=A.pushCat||"일반", t=PUSH_SETS[c][+d.v]; A.pushDraft={title:pushWithCat(c,t[1]),body:t[2],url:t[3]}; render(); break; }
+    case "pushCat": { const c=d.v; A.pushCat=c; const dr=A.pushDraft||{title:"",body:"",url:"./"}; A.pushDraft={...dr,title:pushWithCat(c,dr.title)}; render(); break; }
     case "pushSend": pushSendNow(); break;
     case "pushTest": pushTestNow(); break;
     case "bell": bellOpen(); break;
