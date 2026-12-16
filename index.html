@@ -640,6 +640,15 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
 body.modal-open .ft-launch{display:none !important}
 .pa-ic{display:flex;justify-content:center;margin-bottom:6px}.pa-ic img{border-radius:14px}
 .pa-list{margin:10px auto 0;padding-left:20px;line-height:1.8;font-size:14px;max-width:300px}
+
+.ps-st{text-align:center;padding:6px 0}
+body.sk .modal-box .ps-st h3,body.sk .modal-box h3.pa-t{justify-content:center;text-align:center;margin:10px 0 4px}
+.ps-ic{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;font-size:28px;font-weight:800;background:#dcfce7;color:#15803d}
+.ps-st.off .ps-ic{background:#f1f5f9;color:#475569}
+.ps-spin{display:inline-block;width:40px;height:40px;border-radius:50%;border:4px solid #dbeafe;border-top-color:#2563eb;animation:psspin .8s linear infinite}
+@keyframes psspin{to{transform:rotate(360deg)}}
+#pushNav.push-on{color:#15803d}
+#pushNav.busy{opacity:.7}
 </style>
 <style>
   :root{
@@ -2348,7 +2357,7 @@ function pushSend(token,platform){
 }
 function pushRender(){
   const P=window.FCTPPush; if(!P||!pushCfg) return;
-  const on=P.isOn(PUSH_KEY); $("pushNavT").textContent=on?"알림 켜짐 ✓":"알림 받기";
+  const on=P.isOn(PUSH_KEY); if(!$("pushNav").classList.contains("busy")) $("pushNavT").textContent=on?"알림 켜짐 ✓":"알림 받기"; $("pushNav").classList.toggle("push-on",on);
   let closed=0; try{ closed=+localStorage.getItem("fctp-pushbar-x")||0; }catch(e){}
   $("pushBar").hidden=on||!P.supported()||P.needsInstall()||P.permission()!=="default"||Date.now()-closed<14*864e5;
 }
@@ -2357,8 +2366,10 @@ function pushEnable(){
   const P=window.FCTPPush; if(!P||!pushCfg) return;
   if(pushInApp()){ pushCheck(); return; }
   if(!P.supported()){ pushCheck(); return; }
-  P.enable(pushCfg,PUSH_KEY,pushSend).then(()=>{ pushLastErr=""; toast("알림을 켰어요. 시간표·일정이 바뀌면 알려 드릴게요."); pushRender(); closeModal(); })
-   .catch(e=>{ pushLastErr=String(e&&e.message||e||""); if(e.code==="denied") pushDeniedHelp(); else if(e.code==="default") toast("알림 허용 창이 닫혔어요. 다시 누르고 [허용]을 선택해 주세요."); else pushCheck(); pushRender(); });
+  pushBusy("켜는 중…");
+  openModal(`<div class="ps-st"><span class="ps-spin" aria-hidden="true"></span><h3>알림 켜는 중…</h3><p class="muted">휴대폰 창이 뜨면 <b>허용</b>을 눌러 주세요</p></div>`);
+  P.enable(pushCfg,PUSH_KEY,pushSend).then(()=>{ pushLastErr=""; pushBusy(""); pushRender(); pushDone(true); })
+   .catch(e=>{ pushLastErr=String(e&&e.message||e||""); pushBusy(""); pushRender(); if(e.code==="denied") pushDeniedHelp(); else if(e.code==="default"){ closeModal(); toast("알림 허용 창이 닫혔어요. 다시 누르고 [허용]을 선택해 주세요."); } else pushCheck(); });
 }
 function pushDeniedHelp(){
   const ios=FCTPPush.platform()==="iOS";
@@ -2437,7 +2448,7 @@ async function pushLocalTest(){
 function pushReRegister(){
   const P=window.FCTPPush; if(!P||!pushCfg) return;
   try{ localStorage.removeItem(PUSH_KEY); }catch(e){}
-  P.enable(pushCfg,PUSH_KEY,pushSend).then(()=>{ pushLastErr=""; toast("이 기기를 다시 등록했어요.","ok"); pushRender(); pushCheck(); }).catch(e=>{ pushLastErr=String(e&&e.message||e); pushRender(); pushCheck(); });
+  P.enable(pushCfg,PUSH_KEY,pushSend).then(()=>{ pushLastErr=""; pushRender(); pushDone(true); }).catch(e=>{ pushLastErr=String(e&&e.message||e); pushRender(); pushCheck(); });
 }
 /* 설치 직후·앱으로 처음 열 때 알림 허용 미리 묻기 (허용 → 휴대폰 권한 창) */
 function pushAskOk(){
@@ -2448,14 +2459,29 @@ function pushAskOk(){
 function pushAsk(){
   if(!pushAskOk()) return;
   if($("modal")&&$("modal").classList.contains("open")) return;
-  openModal(`<div class="pa-ic"><img src="icons/icon-192.png" alt="" width="56" height="56"></div><h3 style="text-align:center;display:block;width:100%">태풍FC 알림을 받을까요?</h3>
+  openModal(`<div class="pa-ic"><img src="icons/icon-192.png" alt="" width="56" height="56"></div><h3 class="pa-t">태풍FC 알림을 받을까요?</h3>
    <ul class="pa-list"><li>휴강·일정 변경 소식</li><li>픽업 시간표가 바뀔 때</li><li>‘감독님께 알리기’를 감독님이 확인했을 때</li></ul>
    <p class="muted" style="font-size:13px;text-align:center;margin:8px 0 0">[알림 허용]을 누른 뒤 휴대폰 창에서 <b>허용</b>을 한 번 더 눌러 주세요.</p>
    <div class="modal-actions" style="justify-content:center"><button class="btn" onclick="pushAskNo()">허용 안 함</button><button class="btn primary" onclick="pushAskYes()">알림 허용</button></div>`);
 }
 function pushAskYes(){ pushEnable(); }
 function pushAskNo(){ try{ localStorage.setItem("fctp-pushask-x",String(Date.now())); localStorage.setItem("fctp-pushbar-x",String(Date.now())); }catch(e){} closeModal(); pushRender(); toast("나중에 메뉴의 [알림 받기]에서 켤 수 있어요."); }
-function pushOff(){ FCTPPush.disable(pushCfg,PUSH_KEY,pushSend).then(()=>{ closeModal(); toast("알림을 껐어요"); pushRender(); }).catch(e=>toast(e.message)); }
+function pushOff(){
+  pushBusy("끄는 중…");
+  openModal(`<div class="ps-st"><span class="ps-spin" aria-hidden="true"></span><h3>알림 끄는 중…</h3></div>`);
+  FCTPPush.disable(pushCfg,PUSH_KEY,pushSend).then(()=>{ pushBusy(""); pushRender(); pushDone(false); })
+    .catch(e=>{ pushBusy(""); pushRender(); closeModal(); toast("알림을 끄지 못했어요: "+(e.message||e)); });
+}
+/* 켜기·끄기 진행 중: 메뉴 버튼에 바로 표시 */
+function pushBusy(t){ const b=$("pushNav"), l=$("pushNavT"); if(!b||!l) return; b.disabled=!!t; b.classList.toggle("busy",!!t); if(t) l.textContent=t; }
+/* 결과를 바로 알 수 있게: 켜짐/꺼짐 확인 화면 + 메뉴 표시 */
+function pushDone(on){
+  openModal(on
+    ?`<div class="ps-st on"><span class="ps-ic">✓</span><h3>알림이 켜졌어요</h3><p class="muted">이 휴대폰으로 휴강·일정 변경, 감독님 확인 소식을 보내 드려요.</p>
+      <div class="modal-actions" style="justify-content:center"><button class="btn" onclick="pushLocalTest()">테스트 알림 받아보기</button><button class="btn primary" onclick="closeModal()">확인</button></div></div>`
+    :`<div class="ps-st off"><span class="ps-ic">🔕</span><h3>알림을 껐어요</h3><p class="muted">이 휴대폰으로는 더 이상 알림이 오지 않아요. 메뉴의 <b>알림 받기</b>에서 언제든 다시 켤 수 있어요.</p>
+      <div class="modal-actions" style="justify-content:center"><button class="btn" onclick="closeModal();pushToggle()">다시 켜기</button><button class="btn primary" onclick="closeModal()">확인</button></div></div>`);
+}
 
 /* ===== 알림함 (종 아이콘) ===== */
 let bellItems=[], bellAt=0;
