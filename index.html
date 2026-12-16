@@ -3423,6 +3423,13 @@ const PWA = (()=>{
     dialog(`<h3 id="pwaT">Safari로 열기</h3><p>${appName} 화면에서는 바로 열 수 없어요.</p><ol><li><span>오른쪽 위(또는 아래) <kbd>···</kbd> 메뉴 누르기</span></li><li><span><kbd>Safari로 열기</kbd> 또는 <kbd>기본 브라우저로 열기</kbd></span></li></ol><div class="row" style="justify-content:flex-start;margin-top:0"><button onclick="copyText(location.href,this,'주소 복사')">주소 복사</button></div>`);
   }
   function dismiss(){ try{ localStorage.setItem("fctp-install-dismiss",String(Date.now())); }catch(e){} $("installBar").hidden=true; }
+  /* 카카오톡에서 링크를 열면 자동으로 외부 브라우저(안드로이드 Chrome·기본 브라우저 / 아이폰 Safari)로 다시 열기
+     - 같은 탭에서 한 번만 시도(되돌아와도 반복 안 함) · ?stay=1 이면 건너뜀 · 실패해도 아래 설치 바의 [Chrome으로 열기] 버튼이 남음 */
+  function auto(){
+    if(!isKakao || standalone() || params.get("stay")==="1") return false;
+    try{ if(sessionStorage.getItem("fctp-ext-try")) return false; sessionStorage.setItem("fctp-ext-try","1"); }catch(e){ return false; }
+    setTimeout(external,300); return true;
+  }
 
   window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferred=e; render(); });
   window.addEventListener("appinstalled",()=>{ deferred=null; render(); toast("홈 화면에 태풍FC 앱을 추가했어요","ok"); setTimeout(()=>{ if(typeof pushAsk==="function") pushAsk(); },900); });
@@ -3430,11 +3437,11 @@ const PWA = (()=>{
   if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
   }
-  return {render, help, install, external, dismiss, close, launched, standalone};
+  return {render, help, install, external, dismiss, close, launched, standalone, auto};
 })();
 
 (async function boot(){
-  PWA.render();
+  PWA.render(); PWA.auto();
   if(IS_ADMIN){ $("adminNav").style.display=""; $("tourNav").hidden=true; $("guideNav").hidden=true; }
   const savedKey = IS_ADMIN && WRITE_URL && (sessionStorage.getItem("fctp-admin-key")||localStorage.getItem("fctp-admin-key"));
   selDate=new Date();

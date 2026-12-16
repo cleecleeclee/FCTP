@@ -5,7 +5,7 @@
  * - 푸시 알림: Firebase가 보낸 data 메시지를 받아 알림을 띄우고, 누르면 해당 화면을 엽니다.
  * 배포 후 화면이 안 바뀌면 VERSION 숫자를 올리세요.
  */
-const VERSION = 'fctp-v9';
+const VERSION = 'fctp-v10';
 const CORE = ['./', './index.html', './manifest.webmanifest', './tour.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/badge-96.png', './icons/logo-256.png', './push.js'];
 const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com'];
 
@@ -53,6 +53,8 @@ self.addEventListener('push', e => {
   let d = {};
   try { const j = e.data ? e.data.json() : {}; d = j.data || j.notification || j; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
   const title = d.title || '태풍FC';
+  // 열려 있는 화면(관리자 콘솔·보호자 앱)에 바로 알려 새로고침 없이 반영
+  self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => list.forEach(c => c.postMessage({ type: 'fctp-push', title, body: d.body || '', url: d.url || '' })));
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png',
     tag: d.tag || 'fctp', renotify: true, data: { url: d.url || './' }
