@@ -65,9 +65,12 @@
       });
     });
   };
+  /* 같은 브라우저에서 보호자 앱·관리자 콘솔이 토큰을 함께 씀 → 다른 쪽이 켜져 있으면 토큰은 지우지 않고 등록만 해지 */
+  var KEYS = ['fctp-push', 'fctp-push-admin'];
   P.disable = function (cfg, key, send) {
     var s = saved(key);
-    return (cfg ? messaging(cfg).then(function (m) { return m.deleteToken(); }).catch(function () {}) : Promise.resolve())
+    var shared = KEYS.some(function (k) { return k !== key && !!saved(k); });
+    return (cfg && !shared ? messaging(cfg).then(function (m) { return m.deleteToken(); }).catch(function () {}) : Promise.resolve())
       .then(function () { return s ? send(s.token) : null; })
       .then(function () { localStorage.removeItem(key); });
   };
@@ -78,6 +81,15 @@
     return token(cfg).then(function (t) {
       return Promise.resolve(send(t, P.platform())).then(function () { localStorage.setItem(key, JSON.stringify({ token: t, at: Date.now() })); });
     }).catch(function () {});
+  };
+  /* 켜 둔 기기는 열 때마다 현재 토큰으로 등록을 다시 확인 (지워졌거나 바뀐 경우 복구) */
+  P.ensure = function (cfg, key, send) {
+    var s = saved(key);
+    if (!cfg || !s || P.permission() !== 'granted') return Promise.resolve(false);
+    return token(cfg).then(function (t) {
+      if (!t) return false;
+      return Promise.resolve(send(t, P.platform())).then(function () { localStorage.setItem(key, JSON.stringify({ token: t, at: Date.now() })); return true; });
+    }).catch(function () { return false; });
   };
   window.FCTPPush = P;
 })();
