@@ -376,6 +376,17 @@ body.sk .gcard div b { color: #0f172a; font-size: 14px; }
 body.sk .gcard .acts { display: flex; gap: 6px; flex-shrink: 0; }
 body.sk .gcard .btn { text-decoration: none; white-space: nowrap; }
 @media (max-width: 520px) { body.sk .gcard { flex-wrap: wrap; } body.sk .gcard .acts { width: 100%; justify-content: flex-end; } }
+/* 사이드바: 주요 기능 위, 도움말·가이드는 아래 한 묶음 */
+body.sk .sidebar { display: flex; flex-direction: column; }
+body.sk .nav-help { margin-top: auto; padding-top: var(--space-md); }
+body.sk .nav-help > summary { list-style: none; color: var(--color-muted); }
+body.sk .nav-help > summary::-webkit-details-marker { display: none; }
+body.sk .nav-help > summary .chev { margin-left: auto; width: 14px; height: 14px; transform: rotate(180deg); transition: transform var(--dur-micro); }
+body.sk .nav-help[open] > summary .chev { transform: none; }
+body.sk .nav-help-list { display: flex; flex-direction: column; padding: 2px 0 0 10px; margin-left: 8px; border-left: var(--rule-hair) solid var(--color-rule); }
+body.sk .nav-help-list .nav-btn { min-height: 34px; font-size: 13px; color: var(--color-ink-2); }
+body.sk .nav-help-list .nav-btn[hidden] { display: none; }
+body.sk .nav-help + .sidebar-foot { margin-top: var(--space-xs); }
 body.sk .nav-btn img.nav-ic { width: 20px; height: 22px; margin: -2px 0; }
 body.sk .rpt { display: grid; gap: 12px; }
 body.sk .rpt [hidden] { display: none !important; }
@@ -1056,22 +1067,27 @@ body.sk .modal-box .ps-st h3,body.sk .modal-box h3.pa-t{justify-content:center;t
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       <span id="pushNavT">알림 받기</span>
     </button>
-    <button class="nav-btn" id="installNav" onclick="PWA.help()" hidden>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-      앱으로 설치
-    </button>
-    <a class="nav-btn" id="appGuideNav" href="app-guide.html" style="text-decoration:none">
-      <img class="nav-ic" src="icons/chukcheon.svg" alt="" width="20" height="22">
-      축천이와 3분 가이드
-    </a>
-    <button class="nav-btn" id="tourNav" onclick="window.FCTPTour&&FCTPTour.start()">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>
-      사용법 따라하기
-    </button>
-    <a class="nav-btn" id="guideNav" href="tutorial.html#parent" style="text-decoration:none">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/><path d="M8 7h8M8 11h6"/></svg>
-      사용 안내
-    </a>
+    <details class="nav-help" id="navHelp">
+      <summary class="nav-btn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>도움말 · 가이드<svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg></summary>
+      <div class="nav-help-list">
+        <a class="nav-btn" id="appGuideNav" href="app-guide.html" style="text-decoration:none">
+          <img class="nav-ic" src="icons/chukcheon.svg" alt="" width="20" height="22">
+          축천이와 3분 가이드
+        </a>
+        <button class="nav-btn" id="tourNav" onclick="window.FCTPTour&&FCTPTour.start()">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>
+          사용법 따라하기
+        </button>
+        <a class="nav-btn" id="guideNav" href="tutorial.html#parent" style="text-decoration:none">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/><path d="M8 7h8M8 11h6"/></svg>
+          사용 안내
+        </a>
+        <button class="nav-btn" id="installNav" onclick="PWA.help()" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          앱으로 설치
+        </button>
+      </div>
+    </details>
     <div class="sidebar-foot">
       픽업·수업 문의는 <strong>감독님 개인톡</strong>으로 부탁드립니다.
     </div>
