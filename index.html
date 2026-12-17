@@ -640,6 +640,23 @@ body.sk .skel i { display: block; height: 44px; background: var(--color-paper-2)
 .pc-list li.no .pc-i{background:#fee2e2;color:#b91c1c}
 .pc-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 body.modal-open .ft-launch{display:none !important}
+/* ===== 모바일 하단 탭 ===== */
+.ptab{display:none}
+@media (max-width:860px){
+  .ptab{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:1100;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid #e2e8f0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));font-family:inherit}
+  .ptab button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;border-radius:10px;font-size:11px;font-weight:700;color:#64748b;-webkit-tap-highlight-color:transparent}
+  .ptab button svg{width:22px;height:22px}
+  .ptab button.on{color:#1d4ed8}.ptab button.on svg{stroke-width:2.4}
+  .ptab button:focus-visible{outline:2px solid #0f172a;outline-offset:-2px}
+  .ptab .pt-main svg{width:40px;height:40px;padding:9px;box-sizing:border-box;border-radius:14px;background:#0f172a;color:#fff;margin-top:-14px;box-shadow:0 6px 16px rgba(15,23,42,.25)}
+  .ptab .pt-main{color:#0f172a}
+  body.sk .main,.main{padding-bottom:calc(88px + env(safe-area-inset-bottom)) !important}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .ft-launch{bottom:calc(80px + env(safe-area-inset-bottom)) !important}
+  body.modal-open .ptab{display:none}
+  .sidebar.open ~ .ptab{display:none}
+}
+
 .pa-ic{display:flex;justify-content:center;margin-bottom:6px}.pa-ic img{border-radius:14px}
 .pa-list{margin:10px auto 0;padding-left:20px;line-height:1.8;font-size:14px;max-width:300px}
 
@@ -1269,6 +1286,14 @@ body.sk .modal-box .ps-st h3,body.sk .modal-box h3.pa-t{justify-content:center;t
     </div>
     </section>
   </main>
+  <!-- 모바일 하단 탭 (관리자 콘솔과 같은 구성) -->
+  <nav class="ptab" id="ptab" aria-label="자주 쓰는 메뉴">
+    <button type="button" data-tab="days"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg><span>픽업</span></button>
+    <button type="button" data-tab="schedule"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>일정</span></button>
+    <button type="button" data-tab="report" class="pt-main"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg><span>알리기</span></button>
+    <button type="button" data-tab="kids"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>아이별</span></button>
+    <button type="button" data-tab="map"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>노선</span></button>
+  </nav>
 </div>
 
 <!-- 내장 예시 데이터: 구글시트 미연결/연결 실패 시 사용. sheet-template/*.csv 와 동일 (실제 편성은 시트에서) -->
@@ -1710,6 +1735,7 @@ function showView(v, keepKid){
   currentView=v;
   if(v==="days"||v==="kids"||v==="map") lastPickView=v;
   { const t=document.querySelector(".mtop .mtitle"); if(t) t.textContent=VIEW_TITLE[v]||"태풍FC"; }
+  document.querySelectorAll("#ptab [data-tab]").forEach(b=>{ const on=b.dataset.tab===v; b.classList.toggle("on",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   document.body.classList.add("sk");
   document.querySelectorAll(".nav-btn").forEach(b=>{ const on=b.dataset.view===v||(b.dataset.view==="calendar"&&(v==="days"||v==="schedule")); b.classList.toggle("active",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   try{ const u=new URL(location.href); if(v==="days") u.searchParams.delete("view"); else u.searchParams.set("view",v); if(currentKid&&(v==="kids"||v==="days")) u.searchParams.set("kid",currentKid); else u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){}
@@ -3444,6 +3470,12 @@ const PWA = (()=>{
   return {render, help, install, external, dismiss, close, launched, standalone, auto};
 })();
 
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#ptab [data-tab]"); if(!b) return;
+  const t=b.dataset.tab; document.getElementById("sidebar").classList.remove("open");
+  if(t==="report"){ reportDlg(); return; }
+  showView(t);
+  const sec=(t==="kids"||t==="map")&&document.getElementById("view-"+t);
+  requestAnimationFrame(()=>window.scrollTo({top:sec?Math.max(0,sec.getBoundingClientRect().top+scrollY-72):0,behavior:"smooth"})); });
 (async function boot(){
   PWA.render(); PWA.auto();
   if(IS_ADMIN){ $("adminNav").style.display=""; $("tourNav").hidden=true; $("guideNav").hidden=true; }

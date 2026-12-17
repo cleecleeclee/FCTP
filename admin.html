@@ -47,7 +47,7 @@ textarea.inp{min-height:64px}
 .inp:focus,.sel:focus{outline:2px solid var(--b200);border-color:var(--b500)}
 .inp.err{border-color:var(--r600)}
 .inp.sm{min-height:34px;padding:4px 8px;font-size:14px}
-label.f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--ink2)}
+label.f{display:grid;gap:5px;align-content:start;font-size:13px;font-weight:600;color:var(--ink2)}
 label.f small,.hint{font-weight:400;color:var(--mut);font-size:12px}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;cursor:pointer}
 .chk input{width:16px;height:16px;accent-color:var(--b600)}
@@ -243,6 +243,17 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .ob{flex:1;overflow-y:auto;padding:18px 20px;display:grid;gap:14px;align-content:start}
 .of{padding:12px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gList{display:grid;gap:8px}
+.dayrow[hidden]{display:none}
+.daypick,.clspick{display:flex;flex-wrap:wrap;gap:6px}
+.cp{position:relative;display:inline-flex}
+.cp input{position:absolute;opacity:0;width:1px;height:1px}
+.cp span{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;user-select:none}
+.cp input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+.cp input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.daypick .cp span{min-width:44px}
+.grow{display:grid;grid-template-columns:84px 1fr 1.2fr 36px;gap:6px;align-items:center}
+@media (max-width:640px){.grow{grid-template-columns:76px 1fr 36px}.grow [name="g_tel"]{grid-column:1/3}.grow .btn{grid-row:1;grid-column:3}}
 .dayrow{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
 .dayrow:first-of-type{border:0}
 .dayrow .dd{width:30px;height:30px;font-size:13px;margin-top:5px}
@@ -341,7 +352,7 @@ const COLS = {
   노선:["요일","회차","시간","정류장","차량","훈련장소","안내","출발지"],
   정류장:["정류장","상세위치","위도","경도"],
   일정:["날짜","종료일","유형","제목","시작","종료","장소","대상","집합","준비물","참가","메모"],
-  회원정보:["이름","반","생년","보호자","연락처","회비","유니폼","메모"]
+  회원정보:["이름","반","생년","보호자","연락처","회비","유니폼","메모","등번호","생년월일","본인 연락처","보호자 목록","주소"]
 };
 const TABS = Object.keys(COLS);
 const WEEK = ["일","월","화","수","목","금","토"];
@@ -545,7 +556,7 @@ async function reload(force){
 const SAVE_DELAY=1500;
 A.sv={st:"idle",t:null,at:null,err:"",again:false,stop:false};
 /* 시트에 없는 열(화면용 보조 열)은 보내지 않음 → 시트 제목 행을 바꾸지 않음 */
-function sheetRows(tab){ const h=(A.raw&&A.raw[tab]&&A.raw[tab][0])||[]; const t=A.d[tab]; if(!h.length) return t; return t.map(r=>r.slice(0,h.length)); }
+function sheetRows(tab){ const h=(A.raw&&A.raw[tab]&&A.raw[tab][0])||[]; const t=A.d[tab]; if(!h.length||tab==="회원정보") return t; return t.map(r=>r.slice(0,h.length)); }
 function autoSave(){ if(!A.d||A.sv.stop) return; clearTimeout(A.sv.t); if(!dirtyTabs().length){ if(A.sv.st==="pending") A.sv.st=A.sv.at?"saved":"idle"; renderBar(); return; } if(A.sv.st!=="saving") A.sv.st="pending"; renderBar(); A.sv.t=setTimeout(()=>saveNow(),SAVE_DELAY); }
 async function saveNow(){
   clearTimeout(A.sv.t); if(!A.d||A.sv.stop) return;
@@ -728,6 +739,25 @@ function vDash(){
 }
 
 /* ================= 회원 ================= */
+/* ---- 보호자 목록: "모 · 이름 · 010-0000-0000 / 부 · 이름 · 010-…" ---- */
+const G_REL=["모","부","조모","조부","기타"];
+const clsKey = v => String(v||"").replace(/\s+/g,"").toLowerCase();
+function clsList(extra){ const out=[]; ["취미반","선수반",...Object.values(M.priv||{}).map(p=>p["반"]),extra].forEach(v=>{ v=String(v||"").trim(); if(v&&!out.some(x=>clsKey(x)===clsKey(v))) out.push(v); }); return out; }
+const clsChip = (v,on) => `<label class="cp"><input type="radio" name="p_반" value="${esc(v)}" ${on?"checked":""}><span>${v?esc(v):"미지정"}</span></label>`;
+const relOf = s => { s=String(s||"").trim(); if(G_REL.includes(s)) return s; if(/어머|엄마/.test(s)) return "모"; if(/아버|아빠/.test(s)) return "부"; if(/할머/.test(s)) return "조모"; if(/할아/.test(s)) return "조부"; return s?"기타":"모"; };
+const fmtTel = v => { const d=String(v||"").replace(/\D/g,"").slice(0,11); if(d.startsWith("02")) return d.length>9?d.replace(/^(02)(\d{4})(\d{0,4})/,"$1-$2-$3"):d.replace(/^(02)(\d{0,3})(\d{0,4})/,(m,a,b,c)=>[a,b,c].filter(Boolean).join("-")); return d.length>10?d.replace(/^(\d{3})(\d{4})(\d{0,4})/,"$1-$2-$3"):d.replace(/^(\d{3})(\d{0,3})(\d{0,4})/,(m,a,b,c)=>[a,b,c].filter(Boolean).join("-")); };
+function gParse(p){ p=p||{};
+  const g=String(p["보호자 목록"]||"").split(" / ").map(x=>x.split(" · ").map(y=>y.trim())).filter(x=>x.some(Boolean)).map(([rel,name,tel])=>({rel:rel||"기타",name:name||"",tel:tel||""}));
+  if(g.length) return g;
+  return (p["보호자"]||p["연락처"])?[{rel:relOf(p["보호자"]),name:"",tel:p["연락처"]||""}]:[]; }
+const gJoin = g => g.filter(x=>x.name||x.tel).map(x=>[x.rel,x.name,x.tel].map(v=>String(v||"").replace(/\s*[\/·]\s*/g," ").trim()).join(" · ")).join(" / ");
+const gRowUI = (x,k) => `<div class="grow" data-g="${k}"><select class="sel" name="g_rel" aria-label="관계">${G_REL.map(r=>`<option ${x.rel===r?"selected":""}>${r}</option>`).join("")}</select><input class="inp" name="g_name" value="${esc(x.name)}" placeholder="보호자 이름" aria-label="보호자 이름"><input class="inp" name="g_tel" type="tel" inputmode="numeric" value="${esc(x.tel)}" placeholder="010-0000-0000" aria-label="보호자 연락처"><button type="button" class="btn icon ghost" data-a="gDel" aria-label="보호자 삭제">${ic("x",16)}</button></div>`;
+
+function memHit(m,q){ const p=m.p||{}, qq=q.replace(/\s+/g,""), qd=q.replace(/\D/g,"");
+  if(m["이름"].replace(/\s+/g,"").includes(qq)) return true; if(!A.priv) return false;
+  const txt=[p["보호자"],p["보호자 목록"],p["등번호"]].join(" ").replace(/\s+/g,"");
+  if(qq&&txt.includes(qq)) return true;
+  return qd.length>=2&&[p["연락처"],p["본인 연락처"],p["보호자 목록"]].join(" ").replace(/\D/g," ").replace(/ +/g,"").includes(qd); }
 function memList(){
   const q=A.q.trim();
   return M.members.filter(m=>{
@@ -736,7 +766,7 @@ function memList(){
     if(A.cls!=="all"&&(!m.p||m.p["반"]!==A.cls)) return false;
     if(A.flt==="tent"&&!DAYS.some(d=>/[?？]/.test(m[d]||""))) return false;
     if(A.flt==="bad"&&!DAYS.some(d=>dayKind(m,d)==="bad")) return false;
-    if(q&&!(m["이름"].includes(q)||(m.p&&((m.p["보호자"]||"").includes(q)||(m.p["연락처"]||"").replace(/\D/g,"").includes(q.replace(/\D/g,"")||"\u0000"))))) return false;
+    if(q&&!memHit(m,q)) return false;
     return true;
   }).sort((a,b)=>a["이름"].localeCompare(b["이름"],"ko"));
 }
@@ -744,18 +774,18 @@ function vMembers(){
   const list=memList(), all=list.length&&list.every(m=>A.sel.has(m._i));
   const classes=[...new Set(Object.values(M.priv).map(p=>p["반"]).filter(Boolean))].sort();
   const nA=M.members.filter(m=>!inactive(m["상태"])).length;
-  return `<div class="mh"><div><h2>회원</h2><p>명단 탭 ${M.members.length}명 · 표시 ${list.length}명${A.priv?" · 연락처는 비공개 회원정보 시트에 저장":""}</p></div><div class="row"><button class="btn out" data-a="csv">${ic("copy",15)}CSV 복사</button><button class="btn out" data-a="gridOpen" data-v="명단">${ic("grid",15)}표로 편집·붙여넣기</button><button class="btn" data-a="memNew">${ic("plus",16)}회원 추가</button></div></div>
-  <div class="row"><div class="srch">${ic("search",16)}<input class="inp" id="mq" placeholder="이름${A.priv?"·보호자·연락처":""} 검색" value="${esc(A.q)}" aria-label="회원 검색"></div>
+  return `<div class="mh"><div><h2>회원</h2><p id="memCnt">명단 탭 ${M.members.length}명 · 표시 ${list.length}명${A.priv?" · 연락처는 비공개 회원정보 시트에 저장":""}</p></div><div class="row"><button class="btn out" data-a="csv">${ic("copy",15)}CSV 복사</button><button class="btn out" data-a="gridOpen" data-v="명단">${ic("grid",15)}표로 편집·붙여넣기</button><button class="btn" data-a="memNew">${ic("plus",16)}회원 추가</button></div></div>
+  <div class="row"><div class="srch">${ic("search",16)}<input class="inp" id="mq" placeholder="이름${A.priv?"·보호자·연락처·등번호":""} 검색" value="${esc(A.q)}" aria-label="회원 검색" autocomplete="off" autocorrect="off" spellcheck="false"></div>
    ${[["active","재원",nA],["inactive","휴원·퇴원",M.members.length-nA],["all","전체",M.members.length]].map(([k,l,n])=>`<button class="chip ${A.st===k?"on":""}" data-a="mst" data-v="${k}">${l} <span class="n">${n}</span></button>`).join("")}
    ${classes.length?`<select class="sel" style="width:auto" id="mcls" aria-label="반"><option value="all">모든 반</option>${classes.map(c=>`<option ${A.cls===c?"selected":""}>${esc(c)}</option>`).join("")}</select>`:""}
    <select class="sel" style="width:auto" id="mflt" aria-label="탑승 필터"><option value="">탑승 전체</option><option value="tent" ${A.flt==="tent"?"selected":""}>확인 필요(?) 있음</option><option value="bad" ${A.flt==="bad"?"selected":""}>노선 오류 있음</option></select></div>
   ${A.sel.size?`<div class="bulk"><b>${A.sel.size}명 선택</b><span style="flex:1"></span><select class="sel" id="bulkSt" aria-label="상태 변경"><option value="">상태 변경…</option>${STATUS.map(s=>`<option>${s}</option>`).join("")}</select>${A.priv?`<input class="inp sm" id="bulkCls" list="dlCls" placeholder="반 이동" style="width:110px;color:var(--ink)" aria-label="반 이동">`:""}<button class="btn sm del" data-a="memDelSel">${ic("trash",14)}삭제</button><button class="btn sm ghost" style="color:#fff" data-a="selClear">선택 해제</button></div>`:""}
-  <div class="card"><div class="scroll"><table class="t"><thead><tr><th style="width:36px"><input type="checkbox" id="selAll" ${all?"checked":""} aria-label="전체 선택"></th><th>이름</th><th>요일별 탑승</th><th>상태</th>${A.priv?"<th>보호자 · 연락처</th>":""}<th>메모</th><th></th></tr></thead><tbody>
+  <div class="card" id="memTbl"><div class="scroll"><table class="t"><thead><tr><th style="width:36px"><input type="checkbox" id="selAll" ${all?"checked":""} aria-label="전체 선택"></th><th>이름</th><th>요일별 탑승</th><th>상태</th>${A.priv?"<th>보호자 · 연락처</th>":""}<th>메모</th><th></th></tr></thead><tbody>
   ${list.length?list.map(m=>{ const p=m.p||{}; return `<tr class="${A.sel.has(m._i)?"sel":""}"><td><input type="checkbox" data-sel="${m._i}" ${A.sel.has(m._i)?"checked":""} aria-label="${esc(m["이름"])} 선택"></td>
-   <td><button class="link" data-a="memEdit" data-i="${m._i}">${esc(m["이름"])}</button> ${p["반"]?`<span class="bd blue">${esc(p["반"])}</span>`:""}${p["생년"]?`<div class="hint">${esc(p["생년"])}년생</div>`:""}</td>
+   <td><button class="link" data-a="memEdit" data-i="${m._i}">${esc(m["이름"])}</button> ${p["반"]?`<span class="bd blue">${esc(p["반"])}</span>`:""}${p["등번호"]?` <span class="bd">#${esc(p["등번호"])}</span>`:""}${(p["생년월일"]||p["생년"])?`<div class="hint">${esc(p["생년월일"]||p["생년"]+"년생")}</div>`:""}</td>
    <td><div class="days">${DAYS.slice(0,5).concat(DAYS.slice(5).filter(d=>m[d])).map(d=>`<span class="dd ${dayKind(m,d)}" title="${d}: ${esc(dayText(m,d))}">${d}</span>`).join("")}</div></td>
    <td><span class="bd ${m["상태"]==="휴원"?"amber":inactive(m["상태"])?"":"green"}">${esc(m["상태"]||"재원")}</span></td>
-   ${A.priv?`<td>${esc(p["보호자"]||"")}<div class="hint">${esc(mask(p["연락처"]))}</div></td>`:""}
+   ${A.priv?(()=>{ const g=gParse(p), f=g[0]; return `<td>${f?`${esc(f.rel)}${f.name?" "+esc(f.name):""}${g.length>1?` <span class="bd">+${g.length-1}</span>`:""}<div class="hint">${esc(mask(f.tel))}</div>`:`<span class="hint">-</span>`}</td>`; })():""}
    <td class="hint" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m["메모"])}</td>
    <td><div class="row" style="flex-wrap:nowrap"><button class="btn icon ghost" data-a="memEdit" data-i="${m._i}" aria-label="${esc(m["이름"])} 수정">${ic("edit",16)}</button><button class="btn icon ghost" style="color:var(--r600)" data-a="memDel" data-i="${m._i}" aria-label="${esc(m["이름"])} 삭제">${ic("trash",16)}</button></div></td></tr>`; }).join(""):`<tr><td colspan="7"><div class="empty">조건에 맞는 회원이 없습니다 <button class="btn sm sec" data-a="memReset">필터 초기화</button></div></td></tr>`}
   </tbody></table></div></div>
@@ -767,26 +797,33 @@ function memSheet(i){
   const p=(!isNew&&m.p)||{};
   const dayUI=d=>{
     const ss=sessionsOf(d), st=cellState(d,m[d]||"");
-    if(!ss.length&&!m[d]&&(d==="토"||d==="일")) return "";
     const sel=(s,idx)=>{ const v=st.sess[s]||""; const opts=routeOf(d).filter(r=>r.session===s);
-      return `<select class="sel" name="d_${d}_${idx}" aria-label="${d} ${esc(s)}"><option value="">${ss.length>1?esc(s)+" 안 탐":"안 탐"}</option><option value="__self" ${v==="__self"?"selected":""}>개인 등원${ss.length>1?" ("+esc(s)+")":""}</option>${opts.map(r=>`<option value="${esc(r.place)}" ${v===r.place?"selected":""}>${fmtT(r.time)} ${esc(r.place)}${ss.length>1?" · "+esc(s):""}</option>`).join("")}</select>`; };
-    return `<div class="dayrow"><span class="dd ${dayKind(m,d)||""}">${d}</span><div style="display:grid;gap:6px">
+      return `<select class="sel" name="d_${d}_${idx}" aria-label="${d} ${esc(s)}"><option value="">${ss.length>1?esc(s)+" 안 탐":"픽업 시간·장소 선택"}</option><option value="__self" ${v==="__self"?"selected":""}>개인 등원${ss.length>1?" ("+esc(s)+")":""}</option>${opts.map(r=>`<option value="${esc(r.place)}" ${v===r.place?"selected":""}>${fmtT(r.time)} ${esc(r.place)}${ss.length>1?" · "+esc(s):""}</option>`).join("")}</select>`; };
+    return `<div class="dayrow" data-day="${d}" ${m[d]?"":"hidden"}><span class="dd ${dayKind(m,d)||"on"}">${d}</span><div style="display:grid;gap:6px">
       ${ss.length?ss.map(sel).join(""):`<select class="sel" name="d_${d}_x" aria-label="${d}"><option value="">수업 없음 (${d}요일 노선 없음)</option><option value="__self" ${st.sess.__any==="__self"?"selected":""}>개인 등원</option></select>`}
       <div class="row" style="gap:14px"><label class="chk"><input type="checkbox" name="t_${d}" ${st.tent?"checked":""}> 확인 필요(?)</label><label class="chk"><input type="checkbox" name="e_${d}" ${st.evening?"checked":""}> 저녁 팀레슨</label></div>
       ${st.bad.length?`<div class="banner pink" style="padding:6px 10px">노선에 없는 값: ${st.bad.map(b=>`<b>${esc(b)}</b>`).join(", ")} <label class="chk"><input type="checkbox" name="kb_${d}" checked> 유지</label></div><input type="hidden" name="b_${d}" value="${esc(JSON.stringify(st.bad))}">`:""}
     </div></div>`; };
   const privUI=A.priv?`<div class="sect">비공개 정보 <span class="hint">· 회원정보 시트 (관리자만)</span></div>
-    <div class="two"><label class="f">반<input class="inp" name="p_반" list="dlCls" value="${esc(p["반"]||"")}"></label><label class="f">출생연도<input class="inp" name="p_생년" inputmode="numeric" value="${esc(p["생년"]||"")}" placeholder="2017"></label></div>
-    <div class="two"><label class="f">보호자<input class="inp" name="p_보호자" value="${esc(p["보호자"]||"")}" placeholder="예: 어머니"></label><label class="f">연락처<input class="inp" name="p_연락처" type="tel" value="${esc(p["연락처"]||"")}" placeholder="010-0000-0000"></label></div>
-    <div class="two"><label class="f">회비<select class="sel" name="p_회비">${["","납부","미납","면제"].map(v=>`<option ${p["회비"]===v?"selected":""}>${v}</option>`).join("")}</select></label><label class="f">유니폼 사이즈<input class="inp" name="p_유니폼" value="${esc(p["유니폼"]||"")}" placeholder="130"></label></div>
+    <div class="f"><span style="font-size:13px;font-weight:600">반 <small>· 하나만 선택 · 없으면 새로 추가</small></span>
+      <div class="clspick" id="clsPick">${clsChip("",!p["반"])}${clsList(p["반"]).map(c=>clsChip(c,clsKey(c)===clsKey(p["반"]))).join("")}<button type="button" class="chip" data-a="clsNew">${ic("plus",14)}새 반</button></div>
+      <div class="row" id="clsAdd" hidden style="flex-wrap:nowrap"><input class="inp" id="clsIn" placeholder="예: 꿈나무반" maxlength="20" aria-label="새 반 이름"><button type="button" class="btn sm" data-a="clsAdd">추가</button><button type="button" class="btn sm ghost" data-a="clsCancel">취소</button></div></div>
+    <div class="two"><label class="f">생년월일<input class="inp" type="date" name="p_생년월일" value="${esc(nd(p["생년월일"])||"")}" max="${ymd(today())}"><small>${p["생년"]&&!p["생년월일"]?`기존 출생연도 ${esc(p["생년"])}`:"출생연도는 자동 기록"}</small></label><label class="f">본인 연락처<input class="inp" name="p_본인 연락처" type="tel" inputmode="numeric" value="${esc(p["본인 연락처"]||"")}" placeholder="없으면 비워두기"></label></div>
+    <div class="two"><label class="f">등번호<input class="inp" name="p_등번호" inputmode="numeric" maxlength="3" value="${esc(p["등번호"]||"")}" placeholder="예: 10"><small>숫자만 · 비워도 됨</small></label><label class="f">유니폼 사이즈<input class="inp" name="p_유니폼" value="${esc(p["유니폼"]||"")}" placeholder="130"></label></div>
+    <label class="f">주소<input class="inp" name="p_주소" value="${esc(p["주소"]||"")}" placeholder="예: 서울 노원구 ○○로 00, 101동" autocomplete="off"><small>비공개 시트에만 저장</small></label>
+    <div class="f"><span style="font-size:13px;font-weight:600">보호자 <small>· 여러 명 등록 가능 · 첫 번째가 대표 연락처</small></span>
+      <div id="gList">${(gParse(p).length?gParse(p):[{rel:"모",name:"",tel:""}]).map(gRowUI).join("")}</div>
+      <button type="button" class="btn sm out" data-a="gAdd" style="justify-self:start">${ic("plus",14)}보호자 추가</button></div>
+    <div class="two"><label class="f">회비<select class="sel" name="p_회비">${["","납부","미납","면제"].map(v=>`<option ${p["회비"]===v?"selected":""}>${v}</option>`).join("")}</select></label><span></span></div>
     <label class="f">비공개 메모<textarea class="inp" name="p_메모">${esc(p["메모"]||"")}</textarea></label>`
     :`<div class="banner amber">${ic("alert",16)}<span>연락처·반은 비공개 회원정보 시트를 만든 뒤 입력할 수 있습니다. (대시보드 안내 참고)</span></div>`;
   openLayer(`${head(isNew?"회원 추가":esc(m["이름"])+" 수정",isNew?"명단 탭에 한 줄 추가됩니다":"저장하면 보호자 화면 탑승 안내가 바뀝니다")}
    <form class="ob" id="memF" autocomplete="off">
     <div class="two"><label class="f">이름 *<input class="inp" name="이름" value="${esc(m["이름"])}"><small>동명이인은 ‘이름A’처럼 구분</small></label><label class="f">상태<select class="sel" name="상태">${[...new Set([...STATUS,m["상태"]||"재원"])].map(s=>`<option ${(m["상태"]||"재원")===s?"selected":""}>${esc(s)}</option>`).join("")}</select></label></div>
     <div class="two"><label class="f">탑승 시작일<input class="inp" type="date" name="등록일" value="${esc(nd(m["등록일"]))}"><small>이 날짜부터 노선에 표시</small></label><label class="f">수정일<input class="inp" value="${esc(m["수정일"]||"-")}" disabled><small>저장 시 오늘로 기록</small></label></div>
-    <div class="sect">요일별 탑승</div>
-    <div>${DAYS.map(dayUI).join("")}</div>
+    <div class="sect">수강 요일 <span class="hint">· 요일을 고르면 픽업 시간·장소를 입력합니다</span></div>
+    <div class="daypick" role="group" aria-label="수강 요일">${DAYS.map(d=>`<label class="cp"><input type="checkbox" name="on_${d}" ${m[d]?"checked":""}><span>${d}</span></label>`).join("")}</div>
+    <div id="dayRows">${DAYS.map(dayUI).join("")}</div>
     <label class="f">메모 <small>공개 시트에 저장됩니다 · 연락처 등 개인정보 금지</small><input class="inp" name="메모" value="${esc(m["메모"])}"></label>
     ${privUI}
    </form>
@@ -797,6 +834,8 @@ function memSave(iStr){
   const f=fd("memF"), isNew=iStr==="", name=f["이름"];
   const list=rows("명단"), cur=isNew?null:list.find(r=>r._i===+iStr);
   if(list.some(r=>r["이름"]===name&&(!cur||r._i!==cur._i))) { toast(`‘${name}’ 이름이 이미 있습니다`,false,true); return; }
+  const miss=DAYS.filter(d=>f["on_"+d]&&!f["e_"+d]&&!(f["b_"+d]&&f["kb_"+d])&&!Object.keys(f).some(k=>k.startsWith(`d_${d}_`)&&f[k]));
+  if(miss.length){ toast(`${miss.join("·")}요일 픽업 시간·장소를 선택하세요 (버스를 안 타면 ‘개인 등원’)`,false,true); const s0=document.querySelector(`#memF [data-day="${miss[0]}"] select`); s0&&s0.focus(); return; }
   const oldName=cur?cur["이름"]:null;
   mut(isNew?`${name} 회원을 추가했습니다`:`${name} 정보를 저장했습니다`,()=>{
     const o=cur?{...cur}:Object.fromEntries(COLS.명단.map(k=>[k,""]));
@@ -806,7 +845,7 @@ function memSave(iStr){
       if(ss.length) ss.forEach((s,idx)=>{ const v=f[`d_${d}_${idx}`]; if(v) st.sess[s]=v; });
       else if(f[`d_${d}_x`]==="__self") st.sess.__any="__self";
       if(f["b_"+d]&&f["kb_"+d]) st.bad=JSON.parse(f["b_"+d]);
-      if(document.querySelector(`#memF [name="t_${d}"]`)) o[d]=buildCell(d,st);
+      if(document.querySelector(`#memF [name="t_${d}"]`)) o[d]=f["on_"+d]?buildCell(d,st):"";
     });
     if(isNew) list.push(o); else list[list.findIndex(r=>r._i===cur._i)]=o;
     setRows("명단",list);
@@ -814,7 +853,13 @@ function memSave(iStr){
     if(A.priv){
       const pl=rows("회원정보"); let p=pl.find(r=>r["이름"]===name);
       if(!p){ p=Object.fromEntries(COLS.회원정보.map(k=>[k,""])); p["이름"]=name; pl.push(p); }
-      ["반","생년","보호자","연락처","회비","유니폼","메모"].forEach(k=>p[k]=f["p_"+k]||"");
+      ["반","회비","유니폼","메모","등번호","생년월일","주소"].forEach(k=>p[k]=f["p_"+k]||"");
+      p["본인 연락처"]=fmtTel(f["p_본인 연락처"]||"");
+      const arr=k=>[].concat(f[k]??[]);
+      const gs=arr("g_rel").map((rel,j)=>({rel,name:arr("g_name")[j]||"",tel:fmtTel(arr("g_tel")[j]||"")})).filter(x=>x.name||x.tel);
+      p["보호자 목록"]=gJoin(gs);
+      p["보호자"]=gs[0]?gs[0].rel:""; p["연락처"]=gs[0]?gs[0].tel:"";
+      if(p["생년월일"]) p["생년"]=p["생년월일"].slice(0,4);
       setRows("회원정보",pl.filter(r=>r["이름"]&&Object.entries(r).some(([k,v])=>k!=="이름"&&k!=="_i"&&v)));
     }
   });
@@ -1730,6 +1775,11 @@ document.addEventListener("click",e=>{
     case "memNew": memSheet(null); break;
     case "memEdit": memSheet(i); break;
     case "memSave": memSave(d.i); break;
+    case "clsNew": { $("#clsAdd").hidden=false; $("#clsIn").focus(); break; }
+    case "clsCancel": { $("#clsIn").value=""; $("#clsAdd").hidden=true; break; }
+    case "clsAdd": clsAddNow(); break;
+    case "gAdd": { const l=$("#gList"); if(l){ const n=l.querySelectorAll(".grow").length; if(n>=6){ toast("보호자는 6명까지 등록할 수 있습니다",false,true); break; } l.insertAdjacentHTML("beforeend",gRowUI({rel:n?"부":"모",name:"",tel:""},n)); l.lastElementChild.querySelector('[name="g_name"]').focus(); } break; }
+    case "gDel": { const r=b.closest(".grow"), l=$("#gList"); if(!r||!l) break; if(l.querySelectorAll(".grow").length>1) r.remove(); else r.querySelectorAll("input").forEach(x=>x.value=""); break; }
     case "memDel": closeLayer(); memDel([i]); break;
     case "memDelSel": memDel([...A.sel]); break;
     case "selClear": A.sel.clear(); render(); break;
@@ -1842,9 +1892,23 @@ function copyDayDlg(){
   openLayer(`${head(A.day+"요일 노선 복사","선택한 요일 노선으로 "+A.day+"요일 노선을 덮어씁니다. 명단 탑승 칸은 따로 지정해야 합니다.")}<form class="ob" id="cpF"><label class="f">가져올 요일<select class="sel" name="from">${src.map(x=>`<option>${x}</option>`).join("")}</select></label></form><div class="of"><button class="btn out" data-a="close">취소</button><button class="btn" data-a="copyDayGo">복사</button></div>`,"dlg");
 }
 
+function clsAddNow(){ const inp=$("#clsIn"); if(!inp) return; const v=inp.value.trim().replace(/\s+/g," "); if(!v){ inp.focus(); return; }
+  const ex=[...document.querySelectorAll('#clsPick [name="p_반"]')].find(r=>r.value&&clsKey(r.value)===clsKey(v));
+  if(ex){ ex.checked=true; toast(`‘${ex.value}’ 반이 이미 있어 선택했습니다`); }
+  else { $("#clsPick [data-a=clsNew]").insertAdjacentHTML("beforebegin",clsChip(v,true)); }
+  inp.value=""; $("#clsAdd").hidden=true; }
+document.addEventListener("keydown",e=>{ if(e.target.id==="clsIn"&&e.key==="Enter"&&!e.isComposing){ e.preventDefault(); clsAddNow(); } });
+document.addEventListener("change",e=>{ const t=e.target; const m=t.name&&t.name.match(/^on_(.)$/); if(!m||!t.closest("#memF")) return;
+  const r=document.querySelector(`#memF .dayrow[data-day="${m[1]}"]`); if(!r) return; r.hidden=!t.checked;
+  if(t.checked){ const s0=r.querySelector("select"); if(s0&&!s0.value) s0.focus(); } });
+function memRefresh(){ const box=document.createElement("div"); box.innerHTML=vMembers();
+  [["memCnt"],["memTbl"]].forEach(([id])=>{ const a=document.getElementById(id), b=box.querySelector("#"+id); if(a&&b) a.replaceWith(b); });
+  const ob=document.querySelector("#amain .bulk"), nb=box.querySelector(".bulk"); if(!!ob!==!!nb) render(); }
+document.addEventListener("compositionend",e=>{ if(e.target.id==="mq"){ A.q=e.target.value; memRefresh(); } });
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.id==="mq"){ A.q=t.value; render(); }
+  if(t.id==="mq"){ A.q=t.value; if(!e.isComposing) memRefresh(); }
+  else if(t.name==="g_tel"||t.name==="p_본인 연락처"){ const v=fmtTel(t.value); if(v!==t.value){ t.value=v; } }
   else if(t.id==="chq"){ A.chQ=t.value; render(); }
   else if(t.id==="mpName"||t.id==="mpAddr"){ if(MP){ MP[t.id==="mpName"?"nameT":"addrT"]=true; if(t.id==="mpName") mpPosText(); } }
   else if(t.id==="pkKq"){ const q=t.value.trim(); document.querySelectorAll("#pkKl .pk-li").forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q)); }
@@ -1937,7 +2001,7 @@ function demoData(){
     정류장:[COLS.정류장,...S.map((s,i)=>[s,"",i<6?(37.645+i*0.002).toFixed(4):"",i<6?(127.075+i*0.002).toFixed(4):""])],
     변경:[COLS.변경,[D(1),"","강도윤","결석","","","","가족 행사"],[D(2),"","최지호","장소변경","","수암초 정문","",""],[D(10),D(11),"","휴강","","","","시설 점검"]],
     일정:[COLS.일정,[ymd(nextSat),"","대회","겨울 유소년 리그 1R","09:00","13:00","태풍풋살장 별내점","U10, U12","08:30","홈 유니폼(파랑), 정강이 보호대","정우진, 박서준, 서건우",""],[D(9),"","행사","학부모 공개수업","16:00","17:30","태풍풋살장 별내점","","","","",""]],
-    회원정보:[COLS.회원정보,["이하준","U10","2017","어머니","010-1234-2381","납부","130",""],["강도윤","U10","2016","아버지","010-2345-7710","납부","140",""],["박서준","U12","2015","어머니","010-3456-0915","미납","150",""],["최지호","U8","2018","어머니","010-4567-5521","납부","120",""],["정우진","U12","2015","아버지","010-5678-3304","납부","150",""],["서건우","U12","2014","어머니","010-6789-6650","납부","160",""]],
+    회원정보:[COLS.회원정보,["이하준","U10","2017","모","010-1234-2381","납부","130","","7","2017-04-12","","모 · 김지은 · 010-1234-2381 / 부 · 이상민 · 010-1111-2222"],["강도윤","U10","2016","부","010-2345-7710","납부","140","","10","","",""],["박서준","U12","2015","어머니","010-3456-0915","미납","150","","","","",""],["최지호","U8","2018","어머니","010-4567-5521","납부","120","","","","",""],["정우진","U12","2015","아버지","010-5678-3304","납부","150","","","","",""],["서건우","U12","2014","모","010-6789-6650","납부","160","","9","2014-11-03","010-9999-0000","모 · 한가람 · 010-6789-6650 / 조모 · 정순자 · 010-3333-4444"]],
     _private:true
   };
 }
@@ -1981,9 +2045,9 @@ function demoData(){
       {ch:"회원",sel:"#amain .card .t",title:"⑦ 요일별 탑승이 한 줄에",
        body:"파란 요일 = 버스 탑승, 연한 칸 = 개인픽업·확인 필요. 이름을 누르면 수정 창이 열립니다."},
       {ch:"회원",sel:"#layer .sheet",pre:openMem,wait:520,title:"⑧ 회원 추가·수정 창",
-       body:"<b>요일마다 회차·정류장을 고르기만</b> 하면 시트 칸(<code>정류장@회차</code>)은 자동으로 만들어집니다. 이름을 바꾸면 변경·대회 명단까지 같이 바뀝니다."},
-      {ch:"회원",sel:function(){ var s=q('#memF [name="d_월_0"]'); return s&&(s.closest("div")||s); },pre:openMem,wait:520,title:"⑨ 요일별 탑승 고르기",
-       body:"예: 월요일 <span class='k'>15:20 수암초 정문</span>. 아직 확정이 아니면 <b>확인 필요(?)</b>, 저녁 수업만 하면 <b>저녁운동</b>을 체크합니다.<br><b>연락처·보호자</b>는 비공개 회원정보 시트에만 저장됩니다."},
+       body:"<b>수강 요일을 체크하고 요일마다 픽업 시간·장소를 고르기만</b> 하면 시트 칸(<code>정류장@회차</code>)은 자동으로 만들어집니다. 이름을 바꾸면 변경·대회 명단까지 같이 바뀝니다."},
+      {ch:"회원",sel:function(){ var s=q('#memF .daypick'); return s; },pre:openMem,wait:520,title:"⑨ 수강 요일 → 픽업 시간·장소",
+       body:"수강하는 요일을 먼저 체크하면 그 요일의 픽업 시간·장소 칸이 열립니다. 예: 월요일 <span class='k'>15:20 수암초 정문</span>. 아직 확정이 아니면 <b>확인 필요(?)</b>, 저녁 수업만 하면 <b>저녁운동</b>을 체크합니다.<br><b>반·주소·연락처·보호자</b>는 비공개 회원정보 시트에만 저장됩니다."},
       {ch:"일정",sel:"#amain .cal",pre:nav("schedule"),title:"⑩ 월간 스케줄 — 휴강·대회·행사",
        body:"날짜를 누르면 오른쪽에 그날 일정이 나오고 바로 추가할 수 있습니다. <b>휴강</b>을 넣으면 보호자 앱에서 그날 노선이 ‘휴강’으로 바뀝니다."},
       {ch:"일정",sel:"#amain .mh [data-a='evNew']",title:"⑪ + 일정",
