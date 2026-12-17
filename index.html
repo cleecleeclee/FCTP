@@ -3459,10 +3459,10 @@ const PWA = (()=>{
     bar.innerHTML=`${ICON}<div class="txt"><b>${t}</b><span>${d}</span></div><div class="acts">${acts}<button class="x" onclick="PWA.dismiss()" aria-label="안내 닫기">×</button></div>`;
     bar.hidden=false;
   }
-  function dialog(html){
+  function dialog(html,acts){
     close();
     const ov=document.createElement("div"); ov.className="pwa-ov"; ov.id="pwaOv";
-    ov.innerHTML=`<div class="pwa-dlg" role="dialog" aria-modal="true" aria-labelledby="pwaT">${html}<div class="row"><button class="pri" onclick="PWA.close()">확인</button></div></div>`;
+    ov.innerHTML=`<div class="pwa-dlg" role="dialog" aria-modal="true" aria-labelledby="pwaT">${html}<div class="row">${acts||'<button class="pri" onclick="PWA.close()">확인</button>'}</div></div>`;
     ov.addEventListener("click",e=>{ if(e.target===ov) close(); });
     document.body.appendChild(ov); setTimeout(()=>{ const b=ov.querySelector("button.pri"); b&&b.focus(); },30);
   }
@@ -3489,6 +3489,19 @@ const PWA = (()=>{
     if(isAndroid){ const u=new URL(url); location.href=`intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;end`; return; }
     dialog(`<h3 id="pwaT">Safari로 열기</h3><p>${appName} 화면에서는 바로 열 수 없어요.</p><ol><li><span>오른쪽 위(또는 아래) <kbd>···</kbd> 메뉴 누르기</span></li><li><span><kbd>Safari로 열기</kbd> 또는 <kbd>기본 브라우저로 열기</kbd></span></li></ol><div class="row" style="justify-content:flex-start;margin-top:0"><button onclick="copyText(location.href,this,'주소 복사')">주소 복사</button></div>`);
   }
+  /* 가이드에서 [앱 설치하기]로 넘어온 경우(?install=1): 바로 설치 창 또는 홈 화면 추가 방법 */
+  function installAsk(){
+    if(standalone()||IS_ADMIN) return;
+    if(inApp) return external();
+    let n=0;
+    const go=()=>{
+      if(deferred) return dialog(`<h3 id="pwaT">태풍FC 앱을 설치할까요?</h3><p>홈 화면 아이콘으로 바로 열리고, 휴대폰 알림도 받을 수 있어요.</p>`,
+        `<button onclick="PWA.close()">나중에</button><button class="pri" onclick="PWA.close();PWA.install()">설치</button>`);
+      if(isAndroid&&!isSamsung&&n++<6) return setTimeout(go,400);   // 설치 가능 신호를 잠깐 기다림
+      help();
+    };
+    go();
+  }
   function dismiss(){ try{ localStorage.setItem("fctp-install-dismiss",String(Date.now())); }catch(e){} $("installBar").hidden=true; }
   /* 카카오톡에서 링크를 열면 자동으로 외부 브라우저(안드로이드 Chrome·기본 브라우저 / 아이폰 Safari)로 다시 열기
      - 같은 탭에서 한 번만 시도(되돌아와도 반복 안 함) · ?stay=1 이면 건너뜀 · 실패해도 아래 설치 바의 [Chrome으로 열기] 버튼이 남음 */
@@ -3504,7 +3517,7 @@ const PWA = (()=>{
   if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
   }
-  return {render, help, install, external, dismiss, close, launched, standalone, auto};
+  return {render, help, install, installAsk, external, dismiss, close, launched, standalone, auto};
 })();
 
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#ptab [data-tab]"); if(!b) return;
@@ -3514,7 +3527,9 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const sec=(t==="kids"||t==="map")&&document.getElementById("view-"+t);
   requestAnimationFrame(()=>window.scrollTo({top:sec?Math.max(0,sec.getBoundingClientRect().top+scrollY-72):0,behavior:"smooth"})); });
 (async function boot(){
-  PWA.render(); PWA.auto();
+  PWA.render();
+  if(params.get("install")==="1"){ try{ const u=new URL(location.href); u.searchParams.delete("install"); history.replaceState(null,"",u); }catch(e){} if(!PWA.auto()) setTimeout(PWA.installAsk,700); }
+  else PWA.auto();
   if(IS_ADMIN){ $("adminNav").style.display=""; $("tourNav").hidden=true; $("guideNav").hidden=true; }
   const savedKey = IS_ADMIN && WRITE_URL && (sessionStorage.getItem("fctp-admin-key")||localStorage.getItem("fctp-admin-key"));
   selDate=new Date();
