@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/favicon-32.png">
+<title>태풍FC 앱 사용법 — 축천이와 3분 가이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --paper:oklch(98% .005 250);--paper2:oklch(95% .006 250);--paper3:oklch(91.5% .007 250);
+  --ink:oklch(16% .08 260);--ink2:oklch(22% .06 258);--muted:oklch(50% .02 250);--rule:oklch(78% .008 250);
+  --lime:oklch(88% .2 120);--lime-deep:oklch(58% .145 125);--pink:oklch(62% .2 0);--blue:oklch(55% .2 260);--warn:oklch(52% .11 75);
+  --disp:"Saira Condensed","Pretendard",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--kr:"Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper3)}
+body{font-family:var(--kr);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit}
+.app{position:relative;max-width:440px;height:100dvh;margin:0 auto;background:var(--paper);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}
+/* header */
+.top{flex:none;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.top img{width:30px;height:30px}
+.top b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+.top b small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0}
+.top .sp{flex:1}
+.ibtn.back{color:var(--ink);text-decoration:none}
+.ibtn{width:38px;height:38px;border:2px solid var(--ink);background:var(--paper);border-radius:4px;display:grid;place-items:center;cursor:pointer}
+.ibtn svg{width:18px;height:18px}
+.view{flex:1;min-height:0;display:none;flex-direction:column}
+.view.on{display:flex}
+.foot{flex:none;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--rule);background:var(--paper)}
+.btn{height:50px;border-radius:4px;border:2px solid var(--ink);background:var(--paper);font-size:16px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.btn svg{width:20px;height:20px}
+.btn-primary{flex:1;background:var(--lime);color:var(--ink)}
+.btn-ink{flex:1;background:var(--ink);color:#fff}
+.btn-ghost{width:54px;flex:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.ibtn:focus-visible,.opt:focus-visible{outline:3px solid var(--lime-deep);outline-offset:2px}
+mark{background:linear-gradient(transparent 52%,var(--lime) 52%);color:inherit;padding:0 1px;font-weight:800}
+/* start */
+.scroll{flex:1;min-height:0;overflow:auto;padding:20px 18px 24px}
+.tag{display:inline-block;font-size:12px;font-weight:800;background:var(--ink);color:var(--lime);padding:4px 9px;border-radius:3px;letter-spacing:.02em}
+h1{font-size:30px;line-height:1.22;letter-spacing:-.03em;margin:12px 0 10px;font-weight:800}
+h1 .n{font-family:var(--disp);font-size:1.25em;letter-spacing:0}
+.lead{font-size:15px;line-height:1.65;color:var(--muted);margin:0}
+.crew{position:relative;margin:18px 0 14px;border:2px solid var(--ink);border-radius:4px;background:linear-gradient(170deg,var(--paper) 40%,oklch(95% .07 120));height:220px;overflow:hidden}
+.crew .bubble{position:absolute;left:14px;top:16px;right:150px;background:#fff;border:2px solid var(--ink);border-radius:4px;padding:10px 12px;font-size:14.5px;line-height:1.5;font-weight:600;box-shadow:3px 3px 0 var(--ink)}
+.crew .bubble small{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.crew .bubble:after{content:"";position:absolute;right:-10px;top:22px;border:8px solid transparent;border-left-color:var(--ink)}
+.crew .m{position:absolute;right:6px;bottom:-4px;width:150px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.pass{background:var(--ink);color:#fff;border-radius:4px;padding:14px 14px 12px}
+.pass .ph{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
+.pass .ph em{font-style:normal;font-family:var(--mono);color:var(--lime);font-size:13px}
+.stamps{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0 10px}
+.st{aspect-ratio:1;border:1.5px dashed oklch(60% .03 250);border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:oklch(70% .02 250)}
+.st.got{border:none;background:var(--lime);color:var(--ink)}
+.st.got svg{width:62%;height:62%}
+.pass .pf{display:flex;align-items:center;gap:8px;font-size:13px;color:oklch(85% .02 250);border-top:1px solid oklch(35% .05 255);padding-top:10px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}
+/* story */
+.segs{flex:none;display:flex;gap:3px;padding:10px 16px 0}
+.seg{flex:1;height:4px;background:var(--paper3);border-radius:2px;overflow:hidden;cursor:pointer}
+.seg i{display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--ink);transition:width var(--d,300ms) linear}
+.seg.done i{width:100%;background:var(--lime-deep)}
+.story{flex:1;min-height:0;overflow:auto;padding:14px 18px 10px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);font-weight:600}
+.eyebrow b{font-family:var(--mono);color:var(--ink);font-size:13px}
+.ctag{font-size:11.5px;font-weight:800;background:var(--warn);color:#fff;padding:2px 7px;border-radius:3px}
+.hero{font-size:38px;font-weight:800;letter-spacing:-.035em;line-height:1.12;margin:8px 0 4px}
+.hero mark{font-weight:800}
+.herosub{font-size:15px;font-weight:700;color:var(--ink2)}
+.shot{position:relative;margin:14px auto 12px;width:min(100%,300px);height:260px;border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff;box-shadow:4px 4px 0 var(--ink)}
+.scr{position:absolute;left:0;right:0;aspect-ratio:390/844;transition:transform .5s ease}
+.scr img{width:100%;height:100%;display:block}
+.hot{position:absolute;border:3px solid var(--pink);border-radius:8px;box-shadow:0 0 0 999px rgba(15,23,42,.28);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{border-color:var(--lime-deep);transform:scale(1.03)}}
+.lines p{margin:0 0 10px;font-size:16.5px;line-height:1.6;color:var(--muted);padding-left:12px;border-left:3px solid transparent;transition:color .2s}
+.lines p.past{color:var(--ink2)}
+.lines p.cur{color:var(--ink);border-left-color:var(--lime-deep)}
+.narr{flex:none;display:flex;align-items:center;gap:10px;margin:0 16px 10px;padding:8px 10px;border:2px solid var(--ink);border-radius:4px;background:#fff}
+.narr .ava{width:46px;height:46px;flex:none;border-radius:50%;background:oklch(95% .07 120);display:grid;place-items:center;overflow:hidden}
+.narr .ava svg{width:52px;margin-top:8px}
+.narr .who{flex:1;min-width:0}
+.narr .who b{font-size:14px;display:block}
+.narr .who small{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:10px}
+.eq i{width:3px;background:var(--ink);height:30%}
+.speaking .eq i{animation:eq .8s ease-in-out infinite}
+.speaking .eq i:nth-child(2){animation-delay:.2s}.speaking .eq i:nth-child(3){animation-delay:.4s}.speaking .eq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{50%{height:100%}}
+.mini{width:36px;height:36px;border:none;background:transparent;border-radius:4px;display:grid;place-items:center;cursor:pointer}
+.mini svg{width:18px;height:18px}
+.mini:hover{background:var(--paper2)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:31;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:8px;height:12px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.toast{position:absolute;left:16px;right:16px;bottom:150px;z-index:25;background:var(--ink);color:#fff;border-radius:4px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast svg{width:40px;flex:none}
+/* summary & done */
+h2{font-size:26px;letter-spacing:-.03em;margin:4px 0 6px;line-height:1.25}
+h3{font-size:16px;margin:22px 0 10px}
+.sublead{font-size:14.5px;color:var(--muted);margin:0 0 14px}
+.sum{display:grid;gap:8px}
+.si{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--rule);border-radius:4px;background:#fff;cursor:pointer;text-align:left;width:100%}
+.si .no{font-family:var(--mono);font-size:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--lime);flex:none}
+.si.miss .no{background:var(--paper2);color:var(--muted)}
+.si b{display:block;font-size:15px}.si small{font-size:13px;color:var(--muted)}
+.si .ar{margin-left:auto;color:var(--muted)}
+.donewrap{flex:1;min-height:0;overflow:auto;padding:22px 18px;text-align:center}
+.donewrap .m{width:160px}
+.todo{display:grid;gap:8px;text-align:left}
+.td{display:flex;align-items:center;gap:12px;padding:12px;border:2px solid var(--ink);border-radius:4px;background:#fff;text-decoration:none;color:var(--ink)}
+.td .ic{width:36px;height:36px;border-radius:4px;background:var(--lime);display:grid;place-items:center;font-size:18px;flex:none}
+.td b{display:block;font-size:15px}.td small{font-size:13px;color:var(--muted)}
+.td .ar{margin-left:auto}
+.when{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+@media (min-width:441px){.app{margin-top:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="ibtn back" id="bBack" href="./" aria-label="태풍FC 앱으로 돌아가기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></a>
+    <img src="icons/logo-256.png" alt="태풍FC">
+    <b>태풍FC 앱 사용법<small>학부모용 · 축천이와 함께</small></b>
+    <span class="sp"></span>
+    <button class="ibtn" id="snd" aria-label="소리 켜기/끄기"></button>
+  </header>
+
+  <!-- 시작 -->
+  <section class="view on" id="vStart">
+    <div class="scroll">
+      <span class="tag">학부모용 가이드</span>
+      <h1>태풍FC 앱,<br><mark>꼭 알아야 할 <span class="n" id="nItems"></span>가지</mark></h1>
+      <p class="lead">한 화면에 하나씩, 축천이가 짧게 알려 드려요. 소리를 꺼도 자막으로 볼 수 있고, 옆으로 밀어서 넘길 수도 있어요.</p>
+      <div class="crew">
+        <div class="bubble"><small>축천</small>안녕하세요, 축천이에요! 태풍FC 앱, 3분이면 충분해요 ⚽</div>
+        <div class="m" id="mStart"></div>
+      </div>
+      <div class="pass">
+        <div class="ph"><span>사용법 스탬프 · 약 <span id="mins"></span>분</span><em id="passN"></em></div>
+        <div class="stamps" id="stamps"></div>
+        <div class="pf">🏆 <span id="passMsg"></span></div>
+      </div>
+      <p class="note">화면은 예시 데이터입니다. 실제 앱은 우리 아이 이름으로 보여요.</p>
+    </div>
+    <div class="foot"><button class="btn btn-primary" id="bStart">시작하기</button></div>
+  </section>
+
+  <!-- 스토리 -->
+  <section class="view" id="vStory">
+    <div class="segs" id="segs"></div>
+    <div class="story" id="story">
+      <div class="eyebrow"><b id="sNum"></b><span id="sTitle"></span><span class="ctag" id="sCaution" hidden>꼭 확인</span></div>
+      <div class="hero" id="sHero"></div>
+      <div class="herosub" id="sSub"></div>
+      <div class="shot" id="sShot"><div class="scr" id="sScr"><img id="sImg" alt=""><div class="hot" id="sHot"></div></div></div>
+      <div class="lines" id="sLines"></div>
+    </div>
+    <div class="narr" id="narr">
+      <div class="ava" id="sAva"></div>
+      <div class="who"><b>축천</b><small><span class="eq"><i></i><i></i><i></i><i></i></span><span id="sState"></span></small></div>
+      <button class="mini" id="bPause" aria-label="일시 정지"></button>
+      <button class="mini" id="bReplay" aria-label="다시 듣기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+    </div>
+    <div class="foot">
+      <button class="btn btn-ghost" id="bPrev" aria-label="이전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="btn btn-ink" id="bNext">다음</button>
+    </div>
+  </section>
+
+  <!-- 요약 -->
+  <section class="view" id="vSum">
+    <div class="scroll">
+      <h2>핵심 <span id="sumN"></span>가지, 한 번 더!</h2>
+      <p class="sublead">항목을 누르면 다시 볼 수 있어요.</p>
+      <div class="sum" id="sum"></div>
+    </div>
+    <div class="foot"><button class="btn btn-primary" id="bDone">완주하기</button></div>
+  </section>
+
+  <!-- 완료 -->
+  <section class="view" id="vDone">
+    <div class="donewrap">
+      <div class="m" id="mDone" style="margin:0 auto"></div>
+      <h2 style="margin-top:6px">사용법 완주! 🎉</h2>
+      <p class="when" id="when"></p>
+      <div class="pass" style="text-align:left;margin-top:14px"><div class="ph"><span>사용법 스탬프</span><em id="passN2"></em></div><div class="stamps" id="stamps2"></div></div>
+      <h3 style="text-align:left">이제 이것만 해 보세요</h3>
+      <div class="todo" id="todo"></div>
+    </div>
+    <div class="foot"><button class="btn" id="bAgain" style="flex:1">처음부터 다시 보기</button></div>
+  </section>
+
+  <div class="confetti" id="conf"></div>
+  <div class="toast" id="toast"><span id="toastM"></span><span id="toastT"></span></div>
+</div>
+
+<script>
+/* ================= 내용 (여기만 고치면 됩니다) =================
+   lines: 화면에 보이는 문장. **굵게** = 형광펜 강조
+   voice: 축천이가 실제로 말하는 대본(lines와 같은 개수). 말하듯 풀어 쓴 문장
+   audio: (선택) 사람 목소리 녹음 파일 경로 배열. 있으면 기계 음성 대신 재생
+   img: 예시 화면, hot: 강조 박스(화면은 이 박스가 가운데 오도록 자동으로 맞춰짐) [x%, y%, 너비%, 높이%] (화면 전체 기준)*/
+const CONTENT={
+  minutes:3,
+  hello:"안녕하세요, 축천이에요. 태풍FC 앱 사용법, 제가 짧게 알려 드릴게요.",
+  bye:"다 보셨어요! 수고 많으셨어요. 이제 앱에서 직접 한번 해 보세요.",
+  link:"./",
+  items:[
+    {title:"앱 설치",hero:"<mark>1분</mark> 설치",sub:"링크 → 설치 → 알림 허용",img:"10-pushask",hot:[51,29,23,6.5],face:"talk",
+     voice:["카톡에서 링크를 눌러 보세요. 크롬으로 열릴 거예요. 아이폰이시면, 사파리로 열리고요.", "안드로이드는 설치를 누르시면 되고요, 아이폰은 아래 공유 버튼에서, 홈 화면에 추가를 눌러 주세요.", "그다음에 홈 화면 아이콘으로 열어서, 알림 허용만 눌러 주시면 끝이에요."],
+     lines:["카톡에서 링크를 누르면 **크롬(아이폰은 사파리)**으로 열려요.","안드로이드는 **[설치]**, 아이폰은 공유 버튼에서 **[홈 화면에 추가]**를 눌러 주세요.","홈 화면 아이콘으로 열고 **[알림 허용]**을 누르면 준비 끝!"]},
+    {title:"아이 찾기",hero:"이름만 <mark>검색</mark>",sub:"우리 아이 기준으로 바뀌어요",img:"02-search",hot:[3,8.5,94,12],face:"talk",
+     voice:["검색창에 이름을 다 안 쓰셔도 돼요. 한두 글자만 써도 바로 나와요.", "이름을 한 번 눌러 두시면요, 다음에 열 때도 기억하고 있어요.", "초록색 줄 보이시죠? 거기서 오늘 몇 시에 타는지 바로 보실 수 있어요."],
+     lines:["검색창에 **아이 이름 일부**만 써도 후보가 나와요.","후보를 누르면 우리 아이 화면이 되고, **다음에 열 때도 기억**해요.","초록 줄에서 **오늘 탑승 시간**을 바로 볼 수 있어요."]},
+    {title:"화면 이동",hero:"아래 탭 <mark>5개</mark>",sub:"픽업 · 일정 · 알리기 · 아이별 · 노선",img:"01-home",hot:[1,92,98,7.6],face:"happy",
+     voice:["화면 맨 아래에 탭이 다섯 개 있어요. 누르면 그 화면으로 바로 가요.", "가운데 까만 버튼이 알리기예요. 결석이나 지각은, 여기서 하시면 돼요.", "아이별은 이번 주 탑승이고요, 노선은 지도랑 예상 시간이에요."],
+     lines:["화면 아래 탭으로 **원하는 화면에 바로** 갈 수 있어요.","가운데 검은 버튼이 **[알리기]**예요. 결석·지각은 여기서!","**아이별**은 이번 주 탑승, **노선**은 지도와 예상 시간이에요."]},
+    {title:"픽업 시간표",hero:"날짜 → <mark>그날 노선</mark>",sub:"정류장별 시간과 타는 아이",img:"04-day",hot:[3,23.5,94,9],face:"talk",
+     voice:["달력에서 날짜를 콕 누르시면, 그날 노선이 쭉 나와요.", "결석이나 장소가 바뀐 날은, 이 날 변경이라고 먼저 알려 드려요.", "시간은 이십사 시간으로 써 있어요. 열다섯 시 십 분이면, 오후 세 시 십 분이에요."],
+     lines:["달력에서 **날짜를 누르면** 그날 노선 전체가 나와요.","결석·장소 변경이 있으면 **‘이 날 변경’**으로 먼저 알려 줘요.","시간은 24시간 표기예요. **15:10은 오후 3시 10분!**"]},
+    {title:"월간 스케줄",hero:"대회·행사·<mark>휴강</mark>",sub:"[일정] 탭에서 한눈에",img:"05-sched",hot:[67.5,58.8,15,7.4],face:"talk",
+     voice:["일정 탭에 들어가시면, 대회랑 행사, 휴강이 달력에 다 있어요.", "날짜를 누르면 시간이랑 집합 장소, 준비물까지 나오고요.", "참여나 불참은, 알리기로 바로 보내 주시면 돼요."],
+     lines:["**[일정]** 탭에서 대회·행사·휴강을 달력으로 봐요.","날짜를 누르면 **시간·집합·장소·준비물**이 나와요.","참여·불참은 **[알리기]**로 바로 전달해요."]},
+    {title:"감독님께 알리기",hero:"알리기 <mark>3단계</mark>",sub:"고르기 → 적기 → 보내기",img:"09-report",hot:[5.5,26,44,9],face:"caution",caution:true,
+     voice:["먼저 결석, 지각, 개인 픽업, 참여, 불참 중에 하나를 골라 주세요.", "날짜랑 보내시는 분을 적고 보내기를 누르면, 감독님께 바로 가요.", "감독님이 보시면, 확인했다는 알림도 와요.", "아, 그리고 이건 꼭이요. 출발 삼십 분 전부터는요, 급한 변경은 전화로도 꼭 알려 주세요."],
+     lines:["**결석·지각·개인픽업·참여·불참** 중 하나를 골라요.","날짜와 보내는 분을 적고 **[보내기]**를 누르면 감독님께 바로 알림이 가요.","감독님이 확인하면 **확인 알림**이 와요.","단, **출발 30분 전 이후** 급한 변경은 **전화로도** 꼭 알려 주세요."]},
+    {title:"긴급·우천 알림",hero:"🚨긴급 ☔<mark>우천</mark>",sub:"급한 소식은 표시로 먼저",img:"12-bell",hot:[3.5,15.2,93,24.8],face:"talk",
+     voice:["버스가 늦거나 갑자기 휴강하면, 빨간 사이렌 표시가 붙어서 와요.", "비 오는 날 실내 수업이나 픽업 변경은, 우산 표시로 오고요.", "지난 알림은 오른쪽 위 종 모양에서, 다시 보실 수 있어요."],
+     lines:["버스 지연·당일 휴강 같은 **긴급 소식**엔 🚨 표시가 붙어요.","비 오는 날 **실내 수업·픽업 변경**은 ☔ 우천 표시로 와요.","지난 알림은 오른쪽 위 **🔔 알림함**에서 다시 볼 수 있어요."]},
+    {title:"알림이 안 올 때",hero:"<mark>알림 점검</mark>",sub:"메뉴 → 알림 받기 → 알림 점검",img:"11-menu",hot:[1.5,52.8,54,5],face:"think",caution:true,
+     voice:["알림이 안 오면요, 왼쪽 위 메뉴에서 알림 받기를 눌러 보세요.", "알림 점검에 엑스 표시가 있으면, 위에서부터 하나씩 해결해 주세요.", "참, 아이폰은 홈 화면에 추가한 앱에서만 알림이 와요."],
+     lines:["왼쪽 위 **[메뉴] → [알림 받기]**를 눌러요.","**[알림 점검]**에서 ✗ 표시를 위에서부터 해결해 주세요.","아이폰은 **홈 화면에 추가한 앱**에서만 알림이 와요."]}
+  ],
+  todo:[
+    {ic:"⚽",t:"태풍FC 앱 열기",s:"링크를 눌러 설치까지",link:true},
+    {ic:"🔔",t:"알림 켜기",s:"메뉴 → 알림 받기"},
+    {ic:"🔍",t:"우리 아이 이름 검색",s:"오늘 탑승 시간 확인"}
+  ]
+};
+const IMG={"10-pushask": "app-guide/10-pushask.jpg", "02-search": "app-guide/02-search.jpg", "01-home": "app-guide/01-home.jpg", "04-day": "app-guide/04-day.jpg", "05-sched": "app-guide/05-sched.jpg", "09-report": "app-guide/09-report.jpg", "12-bell": "app-guide/12-bell.jpg", "11-menu": "app-guide/11-menu.jpg"};
+/* AI 음성 파일(무료 오픈소스 MeloTTS로 미리 만든 녹음). 키: hello, bye, 항목-문장 (예: 01-2) */
+const VOX={"01-1": "app-guide/voice/01-1.mp3", "01-2": "app-guide/voice/01-2.mp3", "01-3": "app-guide/voice/01-3.mp3", "02-1": "app-guide/voice/02-1.mp3", "02-2": "app-guide/voice/02-2.mp3", "02-3": "app-guide/voice/02-3.mp3", "03-1": "app-guide/voice/03-1.mp3", "03-2": "app-guide/voice/03-2.mp3", "03-3": "app-guide/voice/03-3.mp3", "04-1": "app-guide/voice/04-1.mp3", "04-2": "app-guide/voice/04-2.mp3", "04-3": "app-guide/voice/04-3.mp3", "05-1": "app-guide/voice/05-1.mp3", "05-2": "app-guide/voice/05-2.mp3", "05-3": "app-guide/voice/05-3.mp3", "06-1": "app-guide/voice/06-1.mp3", "06-2": "app-guide/voice/06-2.mp3", "06-3": "app-guide/voice/06-3.mp3", "06-4": "app-guide/voice/06-4.mp3", "07-1": "app-guide/voice/07-1.mp3", "07-2": "app-guide/voice/07-2.mp3", "07-3": "app-guide/voice/07-3.mp3", "08-1": "app-guide/voice/08-1.mp3", "08-2": "app-guide/voice/08-2.mp3", "08-3": "app-guide/voice/08-3.mp3", "bye": "app-guide/voice/bye.mp3", "hello": "app-guide/voice/hello.mp3"};
+
+/* ================= 축천 (축구공 마스코트 SVG) ================= */
+function mascot(face){
+  const ink="#0b1533",lime="#c7ea3b",pink="#ff8fab";
+  const raised=face==="joy"||face==="caution";
+  const armL=raised?`<ellipse cx="14" cy="44" rx="8" ry="10" transform="rotate(-25 14 44)" fill="#fff" stroke="${ink}" stroke-width="3"/>`:`<ellipse cx="15" cy="80" rx="8" ry="10" transform="rotate(20 15 80)" fill="#fff" stroke="${ink}" stroke-width="3"/>`;
+  const armR=face==="joy"?`<ellipse cx="106" cy="44" rx="8" ry="10" transform="rotate(25 106 44)" fill="#fff" stroke="${ink}" stroke-width="3"/>`:`<ellipse cx="105" cy="80" rx="8" ry="10" transform="rotate(-20 105 80)" fill="#fff" stroke="${ink}" stroke-width="3"/>`;
+  const eyes={
+    talk:`<ellipse cx="45" cy="60" rx="6" ry="8" fill="${ink}"/><ellipse cx="75" cy="60" rx="6" ry="8" fill="${ink}"/><circle cx="47" cy="57" r="2.4" fill="#fff"/><circle cx="77" cy="57" r="2.4" fill="#fff"/>`,
+    happy:`<path d="M38 61q7-9 14 0M68 61q7-9 14 0" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`,
+    joy:`<path d="M38 61q7-9 14 0M68 61q7-9 14 0" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`,
+    think:`<ellipse cx="46" cy="60" rx="6" ry="8" fill="${ink}"/><ellipse cx="76" cy="60" rx="6" ry="8" fill="${ink}"/><circle cx="49" cy="56" r="2.4" fill="#fff"/><circle cx="79" cy="56" r="2.4" fill="#fff"/><path d="M38 47l12-3M70 44l12 3" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`,
+    caution:`<ellipse cx="45" cy="61" rx="6" ry="7.5" fill="${ink}"/><ellipse cx="75" cy="61" rx="6" ry="7.5" fill="${ink}"/><circle cx="47" cy="58" r="2.2" fill="#fff"/><circle cx="77" cy="58" r="2.2" fill="#fff"/><path d="M37 49l13 2M70 51l13-2" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`
+  }[face];
+  const mouth={
+    talk:`<path d="M53 74q7 9 14 0z" fill="${ink}"/><path d="M56 77q4 3 8 0" fill="${pink}"/>`,
+    happy:`<path d="M51 73q9 9 18 0" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`,
+    joy:`<path d="M49 72q11 15 22 0z" fill="${ink}"/><path d="M54 77q6 5 12 0" fill="${pink}"/>`,
+    think:`<path d="M54 76q6-3 12 1" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`,
+    caution:`<ellipse cx="60" cy="76" rx="4.5" ry="5" fill="${ink}"/>`
+  }[face];
+  const extra=face==="joy"?`<path d="M8 18l3 6 6 2-6 2-3 6-3-6-6-2 6-2z" fill="${lime}" stroke="${ink}" stroke-width="2"/><path d="M110 12l2.4 4.6 4.6 1.6-4.6 1.6L110 24l-2.4-4.2-4.6-1.6 4.6-1.6z" fill="${lime}" stroke="${ink}" stroke-width="2"/>`:face==="think"?`<text x="98" y="30" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="26" fill="${ink}">?</text>`:face==="caution"?`<text x="100" y="40" font-family="Saira Condensed,sans-serif" font-weight="800" font-size="28" fill="#c2410c">!</text>`:"";
+  return `<svg viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <ellipse cx="60" cy="126" rx="30" ry="4.5" fill="${ink}" opacity=".15"/>
+  <rect x="38" y="104" width="16" height="16" rx="6" fill="#fff" stroke="${ink}" stroke-width="3"/><rect x="66" y="104" width="16" height="16" rx="6" fill="#fff" stroke="${ink}" stroke-width="3"/>
+  <path d="M36 118h20v5H36zM64 118h20v5H64z" fill="${lime}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+  ${armL}${armR}
+  <defs><clipPath id="cb${face}"><circle cx="60" cy="64" r="44"/></clipPath></defs>
+  <circle cx="60" cy="64" r="44" fill="#fff"/>
+  <g clip-path="url(#cb${face})" fill="${ink}">
+    <path d="M60 14l11 8-4 13H53l-4-13z"/><path d="M8 52l12-4 7 10-5 13-14 1z"/><path d="M112 52l-12-4-7 10 5 13 14 1z"/>
+    <path d="M26 100l8-11 13 2 4 13-9 9z"/><path d="M94 100l-8-11-13 2-4 13 9 9z"/>
+  </g>
+  <circle cx="60" cy="64" r="44" fill="none" stroke="${ink}" stroke-width="3.5"/>
+  <path d="M60 20c-2-7 3-13 10-12 6 1 8 8 3 11-3 2-7 0-6-3" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M60 20c-2-7 3-13 10-12 6 1 8 8 3 11-3 2-7 0-6-3" fill="none" stroke="${lime}" stroke-width="3.6" stroke-linecap="round"/>
+  <ellipse cx="36" cy="72" rx="6" ry="3.6" fill="${pink}" opacity=".7"/><ellipse cx="84" cy="72" rx="6" ry="3.6" fill="${pink}" opacity=".7"/>
+  ${eyes}${mouth}${extra}
+</svg>`;
+}
+
+/* ================= 동작 ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mark=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<mark>$1</mark>");
+const plain=s=>s.replace(/\*\*/g,"").replace(/[🚨☔🔔⚽]/g,"");
+const C=CONTENT,N=C.items.length;
+const IC={on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+ off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'};
+const st={i:0,s:-1,sound:true,paused:false,heard:new Set(),half:false,greeted:false};
+try{const d=JSON.parse(localStorage.getItem("fctp-guide")||"null");if(d){st.sound=d.sound!==false;(d.heard||[]).forEach(k=>k<N&&st.heard.add(k));}}catch(e){}
+const save=()=>{try{localStorage.setItem("fctp-guide",JSON.stringify({sound:st.sound,heard:[...st.heard]}))}catch(e){}};
+
+/* 읽어주기
+   1) audio 녹음 파일이 있으면 사람 목소리 재생
+   2) 없으면 기기 음성 중 가장 자연스러운 한국어 목소리를 골라
+      문장 단위로 끊고, 문장 사이 숨 쉬는 간격·약간의 속도 변화로 말하듯 읽음
+   3) 음성이 없으면 글자 수만큼 기다렸다가 다음 줄 */
+const synth=window.speechSynthesis||null;let voices=[],VOICE=null;
+function pickVoice(){try{voices=synth?synth.getVoices():[]}catch(e){voices=[]}
+  const ko=voices.filter(v=>(v.lang||"").toLowerCase().replace("_","-").startsWith("ko"));
+  const score=v=>{const n=v.name||"";let sc=0;
+    if(/natural|neural|online/i.test(n))sc+=6;          // Edge·Windows 자연어 음성
+    if(/premium|enhanced|향상|고품질/i.test(n))sc+=5;     // iOS·Mac 고품질 음성
+    if(/yuna|유나|sunhi|선희|injoon|인준|hyunsu|seoyeon|jimin|bongjin|gookmin|seohyeon/i.test(n))sc+=2;
+    if(/google/i.test(n))sc+=2;
+    if(v.localService===false)sc+=1;
+    if(/compact|espeak/i.test(n))sc-=6;                  // 기계음이 강한 음성
+    return sc};
+  VOICE=ko.sort((a,b)=>score(b)-score(a))[0]||null;}
+if(synth){pickVoice();try{synth.onvoiceschanged=pickVoice}catch(e){}}
+let tok=0,timer=null,AUD=null;
+/* 아이폰은 첫 터치 때 연 오디오 하나만 계속 재생 가능 → 하나를 만들어 재사용 */
+const AEL=new Audio();AEL.preload="auto";
+addEventListener("pointerdown",function unlock(){try{if(!AEL.src){AEL.src="data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAACAAABhgC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAAAAAAAAAAAAYYoRBqpAAAAAAD/+xBkAA/wAABpAAAACAAADSAAAAEAAAGkAAAAIAAANIAAAARMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";AEL.play().catch(()=>{});}}catch(e){}removeEventListener("pointerdown",unlock,true)},true);
+function halt(){tok++;clearTimeout(timer);try{synth&&synth.cancel()}catch(e){}if(AUD){try{AUD.pause()}catch(e){}AUD=null}}
+const sentences=t=>(t.match(/[^.?!…]+[.?!…]*/g)||[t]).map(x=>x.trim()).filter(Boolean);
+const jit=(b,r)=>b+(Math.random()*2-1)*r;
+function speakTTS(text,my,end,est){const ss=sentences(text);let k=0;
+  const go=()=>{if(my!==tok)return;if(k>=ss.length){end();return}
+    const t=ss[k++];const u=new SpeechSynthesisUtterance(t);u.voice=VOICE;u.lang=VOICE.lang;
+    u.rate=jit(t.endsWith("?")?0.98:0.95,0.03);u.pitch=jit(t.endsWith("?")?1.06:1.0,0.03);u.volume=1;
+    u.onend=()=>{if(my!==tok)return;timer=setTimeout(go,/[?!]$/.test(t)?380:300)};   // 문장 사이 숨 고르기
+    u.onerror=()=>{timer=setTimeout(end,est)};synth.speak(u);};
+  go();timer=setTimeout(end,est*3+3000);}
+function say(text,cb,audio){const my=++tok,est=Math.max(1800,text.length*150);let done=false;
+  const end=()=>{if(done||my!==tok)return;done=true;clearTimeout(timer);cb()};
+  const tts=()=>{if(st.sound&&synth&&VOICE){try{speakTTS(text,my,end,est)}catch(e){timer=setTimeout(end,est)}}else timer=setTimeout(end,est)};
+  if(st.sound&&audio){try{AUD=AEL;AUD.onended=end;AUD.onerror=()=>{if(my===tok)tts()};AUD.src=audio;AUD.currentTime=0;AUD.play().catch(()=>{if(my===tok)tts()});return est}catch(e){}}
+  tts();return est;}
+
+function face(f){return mascot(f)}
+function stampsHTML(){return C.items.map((x,k)=>`<div class="st ${st.heard.has(k)?"got":""}">${st.heard.has(k)?IC.check:k+1}</div>`).join("")}
+function renderPass(){["stamps","stamps2"].forEach(id=>$(id).innerHTML=stampsHTML());
+  const h=st.heard.size;$("passN").textContent=$("passN2").textContent=`${h} / ${N}`;
+  $("passMsg").textContent=h?`${N-h}개 남았어요 · 이어서 보면 돼요`:`${N}개를 다 모으면 사용법 완주!`;
+  $("bStart").textContent=h&&h<N?`이어서 보기 · ${h}/${N}`:"시작하기";}
+function show(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===v));}
+function sndBtn(){$("snd").innerHTML=st.sound?IC.on:IC.off;$("snd").setAttribute("aria-pressed",st.sound)}
+
+function drawLines(){[...$("sLines").children].forEach((p,k)=>{p.classList.toggle("past",k<st.s);p.classList.toggle("cur",k===st.s)});}
+function setSeg(){[...$("segs").children].forEach((s,k)=>{s.classList.toggle("done",k<st.i||st.heard.has(k)&&k!==st.i);s.querySelector("i").style.setProperty("--p",k<st.i?1:0)});}
+function openItem(i){halt();st.i=i;st.s=-1;st.paused=false;const it=C.items[i];
+  $("sNum").textContent=`${String(i+1).padStart(2,"0")} / ${String(N).padStart(2,"0")}`;$("sTitle").textContent=it.title;
+  $("sCaution").hidden=!it.caution;$("sHero").innerHTML=it.hero;$("sSub").textContent=it.sub;
+  $("sImg").src=IMG[it.img];
+  const [x,y,w,h]=it.hot;Object.assign($("sHot").style,{left:x+"%",top:y+"%",width:w+"%",height:h+"%"});
+  $("sLines").innerHTML=it.lines.map(l=>`<p>${mark(l)}</p>`).join("");$("story").scrollTop=0;
+  $("sAva").innerHTML=face(it.face||"talk");setSeg();updNext();show("vStory");fitShot();setTimeout(()=>play(0),350);}
+function fitShot(){const it=C.items[st.i],sh=$("sShot"),sc=$("sScr");if(!sc.clientHeight)return;const win=sh.clientHeight/sc.clientHeight*100;const c=it.hot[1]+it.hot[3]/2;const y=Math.max(0,Math.min(100-win,c-win/2));sc.style.transform=`translateY(-${y}%)`;}
+addEventListener("resize",()=>{if($("vStory").classList.contains("on"))fitShot()});
+function play(s){const it=C.items[st.i];if(s>=it.lines.length){finishLines();return}
+  st.s=s;drawLines();$("narr").classList.add("speaking");$("sState").textContent="설명 중";$("bPause").innerHTML=IC.pause;
+  const seg=$("segs").children[st.i].querySelector("i");seg.style.setProperty("--d","0ms");
+  const txt=(it.voice&&it.voice[s])||plain(it.lines[s]);const aud=(it.audio&&it.audio[s])||VOX[String(st.i+1).padStart(2,"0")+"-"+(s+1)];
+  let est;
+  if(st.i===0&&s===0&&!st.greeted&&C.hello){st.greeted=true;est=say(C.hello,()=>{if(st.i===0&&st.s===0)say(txt,()=>play(s+1),aud)},VOX.hello);}
+  else est=say(txt,()=>play(s+1),aud);
+  requestAnimationFrame(()=>{seg.style.setProperty("--d",est+"ms");seg.style.setProperty("--p",(s+1)/it.lines.length)});
+  const c=$("sLines").children[s];if(c&&s>0){try{c.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}}}
+function finishLines(){st.s=C.items[st.i].lines.length;drawLines();$("narr").classList.remove("speaking");$("sState").textContent="설명 완료";$("bPause").innerHTML=IC.play;
+  earn();}
+function updNext(){$("bNext").textContent=st.i===N-1?"요약 보기":"다음";$("bPrev").disabled=st.i===0;}
+function earn(){const first=!st.heard.has(st.i);st.heard.add(st.i);save();renderPass();setSeg();
+  if(!first)return;const left=N-st.heard.size;
+  if(!st.half&&st.heard.size>=Math.ceil(N/2)&&left){st.half=true;toast("joy",`벌써 절반! ${left}개만 더 보면 완주예요`);}
+  else toast("happy",left?`스탬프 획득! ${left}개 남았어요`:"스탬프를 다 모았어요!");}
+function confetti(){const c=$("conf"),cols=["#c7ea3b","#0b1533","#ff8fab","#4f7cff","#fff"];c.innerHTML="";for(let k=0;k<40;k++){const i=document.createElement("i");i.style.left=Math.random()*100+"%";i.style.background=cols[k%5];i.style.animationDelay=Math.random()*.4+"s";i.style.borderRadius=k%3?"2px":"50%";c.appendChild(i)}setTimeout(()=>c.innerHTML="",2200)}
+let tt=null;function toast(f,msg){$("toastM").innerHTML=face(f);$("toastT").textContent=msg;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2200)}
+
+
+function next(){
+  if(!st.heard.has(st.i)) {st.heard.add(st.i);save();renderPass();}
+  if(st.i<N-1) openItem(st.i+1); else openSum();}
+function prev(){if(st.i>0) openItem(st.i-1)}
+function openSum(){halt();$("sumN").textContent=N;
+  $("sum").innerHTML=C.items.map((x,k)=>`<button class="si ${st.heard.has(k)?"":"miss"}" data-k="${k}"><span class="no">${st.heard.has(k)?"✓":k+1}</span><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span><span class="ar">›</span></button>`).join("");show("vSum");}
+$("sum").onclick=e=>{const b=e.target.closest(".si");if(b) openItem(+b.dataset.k)};
+$("bDone").onclick=()=>{halt();C.items.forEach((x,k)=>st.heard.add(k));save();renderPass();$("mDone").innerHTML=face("joy");
+  const d=new Date();$("when").textContent=`완주 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  $("todo").innerHTML=C.todo.map(x=>{const inner=`<span class="ic">${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="ar">›</span>`;
+    return x.link?`<a class="td" href="${C.link}">${inner}</a>`:`<div class="td">${inner}</div>`}).join("");
+  show("vDone");confetti();say(C.bye,()=>{},VOX.bye);};
+$("bAgain").onclick=()=>{st.heard.clear();st.half=false;st.greeted=false;save();renderPass();openItem(0)};
+$("bStart").onclick=()=>{const h=[...Array(N).keys()].find(k=>!st.heard.has(k));openItem(h==null?0:h)};
+$("bNext").onclick=next;$("bPrev").onclick=prev;
+$("bPause").onclick=()=>{const it=C.items[st.i];if(st.s>=it.lines.length){play(0);return}
+  if(st.paused){st.paused=false;play(Math.max(0,st.s))}else{st.paused=true;halt();$("narr").classList.remove("speaking");$("sState").textContent="일시 정지";$("bPause").innerHTML=IC.play}};
+$("bReplay").onclick=()=>{st.paused=false;play(0)};
+$("snd").onclick=()=>{st.sound=!st.sound;save();sndBtn();if(!st.sound)try{synth&&synth.cancel()}catch(e){}};
+$("segs").onclick=e=>{const s=e.target.closest(".seg");if(s) openItem(+s.dataset.k)};
+/* 스와이프·키보드 */
+let tx=null,ty=null;$("story").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$("story").addEventListener("touchend",e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?next():prev()}tx=null},{passive:true});
+addEventListener("keydown",e=>{if(!$("vStory").classList.contains("on"))return;if(e.key==="ArrowRight")next();if(e.key==="ArrowLeft")prev()});
+/* 시작 */
+$("segs").innerHTML=C.items.map((x,k)=>`<div class="seg" data-k="${k}" title="${esc(x.title)}"><i></i></div>`).join("");
+$("nItems").textContent=N;$("mins").textContent=C.minutes;$("mStart").innerHTML=face("happy");sndBtn();renderPass();
+</script>
+</body>
+</html>
