@@ -5,7 +5,7 @@
  * - 푸시 알림: Firebase가 보낸 data 메시지를 받아 알림을 띄우고, 누르면 해당 화면을 엽니다.
  * 배포 후 화면이 안 바뀌면 VERSION 숫자를 올리세요.
  */
-const VERSION = 'fctp-v11';
+const VERSION = 'fctp-v12';
 const CORE = ['./', './index.html', './manifest.webmanifest', './tour.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/badge-96.png', './icons/logo-256.png', './push.js'];
 const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com'];
 
@@ -29,9 +29,11 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate' && same) {
     e.respondWith(
       fetch(req).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); }
+        // 앱 화면만 index.html 저장본으로 덮어씀 (가이드·안내 페이지는 각자 주소로 저장)
+        const isApp = /\/(index\.html)?$/.test(url.pathname);
+        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(isApp ? './index.html' : req, copy)); }
         return res;
-      }).catch(() => caches.match('./index.html').then(r => r || caches.match('./')))
+      }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')).then(r => r || caches.match('./')))
     );
     return;
   }

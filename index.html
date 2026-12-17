@@ -367,6 +367,27 @@ body.sk .pushbar > svg { width: 22px; height: 22px; color: #1f55e6; flex-shrink:
 body.sk .pushbar div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #475569; }
 body.sk .pushbar div b { color: #0f172a; font-size: 14px; }
 body.sk .pushbar .x { border: 0; background: transparent; font-size: 20px; color: #64748b; cursor: pointer; padding: 4px; }
+/* 처음 방문 · 축천이 가이드 카드 */
+body.sk .gcard { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 8px; margin-bottom: var(--space-md); background: #f7fbe6; border: 1px solid #d9ec9a; border-radius: 12px; color: #0f172a; }
+body.sk .gcard[hidden] { display: none; }
+body.sk .gcard img { width: 52px; height: 57px; flex-shrink: 0; }
+body.sk .gcard div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #475569; }
+body.sk .gcard div b { color: #0f172a; font-size: 14px; }
+body.sk .gcard .acts { display: flex; gap: 6px; flex-shrink: 0; }
+body.sk .gcard .btn { text-decoration: none; white-space: nowrap; }
+@media (max-width: 520px) { body.sk .gcard { flex-wrap: wrap; } body.sk .gcard .acts { width: 100%; justify-content: flex-end; } }
+/* 사이드바: 주요 기능 위, 도움말·가이드는 아래 한 묶음 */
+body.sk .sidebar { display: flex; flex-direction: column; }
+body.sk .nav-help { margin-top: auto; padding-top: var(--space-md); }
+body.sk .nav-help > summary { list-style: none; color: var(--color-muted); }
+body.sk .nav-help > summary::-webkit-details-marker { display: none; }
+body.sk .nav-help > summary .chev { margin-left: auto; width: 14px; height: 14px; transform: rotate(180deg); transition: transform var(--dur-micro); }
+body.sk .nav-help[open] > summary .chev { transform: none; }
+body.sk .nav-help-list { display: flex; flex-direction: column; padding: 2px 0 0 10px; margin-left: 8px; border-left: var(--rule-hair) solid var(--color-rule); }
+body.sk .nav-help-list .nav-btn { min-height: 34px; font-size: 13px; color: var(--color-ink-2); }
+body.sk .nav-help-list .nav-btn[hidden] { display: none; }
+body.sk .nav-help + .sidebar-foot { margin-top: var(--space-xs); }
+body.sk .nav-btn img.nav-ic { width: 20px; height: 22px; margin: -2px 0; }
 body.sk .rpt { display: grid; gap: 12px; }
 body.sk .rpt [hidden] { display: none !important; }
 body.sk .rpt .f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: #334155; }
@@ -1046,18 +1067,27 @@ body.sk .modal-box .ps-st h3,body.sk .modal-box h3.pa-t{justify-content:center;t
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       <span id="pushNavT">알림 받기</span>
     </button>
-    <button class="nav-btn" id="installNav" onclick="PWA.help()" hidden>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-      앱으로 설치
-    </button>
-    <button class="nav-btn" id="tourNav" onclick="window.FCTPTour&&FCTPTour.start()">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>
-      사용법 따라하기
-    </button>
-    <a class="nav-btn" id="guideNav" href="tutorial.html#parent" style="text-decoration:none">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/><path d="M8 7h8M8 11h6"/></svg>
-      사용 안내
-    </a>
+    <details class="nav-help" id="navHelp">
+      <summary class="nav-btn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>도움말 · 가이드<svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg></summary>
+      <div class="nav-help-list">
+        <a class="nav-btn" id="appGuideNav" href="app-guide.html" style="text-decoration:none">
+          <img class="nav-ic" src="icons/chukcheon.svg" alt="" width="20" height="22">
+          축천이와 3분 가이드
+        </a>
+        <button class="nav-btn" id="tourNav" onclick="window.FCTPTour&&FCTPTour.start()">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>
+          사용법 따라하기
+        </button>
+        <a class="nav-btn" id="guideNav" href="tutorial.html#parent" style="text-decoration:none">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/><path d="M8 7h8M8 11h6"/></svg>
+          사용 안내
+        </a>
+        <button class="nav-btn" id="installNav" onclick="PWA.help()" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          앱으로 설치
+        </button>
+      </div>
+    </details>
     <div class="sidebar-foot">
       픽업·수업 문의는 <strong>감독님 개인톡</strong>으로 부탁드립니다.
     </div>
@@ -1077,6 +1107,12 @@ body.sk .modal-box .ps-st h3,body.sk .modal-box h3.pa-t{justify-content:center;t
       <div><b>휴강·일정 변경을 알림으로 받아보세요</b><span>시간표나 월간 스케줄이 바뀌면 바로 알려 드려요.</span></div>
       <button class="btn primary" onclick="pushEnable()">알림 켜기</button>
       <button class="x" aria-label="닫기" onclick="pushBarClose()">×</button>
+    </div>
+
+    <div class="gcard" id="guideCard" role="region" aria-label="처음 사용 안내" hidden>
+      <img src="icons/chukcheon.svg" alt="" width="52" height="57">
+      <div><b>처음이세요? 축천이가 3분 만에 알려 드려요</b><span>설치·아이 찾기·알리기까지 화면으로 쉽게</span></div>
+      <span class="acts"><button class="btn" onclick="guideCardClose(true)">다음에</button><a class="btn primary" href="app-guide.html" onclick="guideCardClose(false)">3분 안내 보기</a></span>
     </div>
 
     <!-- 공통 상단: 이름 검색 + 데이터 상태 -->
@@ -2298,9 +2334,10 @@ function setNoticeIntro(on){ localStorage.setItem("fctp-notice-intro", on?"on":"
 function buildNotice(dates, intro){
   // 실제 주소에서는 짧은 링크(→ https://cleecleeclee.github.io/FCTP/) 사용
   const link=/cleecleeclee\.github\.io$/.test(location.hostname)?"https://tinyurl.com/taepoongfc":location.origin+location.pathname;
+  const glink=location.origin+location.pathname.replace(/[^/]*$/,"")+"app-guide.html";
   const range=`${mdw(dates[0])} ~ ${mdw(dates[dates.length-1])}`;
   let t = intro
-    ? `[태풍축구클럽] 태풍FC 앱 설치 안내\n\n안녕하세요, 태풍축구클럽입니다.\n아이 픽업 시간·일정·변경 소식을 한곳에서 보실 수 있도록 '태풍FC 앱'을 열었습니다. 앱스토어 설치 없이 링크로 바로 쓸 수 있습니다.\n\n■ 앱으로 할 수 있는 것\n- 우리 아이 픽업 시간·정류장·같이 타는 친구 확인\n- 휴강·일정 변경, 대회 일정 확인\n- [감독님께 알리기]로 결석·지각·개인픽업, 대회 참여·불참 전달\n- 변경 소식과 감독님 확인을 휴대폰 알림으로 받기 (🚨긴급·☔우천은 표시로 구분)\n\n■ 설치 방법 (1분)\n1. 아래 링크 누르기 → Chrome(아이폰은 Safari)으로 자동으로 열립니다\n   (카톡 화면 그대로면 오른쪽 위 ⋮ 또는 ··· → [다른 브라우저로 열기])\n2. 안드로이드: 화면의 [설치] 버튼 / 아이폰: 아래 공유 버튼 → [홈 화면에 추가]\n3. 홈 화면의 태풍FC 아이콘으로 열고 [알림 허용] → 휴대폰 창에서 [허용]\n4. 검색창에 아이 이름 입력 → 달력에서 날짜를 누르면 그날 탑승 시간·정류장 표시\n\n👉 ${link}\n\n■ 알림이 안 올 때\n- 메뉴 → [알림 받기] → [알림 점검]에서 ✗ 표시된 항목을 위에서부터 해결해 주세요.\n- 아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있습니다 (iOS 16.4 이상).\n- 그래도 안 되면 [점검 결과 복사] 후 개인톡으로 보내 주세요.\n\n■ 화면 아래 탭으로 이동\n- [픽업] 날짜별 탑승 시간·정류장 · [일정] 대회·행사·휴강\n- 가운데 [알리기] 결석·지각·개인픽업을 감독님께 바로\n- [아이별] 이번 주 우리 아이 탑승 · [노선] 정류장까지 경로와 예상 소요시간(참고값)\n\n■ 긴급·우천 알림\n- 🚨긴급(버스 지연·당일 휴강·장소 변경)과 ☔우천(실내 수업·픽업 변경) 소식은 알림으로 먼저 보내 드립니다.\n- 안드로이드에서는 긴급 알림이 확인할 때까지 잠금화면에 남습니다. 지난 알림은 오른쪽 위 🔔에서 다시 볼 수 있습니다.\n\n■ 이번 주 (${range})\n`
+    ? `[태풍축구클럽] 태풍FC 앱 설치 안내\n\n안녕하세요, 태풍축구클럽입니다.\n아이 픽업 시간·일정·변경 소식을 한곳에서 보실 수 있도록 '태풍FC 앱'을 열었습니다. 앱스토어 설치 없이 링크로 바로 쓸 수 있습니다.\n\n■ 앱으로 할 수 있는 것\n- 우리 아이 픽업 시간·정류장·같이 타는 친구 확인\n- 휴강·일정 변경, 대회 일정 확인\n- [감독님께 알리기]로 결석·지각·개인픽업, 대회 참여·불참 전달\n- 변경 소식과 감독님 확인을 휴대폰 알림으로 받기 (🚨긴급·☔우천은 표시로 구분)\n\n■ 설치 방법 (1분)\n1. 아래 링크 누르기 → Chrome(아이폰은 Safari)으로 자동으로 열립니다\n   (카톡 화면 그대로면 오른쪽 위 ⋮ 또는 ··· → [다른 브라우저로 열기])\n2. 안드로이드: 화면의 [설치] 버튼 / 아이폰: 아래 공유 버튼 → [홈 화면에 추가]\n3. 홈 화면의 태풍FC 아이콘으로 열고 [알림 허용] → 휴대폰 창에서 [허용]\n4. 검색창에 아이 이름 입력 → 달력에서 날짜를 누르면 그날 탑승 시간·정류장 표시\n\n👉 ${link}\n\n■ 처음이시면 '축천이와 3분 가이드'부터\n- 설치·아이 찾기·알리기를 실제 화면과 음성으로 쉽게 안내합니다 (앱 메뉴 → 도움말 · 가이드에서도 다시 볼 수 있어요)\n👉 ${glink}\n\n■ 알림이 안 올 때\n- 메뉴 → [알림 받기] → [알림 점검]에서 ✗ 표시된 항목을 위에서부터 해결해 주세요.\n- 아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있습니다 (iOS 16.4 이상).\n- 그래도 안 되면 [점검 결과 복사] 후 개인톡으로 보내 주세요.\n\n■ 화면 아래 탭으로 이동\n- [픽업] 날짜별 탑승 시간·정류장 · [일정] 대회·행사·휴강\n- 가운데 [알리기] 결석·지각·개인픽업을 감독님께 바로\n- [아이별] 이번 주 우리 아이 탑승 · [노선] 정류장까지 경로와 예상 소요시간(참고값)\n\n■ 긴급·우천 알림\n- 🚨긴급(버스 지연·당일 휴강·장소 변경)과 ☔우천(실내 수업·픽업 변경) 소식은 알림으로 먼저 보내 드립니다.\n- 안드로이드에서는 긴급 알림이 확인할 때까지 잠금화면에 남습니다. 지난 알림은 오른쪽 위 🔔에서 다시 볼 수 있습니다.\n\n■ 이번 주 (${range})\n`
     : `[태풍축구클럽 픽업 안내] ${range}\n`;
   let any=false;
   const inWeek=d=>d && d>=dates[0] && d<=addDays(dates[dates.length-1],1);
@@ -3515,6 +3552,16 @@ document.addEventListener("visibilitychange",()=>autoRefresh(false));
 addEventListener("pageshow",e=>{ if(e.persisted) autoRefresh(false); });
 addEventListener("online",()=>autoRefresh(true));
 setInterval(()=>autoRefresh(false), 60*1000);   /* 켜 둔 채로 있어도 5분마다 갱신 */
+</script>
+<script>
+/* 처음 방문 1회: 축천이 가이드 카드 (닫거나 보면 다시 안 뜸, 메뉴에서 언제든 다시 보기) */
+function guideCardClose(later){ try{ localStorage.setItem("fctp-guidecard-x",String(Date.now())); }catch(e){} const c=document.getElementById("guideCard"); if(c) c.hidden=true; if(later&&typeof toast==="function") toast("메뉴의 [축천이와 3분 가이드]에서 언제든 볼 수 있어요."); }
+(function(){ try{
+  const q=new URLSearchParams(location.search); if(q.has("admin")||q.has("demo")) return;
+  if(localStorage.getItem("fctp-guidecard-x")) return;
+  const g=JSON.parse(localStorage.getItem("fctp-guide")||"null"); if(g&&(g.heard||[]).length>=8) return;
+  document.getElementById("guideCard").hidden=false;
+}catch(e){} })();
 </script>
 <script src="tour.js"></script>
 <script>
