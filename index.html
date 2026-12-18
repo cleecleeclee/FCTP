@@ -379,6 +379,9 @@ body.sk .gcard .btn { text-decoration: none; white-space: nowrap; }
 /* 사이드바: 주요 기능 위, 도움말·가이드는 아래 한 묶음 */
 body.sk .sidebar { display: flex; flex-direction: column; }
 body.sk .nav-help { margin-top: auto; padding-top: var(--space-md); }
+body.sk .nav-upd { margin-top: auto; }
+body.sk .nav-upd + .nav-help { margin-top: 0; padding-top: 0; }
+body.sk .menu-toggle { position: relative; }
 body.sk .nav-help > summary { list-style: none; color: var(--color-muted); }
 body.sk .nav-help > summary::-webkit-details-marker { display: none; }
 body.sk .nav-help > summary .chev { margin-left: auto; width: 14px; height: 14px; transform: rotate(180deg); transition: transform var(--dur-micro); }
@@ -1067,6 +1070,10 @@ body.sk .modal-box .ps-st h3,body.sk .modal-box h3.pa-t{justify-content:center;t
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       <span id="pushNavT">알림 받기</span>
     </button>
+    <button class="nav-btn nav-upd" id="updNav" data-upd-open onclick="document.getElementById('sidebar').classList.remove('open')">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+      <span>업데이트 내역</span><i class="upd-n" data-upd-n hidden></i>
+    </button>
     <details class="nav-help" id="navHelp">
       <summary class="nav-btn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>도움말 · 가이드<svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg></summary>
       <div class="nav-help-list">
@@ -1095,7 +1102,7 @@ body.sk .modal-box .ps-st h3,body.sk .modal-box h3.pa-t{justify-content:center;t
 
   <main class="main" id="main" tabindex="-1">
     <div class="mtop">
-      <button class="menu-toggle" aria-controls="sidebar" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>
+      <button class="menu-toggle" aria-controls="sidebar" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴<span class="upd-dot" data-upd-dot hidden></span></button>
       <img class="mlogo" src="icons/logo-256.png" alt="" width="28" height="28"><span class="mtitle">날짜별 시간표</span>
       <button class="bell-btn" id="bellTop" onclick="bellOpen()" aria-label="알림함"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="bell-n" hidden></i></button>
     </div>
@@ -3579,6 +3586,7 @@ function guideCardClose(later){ try{ localStorage.setItem("fctp-guidecard-x",Str
 }catch(e){} })();
 </script>
 <script src="tour.js"></script>
+<script src="updates.js" data-scope="parent"></script>
 <script>
 (function(){
   if(typeof IS_ADMIN!=="undefined" && IS_ADMIN) return;
