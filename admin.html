@@ -1778,7 +1778,7 @@ function vPush(){
   const hist=(A.logs||[]).filter(r=>r[2]==="알림").slice(0,10);
   if(!A.logs&&!A.logErr) loadLogs();
   const dev=st.byDevice||{};
-  return `<div class="mh"><div><h2>알림 발송</h2><p>앱을 설치하고 [알림 받기]를 켠 보호자 기기로 푸시 알림을 보냅니다. 누르면 보호자 앱의 해당 화면이 열립니다.</p></div></div>
+  return `<div class="mh"><div><h2>알림 발송</h2><p><b>지금 바로 알릴 소식용</b>입니다 (버스 지연, 우천 실내 수업 등). 다시 볼 안내는 <a href='#board'>[공지사항]</a>에 쓰세요. 앱을 설치하고 [알림 받기]를 켠 보호자 기기로 보내며, 누르면 보호자 앱의 해당 화면이 열립니다.</p></div></div>
   ${A.pErr==="old"?`<div class="card pad notice-old"><b>Apps Script 업데이트가 필요합니다</b><p>새 코드를 붙여넣고 새 버전으로 배포하면 이 기능이 켜집니다.</p></div>`:A.pErr?`<div class="card pad"><div class="empty">${esc(A.pErr)}</div></div>`:""}
   <div class="grid g4">
    <div class="card pad kpi"><span class="muted">알림 받는 보호자 기기</span><b>${st.active||0}<small> 대</small></b><span class="muted" style="font-size:12px">${Object.entries(dev).map(([k,v])=>`${k} ${v}`).join(" · ")||"아직 없음"}</span></div>
@@ -1961,7 +1961,7 @@ function bdState(p){ const t=ymd(today());
   if(p.end&&p.end<t) return ["게시 종료",""];
   return ["게시 중","green"]; }
 function vBoard(){
-  const H=`<div class="mh"><div><h2>공지사항</h2><p>보호자 앱 [공지사항] 메뉴에 계속 남는 글입니다. 고정한 글이 맨 위에 오고, 게시 기간을 정하면 그 기간에만 보입니다. 바로 알려야 하면 저장할 때 ‘알림도 보내기’를 켜세요.</p></div><div class="row"><button class="btn out" data-a="bdReload">${ic("refresh",16)}새로고침</button><button class="btn" data-a="bdNew">${ic("plus",16)}공지 쓰기</button></div></div>`;
+  const H=`<div class="mh"><div><h2>공지사항</h2><p><b>두고두고 볼 안내용</b>입니다 (방학 시간표, 회비·유니폼, 휴강 기준 등). 보호자 앱 [공지사항] 메뉴에 게시 기간 동안 남고, 고정한 글이 맨 위에 옵니다. 바로 알려야 하면 저장할 때 ‘알림도 보내기’를 켜세요.</p></div><div class="row"><button class="btn out" data-a="bdReload">${ic("refresh",16)}새로고침</button><button class="btn" data-a="bdNew">${ic("plus",16)}공지 쓰기</button></div></div>`;
   if(A.board===undefined&&!A.bdErr){ loadBoard(); return H+`<div class="card pad"><div class="empty">불러오는 중…</div></div>`; }
   if(A.bdErr) return H+(A.bdErr==="old"?`<div class="card pad notice-old"><b>Apps Script 업데이트가 필요합니다</b><p>새 코드를 붙여넣고 [배포 → 배포 관리 → 새 버전]으로 다시 배포하면 이 기능이 켜집니다.</p></div>`:`<div class="card pad"><div class="empty">${esc(A.bdErr)}</div></div>`);
   const L=A.board||[], live=L.filter(p=>bdState(p)[0]==="게시 중");
