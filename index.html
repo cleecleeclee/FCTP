@@ -2217,7 +2217,7 @@ function renderKidGrid(){
   g.querySelectorAll(".kid-btn").forEach(b=>b.onclick=()=>selectKid(b.dataset.kid));
 }
 function selectKid(n){ currentKid=n; try{ localStorage.setItem("fctp-kid",n); }catch(e){} $("kidSearch").value=n; renderWeekbar(); renderKidGrid(); renderKidDetail(); try{ const u=new URL(location.href); u.searchParams.set("kid",n); history.replaceState(null,"",u); }catch(e){} }
-function goKid(n){ currentKid=n; try{ localStorage.setItem("fctp-kid",n); }catch(e){} $("kidSearch").value=n; closeSuggest(); showView("days",true); window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
+function goKid(n){ currentKid=n; try{ localStorage.setItem("fctp-kid",n); }catch(e){} setTimeout(pushKidSync,500); $("kidSearch").value=n; closeSuggest(); showView("days",true); window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }
 function renderKidDetail(){
   const n=currentKid; if(!n){ $("kidDetail").innerHTML=`<div class="empty"><b>아이를 선택하세요</b>상단 검색창에 이름을 입력하거나 위 목록에서 선택합니다.</div>`; return; }
   const kid=S.roster.find(k=>k.name===n)||{};
@@ -2666,7 +2666,7 @@ function pushOff(){
 function pushBusy(t){ const b=$("pushNav"), l=$("pushNavT"); if(!b||!l) return; b.disabled=!!t; b.classList.toggle("busy",!!t); if(t) l.textContent=t; }
 /* 결과를 바로 알 수 있게: 켜짐/꺼짐 확인 화면 + 메뉴 표시 */
 function pushDone(on){
-  setTimeout(acctPushSync,800);
+  setTimeout(()=>{ acctPushSync(); pushKidSync(); },800);
   openModal(on
     ?`<div class="ps-st on"><span class="ps-ic">✓</span><h3>알림이 켜졌어요</h3><p class="muted">이 휴대폰으로 휴강·일정 변경, 감독님 확인 소식을 보내 드려요.</p>
       <div class="modal-actions" style="justify-content:center"><button class="btn" onclick="pushLocalTest()">테스트 알림 받아보기</button><button class="btn primary" onclick="closeModal()">확인</button></div></div>`
@@ -2676,6 +2676,13 @@ function pushDone(on){
 
 /* ===== 알림함 (종 아이콘) ===== */
 let bellItems=[], bellAt=0;
+/* 알림 켠 기기에 '고른 아이'를 연결 → 관리자가 반·요일·시간으로 골라 보낼 때 받음 */
+function pushKidSync(){
+  if(IS_DEMO||IS_ADMIN) return; const tk=window.FCTPPush?FCTPPush.token(PUSH_KEY):"", kid=(acct()||{account:{}}).account.kid||currentKid;
+  if(!tk||!kid) return; const key=tk.slice(-16)+"|"+kid; let cur=""; try{ cur=localStorage.getItem("fctp-subkid")||""; }catch(e){}
+  if(cur===key) return;
+  fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"subKid",token:tk,kid})}).then(r=>r.json()).then(j=>{ if(j.ok) try{ localStorage.setItem("fctp-subkid",key); }catch(e){} }).catch(()=>{});
+}
 const BELL_SEEN="fctp-bell-seen";
 function bellSeen(){ try{ return localStorage.getItem(BELL_SEEN)||""; }catch(e){ return ""; } }
 async function bellLoad(force){
@@ -2686,7 +2693,9 @@ async function bellLoad(force){
   if(!IS_DEMO){
     try{ const j=await fetch(WRITE_URL+"?action=notices").then(r=>r.json()); if(j.ok&&Array.isArray(j.notices)){ notices=j.notices; localStorage.setItem("fctp-notices",JSON.stringify(notices)); } }catch(e){}
   }
-  const items=notices.map(n=>({at:n[0],title:n[1],body:n[2],url:n[3],id:n[4]||"",kind:"notice"}));
+  /* 우리 아이 대상 알림(반·요일·시간 지정 발송)은 회원 로그인 시 함께 받음 */
+  const mine=((acct()||{}).notices||[]).filter(m=>!notices.some(n=>n[4]&&n[4]===m[4]));
+  const items=notices.concat(mine).map(n=>({at:n[0],title:n[1],body:n[2],url:n[3],id:n[4]||"",kind:"notice"}));
   const sent=rptSent().slice(0,10);
   if(sent.length&&!IS_DEMO){
     try{ const j=await fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"reportStatus",ids:sent.map(x=>x.id)})}).then(r=>r.json());
@@ -2874,10 +2883,10 @@ function acctAfterLogin(){ const a=acct(); if(!a) return; if(S.kidNames.includes
 /* 서버와 맞추기: 다른 기기에서 확인한 알림 반영, 이 기기 알림 토큰 등록, 밀린 확인 보내기 */
 async function acctSync(){
   const a=acct(); if(!a||IS_DEMO) return;
-  try{ const j=await acctApi({action:"me",token:a.token}); acctSet({...a,account:j.account,profile:j.profile});
+  try{ const j=await acctApi({action:"me",token:a.token}); const had=JSON.stringify(a.notices||[]); acctSet({...a,account:j.account,profile:j.profile,notices:j.notices||[]}); if(JSON.stringify(j.notices||[])!==had) bellLoad(true);
     if(j.reads&&j.reads.length){ const ids=new Set(j.reads), keys=bellItems.filter(x=>ids.has(x.id)).map(bellKey); if(keys.length){ const chk=bellChk(); keys.forEach(k=>chk.add(k)); try{ localStorage.setItem(BELL_CHK,JSON.stringify([...chk].slice(-300))); }catch(e){} bellBadge(); if($("bellList")) bellRender(); } }
   }catch(e){ return; }
-  acctPushSync(); acctAck([]);
+  acctPushSync(); pushKidSync(); acctAck([]);
 }
 function acctPushSync(){ const a=acct(), tk=window.FCTPPush?FCTPPush.token(PUSH_KEY):""; if(a&&tk&&a.push!==tk) acctApi({action:"acctToken",token:a.token,push:tk}).then(()=>acctSet({...acct(),push:tk})).catch(()=>{}); }
 function acctAck(ids){
@@ -3846,7 +3855,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(!kid && PWA.launched){ try{ kid=localStorage.getItem("fctp-kid"); }catch(e){} }
   if(kid && S.kidNames.includes(kid)){ currentKid=kid; $("kidSearch").value=kid; { const v=params.get("view"); showView(["kids","schedule","map"].includes(v)?v:"days"); } }
   else showView(params.get("view")||"days");
-  pushInit(); acctNav(); bellLoad(true).then(()=>{ if(params.get("notice")) bellOpen(); acctSync(); });
+  pushInit(); acctNav(); bellLoad(true).then(()=>{ if(params.get("notice")) bellOpen(); acctSync(); pushKidSync(); });
   if(savedKey){ ED.key=savedKey; try{ const j=await api({action:"read"}); edLoad(j.data); }catch(e){ ED.key=""; sessionStorage.removeItem("fctp-admin-key"); localStorage.removeItem("fctp-admin-key"); renderAdmin(); } }
 })();
 

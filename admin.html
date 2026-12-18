@@ -306,6 +306,21 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .kc small{font-size:10px;font-weight:700;padding:0 5px;border-radius:999px;background:#fff;color:var(--p700)}
 .kc.chg{background:var(--p50);border-color:var(--p100);color:var(--p700)}
 .kc.self{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.tgt{display:grid;gap:10px;padding:12px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:#f8fafc}
+.tgt-r{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center}.tgt-r>span{font-size:12.5px;font-weight:600;color:#475569}
+.auto-g{padding:12px 16px;font-size:12.5px;font-weight:700;color:#475569;border-bottom:1px solid #e2e8f0;background:#f8fafc;border-radius:12px 12px 0 0}
+.auto-i{display:flex;gap:16px;align-items:flex-start;padding:16px;border-bottom:1px solid #f1f5f9}.auto-i:last-child{border-bottom:0}
+.auto-b{flex:1;min-width:0}.auto-b>b{font-size:15px;color:#0f172a}.auto-b p{margin:4px 0 0;font-size:13px;color:#334155}
+.auto-l{display:inline-block;min-width:64px;color:#94a3b8;font-size:12px}
+.auto-ex{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;display:grid;gap:2px;font-size:12.5px}.auto-ex b{color:#0f172a}.auto-ex span{color:#64748b}
+.auto-i.off .auto-b{opacity:.55}
+.sw{flex:none;position:relative;width:46px;height:26px;border:0;border-radius:999px;background:#cbd5e1;cursor:pointer;transition:background .15s;margin-top:2px}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.2);transition:transform .15s}
+.sw.on{background:#2563eb}.sw.on i{transform:translateX(20px)}.sw:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.tgt-k{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 9px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;font-size:12.5px}.tgt-k button{border:0;background:none;color:#94a3b8;font-size:15px;line-height:1;cursor:pointer;padding:0 3px}
+.tgt-sep{width:1px;height:20px;background:#cbd5e1;margin:0 2px}
+.tgt-sum{font-size:13px;color:#0f172a;border-top:1px dashed #cbd5e1;padding-top:8px}.tgt-sum p{margin:4px 0 0;color:#475569;font-size:12.5px}
+@media(max-width:600px){.tgt-r{grid-template-columns:1fr}}
 .rr-card{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rd-i{border-top:1px solid var(--line)}.rd-i:first-of-type{margin-top:10px}
 .rd-h{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr 140px 48px;align-items:center;gap:12px;width:100%;padding:10px 4px}
@@ -672,7 +687,7 @@ const NAVG=[["",[["dash","dash","대시보드"]]],
   ["회원",[["accounts","user","회원가입 및 관리"],["members","users","회원현황"]]],
   ["픽업",[["routes","bus","픽업 관리"],["stops","pin","정류장"]]],
   ["스케줄",[["schedule","cal","월간 스케줄 관리"],["matches","trophy","대회"]]],
-  ["소통",[["requests","inbox","보호자 요청"],["push","bell","알림 발송"]]],
+  ["소통",[["requests","inbox","보호자 요청"],["push","bell","알림 발송"],["auto","refresh","시스템 자동알림"]]],
   ["기록",[["log","hist","관리자 변경기록"]]]];
 const NAV=NAVG.flatMap(g=>g[1]), NAV2=[];
 function render(){
@@ -1777,6 +1792,7 @@ function vPush(){
   <div class="grid g2">
    <div class="card pad"><form id="pushF" class="grid" style="gap:12px">
     <div class="f"><span>분류</span><div class="seg" role="radiogroup" aria-label="알림 분류">${PUSH_CATS.map(([c,,col])=>`<button type="button" role="radio" aria-checked="${cat===c}" class="seg-b ${cat===c?"on "+(col||""):""}" data-a="pushCat" data-v="${c}">${c==="긴급"?"🚨 ":c==="우천"?"☔ ":""}${c}</button>`).join("")}</div></div>
+    ${pushTgtBlock()}
     <div class="row" style="justify-content:flex-end;margin-bottom:-6px"><button type="button" class="btn sm out" data-a="npkOpen">${ic("hist",14)}이전 알림 불러오기</button></div>
     <div class="f"><span>${cat==="일반"?"자주 쓰는 문구":cat+" 문구"} <small class="muted">누르면 제목·내용이 채워집니다</small></span><div class="row" style="gap:6px">${PUSH_SETS[cat].map((t,i)=>`<button type="button" class="chip" data-a="pushTpl" data-v="${i}">${t[0]}</button>`).join("")}</div></div>
     ${cat==="우천"?`<p class="hint" style="margin:0">픽업 시간·정류장이 바뀌면 먼저 <a href="#routes">픽업관리 → 이 날만</a>에서 고친 뒤 보내세요. 보호자는 알림을 누르면 바뀐 시간표를 봅니다.</p>`:cat==="긴급"?`<p class="hint" style="margin:0">긴급 알림은 보호자 휴대폰에서 직접 닫을 때까지 화면에 남습니다(안드로이드). 꼭 필요한 경우에만 쓰세요.</p>`:""}
@@ -1784,7 +1800,8 @@ function vPush(){
     <label class="f">내용<textarea class="inp" name="body" rows="3" maxlength="200" placeholder="한두 문장으로 짧게">${esc(dr.body)}</textarea></label>
     <label class="f">누르면 열 화면<select class="sel" name="url">${[["./","캘린더 · 픽업 시간표"],["./?view=schedule","캘린더 · 월간 스케줄"],["./?view=kids","아이별 스케줄"],["./?view=info","유니폼과 회비"]].map(([v,l])=>`<option value="${v}" ${dr.url===v?"selected":""}>${l}</option>`).join("")}</select></label>
     <label class="chk"><input type="checkbox" name="ok"> 감독님(담당자) 확인을 받은 내용입니다</label>
-    <div class="row"><button type="button" class="btn pink" data-a="pushSend" ${ready&&st.active?"":"disabled"}>${ic("send",16)}보호자 ${st.active||0}대에 보내기</button></div>
+    <div class="row">${(()=>{ const T=A.pushTgt||{}, pick=T.mode==="pick", n=pick?pushTgtKids().length:0;
+      return `<button type="button" class="btn pink" data-a="pushSend" ${ready&&st.active&&(!pick||n)?"":"disabled"}>${ic("send",16)}${pick?`대상 아이 ${n}명 보호자에게 보내기`:`보호자 ${st.active||0}대에 보내기`}</button>`; })()}</div>
     ${A.lastSaved&&Date.now()-A.lastSaved.at<36e5?`<p class="hint">방금 저장한 ${A.lastSaved.tabs.join("·")} 변경을 알리는 문구를 넣어 두었습니다.</p>`:""}
    </form></div>
    <div class="card pad"><b style="font-size:13px;color:var(--mut)">미리보기 (휴대폰 잠금화면)</b>
@@ -1802,13 +1819,13 @@ function readsCard(){
   if(A.readsErr) return `<div class="card pad" id="readsCard"><b>알림 확인 현황</b><div class="empty">${A.readsErr==="old"?"Apps Script 새 버전 배포 후 사용할 수 있습니다":esc(A.readsErr)}</div></div>`;
   const R=A.reads, acc=R.accounts||[], nm=a=>`${a.kid}(${a.parent})`;
   return `<div class="card pad" id="readsCard"><div class="row" style="justify-content:space-between"><div><b>알림 확인 현황</b><p class="hint" style="margin:2px 0 0">회원 로그인한 보호자 ${acc.length}명 기준 · 로그인하지 않은 보호자는 집계되지 않습니다</p></div><button class="btn sm out" data-a="readsReload">${ic("refresh",14)}새로고침</button></div>
-   ${(R.notices||[]).length&&acc.length?(R.notices||[]).map(n=>{ const rd=R.reads[n.id]||{};
-     const yes=acc.filter(a=>rd[a.id]), no=acc.filter(a=>!rd[a.id]), pct=acc.length?Math.round(yes.length/acc.length*100):0, open=A.readOpen===n.id;
-     return `<div class="rd-i${open?" open":""}"><button class="rd-h" data-a="readOpen" data-v="${esc(n.id)}" aria-expanded="${open}"><span class="rd-t">${pushCatBadge(n.title)}${esc(pushStrip(n.title))}<small>${esc(n.at.slice(5))}</small></span><span class="rd-bar"><i style="width:${pct}%"></i></span><b class="rd-n">${yes.length}/${acc.length}</b></button>
+   ${(R.notices||[]).length&&acc.length?(R.notices||[]).map(n=>{ const rd=R.reads[n.id]||{}, base=n.kids?acc.filter(a=>n.kids.includes(a.kid)):acc;
+     const yes=base.filter(a=>rd[a.id]), no=base.filter(a=>!rd[a.id]), pct=base.length?Math.round(yes.length/base.length*100):0, open=A.readOpen===n.id;
+     return `<div class="rd-i${open?" open":""}"><button class="rd-h" data-a="readOpen" data-v="${esc(n.id)}" aria-expanded="${open}"><span class="rd-t">${pushCatBadge(n.title)}${n.target?`<span class="bd blue">${esc(n.target)}</span>`:""}${esc(pushStrip(n.title))}<small>${esc(n.at.slice(5))}</small></span><span class="rd-bar"><i style="width:${pct}%"></i></span><b class="rd-n">${yes.length}/${base.length}</b></button>
       ${open?`<div class="rd-b"><p><span class="bd green">확인 완료 ${yes.length}</span> ${yes.map(a=>`${esc(nm(a))} <small class="muted">${esc(String(rd[a.id]).slice(5))}</small>`).join(", ")||'<span class="muted">없음</span>'}</p>
        <p><span class="bd red">확인 안 함 ${no.length}</span> ${no.map(a=>esc(nm(a))+(a.push?"":' <small class="muted">(알림 꺼짐)</small>')).join(", ")||'<span class="muted">없음</span>'}</p>
        ${no.length?`<div class="row"><button class="btn sm pink" data-a="remind" data-v="${esc(n.id)}" ${no.some(a=>a.push)?"":"disabled"}>${ic("send",14)}확인 안 한 ${no.filter(a=>a.push).length}명에게 리마인드</button><span class="hint">알림을 켠 보호자에게만 ‘[다시 알림]’으로 보냅니다</span></div>`:""}</div>`:""}</div>`; }).join("")
-     :`<div class="empty" style="padding:16px">${acc.length?"보낸 알림이 없습니다":"아직 회원 로그인한 보호자가 없습니다. <a href='#accounts'>보호자 계정</a>에서 가입코드를 공유하세요."}</div>`}</div>`;
+     :`<div class="empty" style="padding:16px">${acc.length?"보낸 알림이 없습니다":"아직 회원 로그인한 보호자가 없습니다. <a href='#accounts'>회원가입 및 관리</a>에서 안내 문구를 공유하세요."}</div>`}</div>`;
 }
 function remindGo(id){
   const n=(A.reads.notices||[]).find(x=>x.id===id); if(!n) return;
@@ -1885,17 +1902,87 @@ function joinSet(){
   openLayer(`${head("가입코드","보호자가 회원가입할 때 입력하는 코드입니다. 단톡방에만 공유하세요")}<form class="ob" id="joinF" onsubmit="event.preventDefault()"><label class="f">가입코드 (영문·숫자 4~12자)<input class="inp" name="c" maxlength="12" value="${esc(A.joinCode||"")}" placeholder="예: TP2027" style="text-transform:uppercase"></label><p class="hint">코드를 바꾸면 이미 가입한 보호자는 그대로이고, 새로 가입할 때만 새 코드가 필요합니다.</p></form><div class="of"><button class="btn out" data-a="close">취소</button><button class="btn" data-a="joinSave">저장</button></div>`,"dlg");
 }
 async function joinSave(v){ try{ const j=await api({action:"joinCode",set:v}); A.joinCode=j.code; closeLayer(); toast(j.code?`가입코드: ${j.code}`:"가입을 닫았습니다"); render(); }catch(e){ toast(e.message,false,true); } }
+/* ===== 발송 대상: 반 · 수업 요일 · 시간(오후/저녁) ===== */
+function pushClasses(){ return [...new Set(M.members.filter(m=>!inactive(m["상태"])).map(m=>m.p&&m.p["반"]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko")); }
+/* 아이의 그 요일 수업: {on, pm, eve} — 명단 칸(정류장@회차/개인/저녁운동) 기준, 회차 이름에 '저녁'이 있으면 저녁 */
+function kidDayInfo(m,d){
+  const cell=String(m[d]||"").trim(); if(!cell) return {on:false,pm:false,eve:false};
+  const st=cellState(d,cell), ss=Object.keys(st.sess);
+  const eve=st.evening||ss.some(x=>/저녁/.test(x)), pm=st.selfAll||st.bad.length>0||ss.some(x=>!/저녁/.test(x));
+  return {on:true,pm:pm||!eve,eve};
+}
+function pushTgtCond(){ const T=A.pushTgt||{}; return !!((T.cls||[]).length||(T.days||[]).length||(T.time||[]).length); }
+function pushTgtKids(){
+  const T=A.pushTgt||{}, cls=T.cls||[], days=T.days||[], tm=T.time||[], ex=T.ex||[], add=T.add||[];
+  const base=!pushTgtCond()?[]:M.members.filter(m=>!inactive(m["상태"])).filter(m=>{
+    if(cls.length&&!cls.includes(m.p&&m.p["반"])) return false;
+    if(!days.length&&!tm.length) return true;
+    return (days.length?days:DAYS).some(d=>{ const x=kidDayInfo(m,d); return x.on&&(!tm.length||(tm.includes("오후")&&x.pm)||(tm.includes("저녁")&&x.eve)); });
+  }).map(m=>m["이름"]).filter(n=>!ex.includes(n));
+  return [...base,...add.filter(n=>!base.includes(n))];
+}
+function pushTgtLabel(){
+  const T=A.pushTgt||{}, d=T.days||[], wk=["월","화","수","목","금"], we=["토","일"];
+  const ds=d.length===7?"":d.length===5&&wk.every(x=>d.includes(x))?"평일":d.length===2&&we.every(x=>d.includes(x))?"주말":DAYS.filter(x=>d.includes(x)).join("·");
+  const c=[(T.cls||[]).join("·"),ds,(T.time||[]).join("·")].filter(Boolean).join(" · "), ad=(T.add||[]).length;
+  return [c,ad?`개별 ${ad}명`:""].filter(Boolean).join(" + ")||"회원별";
+}
+function pushTgtBlock(){
+  const T=A.pushTgt||(A.pushTgt={mode:"all",cls:[],days:[],time:[],add:[],ex:[]}), pick=T.mode==="pick", cls=pushClasses(); T.add=T.add||[]; T.ex=T.ex||[];
+  const chip=(a,v,on,l)=>`<button type="button" class="chip ${on?"on":""}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${esc(l||v)}</button>`;
+  const kids=pick?pushTgtKids():[];
+  return `<div class="f"><span>발송 대상</span><div class="seg" role="radiogroup" aria-label="발송 대상">${[["all","전체 알림"],["pick","회원별 알림"]].map(([k,l])=>`<button type="button" role="radio" aria-checked="${T.mode===k}" class="seg-b ${T.mode===k?"on":""}" data-a="pushTM" data-v="${k}">${l}</button>`).join("")}</div></div>
+   ${pick?`<div class="tgt">
+    <div class="tgt-r"><span>반</span><div class="row" style="gap:6px">${cls.length?cls.map(c=>chip("pushTC",c,T.cls.includes(c))).join(""):`<span class="hint" style="margin:0">${A.priv?"회원현황에서 반을 입력하면 고를 수 있어요":"회원정보(비공개)를 불러오면 고를 수 있어요"}</span>`}</div></div>
+    <div class="tgt-r"><span>수업 요일</span><div class="row" style="gap:6px">${DAYS.map(d=>chip("pushTD",d,T.days.includes(d))).join("")}<i class="tgt-sep"></i>${chip("pushTDQ","평일",T.days.length===5&&["월","화","수","목","금"].every(x=>T.days.includes(x)))}${chip("pushTDQ","주말",T.days.length===2&&["토","일"].every(x=>T.days.includes(x)))}</div></div>
+    <div class="tgt-r"><span>수업 시간</span><div class="row" style="gap:6px">${["오후","저녁"].map(t=>chip("pushTT",t,T.time.includes(t))).join("")}</div></div>
+    <div class="tgt-r"><span>아이 직접</span><div class="row" style="gap:6px;flex-wrap:nowrap"><input class="inp" id="pushAddIn" list="dlNames" placeholder="이름 입력 후 추가" style="max-width:200px"><button type="button" class="btn sm out" data-a="pushTA">추가</button></div></div>
+    <div class="tgt-sum"><b>${esc(pushTgtLabel())}</b> · 대상 아이 <b>${kids.length}</b>명${kids.length?`<div class="row" style="gap:4px;margin-top:6px">${kids.map(n=>`<span class="tgt-k">${esc(n)}<button type="button" data-a="pushTX" data-v="${esc(n)}" aria-label="${esc(n)} 빼기">×</button></span>`).join("")}</div>`:`<p>${pushTgtCond()?"조건에 맞는 아이가 없습니다":"반·요일·시간을 고르거나 아이를 직접 추가하세요"}</p>`}
+     <p class="hint" style="margin:4px 0 0">받는 기기: 회원 로그인한 보호자 · 앱에서 그 아이를 고르고 알림을 켠 기기. 같은 칸 안에서는 ‘또는’, 칸끼리는 ‘그리고’로 고릅니다.</p></div>
+   </div>`:""}`;
+}
+/* ===== 시스템 자동알림 (항목별 On/Off · 전체 회원 공통) ===== */
+const AUTO_DEF=[
+ {k:"req_new",g:"보호자 요청",t:"요청 접수",when:"보호자가 [감독님께 알리기]로 결석·지각·개인픽업·참여·불참을 보냈을 때",to:"관리자 기기",ex:["보호자 요청 · ○○○ 결석","1/5 오후 픽업 · 감기로 쉽니다 (어머니)"]},
+ {k:"req_remind",g:"보호자 요청",t:"미처리 요청 재알림",when:"요청이 30분 넘게 ‘대기’로 남아 있을 때 (요청마다 한 번 · 15분마다 확인)",to:"관리자 기기",ex:["확인 안 한 보호자 요청 2건","○○○ 결석, ○○○ 지각 · 30분 넘게 대기 중"]},
+ {k:"req_done",g:"보호자 요청",t:"요청 처리 완료",when:"관리자가 요청을 [확인] 또는 [반영]으로 처리했을 때",to:"요청을 보낸 보호자",ex:["감독님이 확인했습니다","○○○ 01/05 결석 요청이 반영됐어요."]},
+ {k:"acct_wait",g:"회원가입",t:"가입 승인 요청",when:"보호자가 가입했는데 연락처가 회원정보와 달라 승인이 필요할 때",to:"관리자 기기",ex:["보호자 가입 승인 요청 · ○○○","부 (끝 1234) · 관리자 콘솔에서 승인해 주세요"]},
+ {k:"acct_ok",g:"회원가입",t:"가입 승인 완료",when:"관리자가 회원가입 및 관리에서 [승인]을 눌렀을 때",to:"가입한 보호자",ex:["가입이 승인됐어요","○○○ 보호자 계정을 이제 쓸 수 있어요."]}];
+async function loadAuto(){ try{ const j=await api({action:"autoGet"}); A.auto=j; A.autoErr=""; }catch(e){ A.auto=null; A.autoErr=/알 수 없는 요청/.test(e.message)?"old":e.message; } if(A.view==="auto") render(); }
+function vAuto(){
+  const H=`<div class="mh"><div><h2>시스템 자동알림</h2><p>정해진 상황이 생기면 시스템이 자동으로 보내는 알림입니다. 항목별로 켜고 끌 수 있고, 설정은 모든 회원에게 똑같이 적용됩니다(전체).</p></div><div class="row"><button class="btn out" data-a="autoReload">${ic("refresh",16)}새로고침</button></div></div>`;
+  if(A.auto===undefined&&!A.autoErr){ loadAuto(); return H+`<div class="card pad"><div class="empty">불러오는 중…</div></div>`; }
+  if(A.autoErr) return H+(A.autoErr==="old"?`<div class="card pad notice-old"><b>Apps Script 업데이트가 필요합니다</b><p>새 코드를 붙여넣고 [배포 → 배포 관리 → 새 버전]으로 다시 배포하면 이 기능이 켜집니다.</p></div>`:`<div class="card pad"><div class="empty">${esc(A.autoErr)}</div></div>`);
+  const it=A.auto.items||{}, on=AUTO_DEF.filter(x=>(it[x.k]||{}).on).length;
+  return H+`<div class="grid g4">
+   <div class="card pad kpi"><span class="muted">켜진 자동알림</span><b>${on}<small> / ${AUTO_DEF.length}</small></b><span class="muted" style="font-size:12px">끈 항목은 상황이 생겨도 알림을 보내지 않습니다</span></div>
+   <div class="card pad kpi"><span class="muted">관리자 알림 기기</span><b>${A.auto.admins||0}<small> 대</small></b><span class="muted" style="font-size:12px">${A.auto.admins?"관리자용 자동알림을 받는 기기":"<a href='#requests'>보호자 요청</a>에서 이 기기로 받기 켜기"}</span></div>
+  </div>
+  ${["보호자 요청","회원가입"].map(g=>`<div class="card"><div class="auto-g">${g}</div>${AUTO_DEF.filter(x=>x.g===g).map(x=>{ const v=it[x.k]||{};
+    return `<div class="auto-i${v.on?"":" off"}"><div class="auto-b"><b>${esc(x.t)}</b><p><span class="auto-l">언제</span>${esc(x.when)}</p><p><span class="auto-l">받는 사람</span>${esc(x.to)}</p>
+      <div class="auto-ex"><b>${esc(x.ex[0])}</b><span>${esc(x.ex[1])}</span></div><p class="hint" style="margin:6px 0 0">최근 30일 ${v.n30||0}건${v.last?` · 마지막 ${esc(v.last.slice(5))}`:""}</p></div>
+      <button type="button" class="sw ${v.on?"on":""}" role="switch" aria-checked="${!!v.on}" aria-label="${esc(x.t)} ${v.on?"끄기":"켜기"}" data-a="autoSet" data-v="${x.k}"><i></i></button></div>`; }).join("")}</div>`).join("")}
+  <p class="hint">[알림 발송]에서 직접 보내는 알림, 저장할 때 ‘보호자에게 알림 보내기’를 체크해서 보내는 알림은 자동알림이 아니라 여기 설정과 상관없이 보냅니다.</p>`;
+}
+async function autoSet(k){
+  const v=(A.auto.items||{})[k]; if(!v) return; const on=!v.on, x=AUTO_DEF.find(d=>d.k===k);
+  const go=async()=>{ try{ await api({action:"autoSet",item:k,on}); v.on=on; if(k==="req_remind") A.reqRemind=on; toast(`${x.t} 알림을 ${on?"켰습니다":"껐습니다"}`); render(); }catch(e){ toast(e.message,false,true); } };
+  if(!on) return confirmDlg(`‘${x.t}’ 자동알림을 끌까요?`,`${x.when}에도 ${x.to}에게 알림이 가지 않습니다.\n다시 켜면 그때부터 보냅니다.`,"끄기",go,true);
+  go();
+}
+function pushKeep(){ const F=document.getElementById("pushF"); if(!F) return; const f=fd("pushF"); A.pushDraft={...(A.pushDraft||{}),title:f.title||"",body:f.body||"",url:f.url||"./"}; }
 async function pushSendNow(){
   const f=fd("pushF"); if(!f.title) return toast("제목을 입력하세요",false,true);
   const cat=A.pushCat||"일반"; if(cat!=="일반") f.title=pushWithCat(cat,f.title);
   if(/○○/.test(f.title+f.body)) return toast("○○ 부분을 실제 내용(날짜·장소·시간)으로 바꿔 주세요",false,true);
   if(!f.ok) return toast("담당자 확인 체크 후 보낼 수 있습니다",false,true);
-  const n=(A.pstats||{}).active||0;
-  confirmDlg(`보호자 ${n}대에 알림을 보낼까요?`,`${f.title}
+  const n=(A.pstats||{}).active||0, T=A.pushTgt||{}, pick=T.mode==="pick", kids=pick?pushTgtKids():null;
+  if(pick&&!kids.length) return toast("대상 아이가 없습니다",false,true);
+  confirmDlg(pick?`[${pushTgtLabel()}] 아이 ${kids.length}명의 보호자에게 보낼까요?`:`보호자 ${n}대에 알림을 보낼까요?`,`${f.title}
 ${f.body||""}
 
 보낸 뒤에는 취소할 수 없습니다.`,"보내기",async()=>{
-    try{ const j=await api({action:"push",title:f.title,body:f.body,url:f.url}); toast(`${j.sent}대에 보냈습니다${j.failed?` · 실패 ${j.failed}${j.removed?` (해지 ${j.removed})`:""}`:""}`); A.pushDraft=null; A.lastSaved=null; A.logs=null; loadPushStats(); }
+    try{ const j=await api({action:"push",title:f.title,body:f.body,url:f.url,...(pick?{kids,label:pushTgtLabel()}:{})}); A.reads=undefined; toast(`${pick?`[${pushTgtLabel()}] `:""}${j.sent}대에 보냈습니다${j.failed?` · 실패 ${j.failed}${j.removed?` (해지 ${j.removed})`:""}`:""}`); A.pushDraft=null; A.lastSaved=null; A.logs=null; loadPushStats(); }
     catch(e){ toast(e.message,false,true); }
   });
 }
@@ -1922,7 +2009,7 @@ function vLog(){
    :`<tr><td colspan="6"><div class="empty">조건에 맞는 기록이 없습니다</div></td></tr>`}</tbody></table></div></div>`;
 }
 
-const VIEWS={dash:vDash,requests:vRequests,members:vMembers,schedule:vSchedule,matches:vMatches,changes:vChanges,routes:vPickup,stops:vStops,push:vPush,log:vLog,accounts:vAccounts};
+const VIEWS={dash:vDash,requests:vRequests,members:vMembers,schedule:vSchedule,matches:vMatches,changes:vChanges,routes:vPickup,stops:vStops,push:vPush,log:vLog,accounts:vAccounts,auto:vAuto};
 
 /* ================= 이벤트 ================= */
 function go(target){
@@ -1978,6 +2065,13 @@ document.addEventListener("click",e=>{
     case "pushTpl": { const c=A.pushCat||"일반", t=PUSH_SETS[c][+d.v]; A.pushDraft={title:pushWithCat(c,t[1]),body:t[2],url:t[3]}; render(); break; }
     case "pushCat": { const c=d.v; A.pushCat=c; const dr=A.pushDraft||{title:"",body:"",url:"./"}; A.pushDraft={...dr,title:pushWithCat(c,dr.title)}; render(); break; }
     case "pushSend": pushSendNow(); break;
+    case "pushTM": { pushKeep(); A.pushTgt={...(A.pushTgt||{cls:[],days:[],time:[]}),mode:d.v}; render(); break; }
+    case "pushTC": case "pushTD": case "pushTT": { pushKeep(); const T=A.pushTgt, k={pushTC:"cls",pushTD:"days",pushTT:"time"}[a]; T[k]=T[k].includes(d.v)?T[k].filter(x=>x!==d.v):[...T[k],d.v]; render(); break; }
+    case "autoSet": autoSet(d.v); break;
+    case "autoReload": A.auto=undefined; render(); break;
+    case "pushTA": { pushKeep(); const v=($("#pushAddIn")||{}).value||"", T=A.pushTgt, nm=v.trim(); if(!M.members.some(m=>m["이름"]===nm)) { toast("명단에 있는 이름을 입력하세요",false,true); break; } T.ex=T.ex.filter(x=>x!==nm); if(!pushTgtKids().includes(nm)) T.add=[...T.add,nm]; render(); break; }
+    case "pushTX": { pushKeep(); const T=A.pushTgt; if(T.add.includes(d.v)) T.add=T.add.filter(x=>x!==d.v); else T.ex=[...T.ex,d.v]; render(); break; }
+    case "pushTDQ": { pushKeep(); const T=A.pushTgt, q=d.v==="평일"?["월","화","수","목","금"]:["토","일"], same=T.days.length===q.length&&q.every(x=>T.days.includes(x)); T.days=same?[]:q; render(); break; }
     case "pushTest": pushTestNow(); break;
     case "bell": bellOpen(); break;
     case "navOpen": document.body.classList.add("nav-open"); break;
@@ -2165,13 +2259,16 @@ function demoApi(req){
     if(req.action==="adminSubscribe") return res({ok:true});
     if(req.action==="notices") return res({ok:true,notices:DEMO_LOG.filter(r=>r[2]==="알림").map(r=>[r[0].slice(0,16),"보호자",r[4],r[5],"./?view=schedule",r[1],"12대 발송"])});
     if(req.action==="pushTest") return res({ok:true,sent:1,failed:0,removed:0,error:"",devices:1});
-    if(["accounts","joinCode","acctSet","acctPhoto","reads","remind","reqRemind"].includes(req.action)) return res(demoAcct(req));
+    if(["accounts","joinCode","acctSet","acctPhoto","reads","remind","reqRemind","autoGet","autoSet"].includes(req.action)) return res(demoAcct(req));
     if(req.action==="save"){ for(const c of req.changes){ if(JSON.stringify(DEMO_DB[c.tab])!==JSON.stringify(c.base)){ const e=new Error(`‘${c.tab}’ 탭이 그사이 수정되었습니다`); e.res={ok:false,conflict:c.tab}; return rej(e); } }
       req.changes.forEach(c=>DEMO_DB[c.tab]=clone(c.rows)); return res({ok:true,data:clone(DEMO_DB)}); }
   },250));
 }
 let DEMO_ACC=null, DEMO_JOIN="TP2027", DEMO_RR=false;
+let DEMO_AUTO=null;
 function demoAcct(req){
+  if(req.action==="autoGet"||req.action==="autoSet"){ DEMO_AUTO=DEMO_AUTO||{req_new:{on:true,n30:12,last:"2026-12-18 08:40"},req_remind:{on:false,n30:0,last:""},req_done:{on:true,n30:9,last:"2026-12-18 09:10"},acct_wait:{on:true,n30:2,last:"2026-12-17 20:05"},acct_ok:{on:true,n30:5,last:"2026-12-18 09:12"}};
+    if(req.action==="autoSet"){ DEMO_AUTO[req.item].on=!!req.on; return {ok:true,on:!!req.on}; } return {ok:true,items:JSON.parse(JSON.stringify(DEMO_AUTO)),admins:1}; }
   if(!DEMO_ACC) DEMO_ACC=[["A1","이하준","어머니","2381","승인",1,"2017-04-12","U10","130"],["A2","강도윤","아버지","7710","승인",1,"","","140"],["A3","박서준","어머니","0915","승인",0,"","",""],["A4","최지호","할머니","8821","대기",0,"2018-02-01","7세","120"]]
     .map(([id,kid,parent,last4,state,push,birth,grade,size])=>({id,kid,parent,last4,state,push:!!push,joined:"2026-12-18 09:1"+id.slice(1),lastLogin:"2026-12-18 10:2"+id.slice(1),by:state==="승인"?"자동(연락처 일치)":"",photo:false,profile:{birth,grade,phone:"",addr:"",size,height:"",weight:"",wish:"",at:"2026-12-18 09:10",applied:"대기"}}));
   const a=DEMO_ACC.find(x=>x.id===req.id);
