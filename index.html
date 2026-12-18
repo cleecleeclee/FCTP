@@ -511,6 +511,29 @@ body.sk .bell-btn:hover { background: var(--color-paper-2); }
 body.sk .bell-n { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e11d48; color: #fff; font: 700 11px/18px var(--font-body); font-style: normal; text-align: center; }
 body.sk .bell-n[hidden] { display: none; }
 body.sk .nav-btn .bell-n { position: static; margin-left: auto; }
+/* 공지사항 */
+body.sk .bd-post { border: 1px solid var(--color-rule); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.05); margin-bottom: 10px; overflow: hidden; }
+body.sk .bd-post.open { border-color: #cbd5e1; }
+body.sk .bd-h { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "tags chev" "title chev" "date chev"; gap: 2px 10px; width: 100%; padding: 14px 16px; border: 0; background: none; text-align: left; font: inherit; color: var(--color-ink); cursor: pointer; }
+body.sk .bd-h b { grid-area: title; font-size: 15px; font-weight: 700; line-height: 1.4; }
+body.sk .bd-h small { grid-area: date; color: var(--color-muted); font-size: 12.5px; }
+body.sk .bd-tags { grid-area: tags; display: flex; gap: 6px; }
+body.sk .bd-tags:empty { display: none; }
+body.sk .bd-chev { grid-area: chev; align-self: center; color: var(--color-muted); transition: transform .15s; }
+body.sk .bd-post.open .bd-chev { transform: rotate(180deg); }
+body.sk .bd-pin, body.sk .bd-new { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 20px; }
+body.sk .bd-pin { background: #0f172a; color: #fff; }
+body.sk .bd-new { background: #ffe4e6; color: #be123c; }
+body.sk .bd-body { padding: 0 16px 16px; white-space: pre-line; font-size: 14.5px; line-height: 1.7; color: #334155; border-top: 1px dashed var(--color-rule); padding-top: 12px; margin: 0 16px; padding-left: 0; padding-right: 0; }
+body.sk .bd-end { margin: 10px 0 0; font-size: 12.5px; color: var(--color-muted); }
+body.sk .bd-empty { padding: 40px 16px; text-align: center; color: var(--color-muted); border: 1px dashed var(--color-rule); border-radius: 12px; }
+body.sk .bell-sub { margin: -4px 0 10px; font-size: 13px; color: var(--color-muted); }
+body.sk .bell-sub a { color: inherit; font-weight: 700; text-decoration: underline; }
+body.sk .bd-strip { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 12px; padding: 10px 12px; border: 1px solid #fde68a; border-radius: 10px; background: #fffbeb; color: #0f172a; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+body.sk .bd-strip b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+body.sk .bd-strip small { color: #92400e; font-size: 12px; flex: none; }
+body.sk .bd-strip-k { flex: none; padding: 0 8px; border-radius: 999px; background: #f59e0b; color: #fff; font-size: 11.5px; font-weight: 700; line-height: 20px; }
+body.sk .bd-strip svg { flex: none; color: #92400e; }
 body.sk .bell-push { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 4px; padding: 10px 12px; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper-2); font-size: var(--text-sm); }
 body.sk .bell-list { display: grid; gap: 6px; margin-top: 10px; max-height: 60vh; overflow: auto; }
 body.sk .bell-i { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px 12px; border: 1px solid var(--color-rule); border-radius: 10px; background: #fff; font: inherit; color: var(--color-ink); text-align: left; }
@@ -1147,6 +1170,10 @@ body.sk .ev-kv dd .uni-chip{margin:-2px 0}
     </button>
     </div>
     <div class="nav-label" style="margin-top:10px">소식</div>
+    <button class="nav-btn" data-view="board" id="boardNav">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+      <span>공지사항</span><i class="bell-n" id="boardN" hidden></i>
+    </button>
     <button class="nav-btn" id="acctNav" onclick="acctOpen();document.getElementById('sidebar').classList.remove('open')">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
       <span id="acctNavT">회원 로그인</span>
@@ -1200,6 +1227,8 @@ body.sk .ev-kv dd .uni-chip{margin:-2px 0}
 
     <!-- 확인하지 않은 새 알림 (가장 최근 1건) -->
     <div class="bell-banner" id="bellBanner" role="status" aria-live="polite" hidden></div>
+    <!-- 읽지 않은 공지사항 (고정 글 우선 1건) -->
+    <div id="boardStrip"></div>
     <!-- 앱 설치 안내 (설치 전·카톡 안에서만 보임) -->
     <div class="install" id="installBar" role="region" aria-label="앱 설치 안내" hidden></div>
     <div class="pushbar" id="pushBar" role="region" aria-label="알림 받기 안내" hidden>
@@ -1290,6 +1319,15 @@ body.sk .ev-kv dd .uni-chip{margin:-2px 0}
       <div id="map"></div>
       <div id="routeLegs"></div>
       <p class="map-note">핀은 <b>대략적인 위치</b>입니다. 정확한 승차 지점은 정류장 이름 옆 상세위치(예: 정문, 2번출구)를 따라주세요.</p>
+    </section>
+
+    <!-- 공지사항 (#업데이트 3차) -->
+    <section class="view" id="view-board">
+      <div class="page-head">
+        <h2>공지사항</h2>
+        <p>다시 볼 수 있게 모아 둔 안내예요. 고정된 글이 맨 위에 있어요.</p>
+      </div>
+      <div id="boardList"></div>
     </section>
 
     <!-- 안내 -->
@@ -1856,7 +1894,7 @@ const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n)
 
 /* ===== 네비게이션 ===== */
 document.querySelectorAll(".nav-btn[data-view]").forEach(btn=>btn.addEventListener("click",()=>{ showView(btn.dataset.view); $("sidebar").classList.remove("open"); }));
-const VIEW_TITLE={days:"픽업 시간표",schedule:"월간 스케줄",kids:"아이별 스케줄",map:"노선별 보기",info:"유니폼과 회비",admin:"관리자",stops:"정류장별 정리"};
+const VIEW_TITLE={days:"픽업 시간표",schedule:"월간 스케줄",kids:"아이별 스케줄",map:"노선별 보기",info:"유니폼과 회비",board:"공지사항",admin:"관리자",stops:"정류장별 정리"};
 let lastCalView="days", kidMemory=null;
 const isCal=v=>v==="days"||v==="schedule";
 const NAV_STACK=[];
@@ -1882,7 +1920,7 @@ function showView(v, keepKid, fromBack){
   document.querySelectorAll(".nav-btn").forEach(b=>{ const on=b.dataset.view===v||(b.dataset.view==="calendar"&&(v==="days"||v==="schedule")); b.classList.toggle("active",on); if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   try{ const u=new URL(location.href); if(v==="days") u.searchParams.delete("view"); else u.searchParams.set("view",v); if(currentKid&&(v==="kids"||v==="days")) u.searchParams.set("kid",currentKid); else u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){}
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active",s.id==="view-"+v));
-  $("weekbar").style.display = (v==="info"||v==="admin") ? "none" : "";
+  $("weekbar").style.display = (v==="info"||v==="admin"||v==="board") ? "none" : "";
   renderWeekbar();
   renderCurrent();
   if(swapped && !matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -2509,6 +2547,8 @@ function renderCurrent(){
   else if(currentView==="stops") renderStops();
   else if(currentView==="map") initMap();
   else if(currentView==="admin") renderAdmin();
+  else if(currentView==="board") renderBoard();
+  if(typeof BOARD!=="undefined") renderBoardStrip();
 }
 function renderAll(){ renderWeekbar(); renderCurrent(); }
 
@@ -2734,13 +2774,14 @@ function bellBadge(){
 }
 function bellBanner(un){
   const el=$("bellBanner"); if(!el) return;
-  const x=un[0]; if(!x){ el.hidden=true; el.innerHTML=""; return; }
+  const x=un[0]; if(!x){ el.hidden=true; el.innerHTML=""; if(typeof BOARD!=="undefined") renderBoardStrip(); return; }
   const c=bellCatOf(x.title);
   el.className="bell-banner"+(c?" c-"+c:"");
   el.innerHTML=`<span class="bb-ic" aria-hidden="true">${x.kind==="mine"?"✅":"📢"}</span>
     <span class="bb-tx"><b>${bellCat(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}${un.length>1?`<small class="bb-more">확인 안 한 알림 ${un.length-1}건 더 있어요</small>`:""}</span>
     <span class="bb-act"><button class="btn" onclick="bellOpen()">알림함</button><button class="btn primary" onclick="bellTap(${bellItems.indexOf(x)},false)">확인</button></span>`;
   el.hidden=false;
+  if(typeof BOARD!=="undefined") renderBoardStrip();
 }
 function bellCat(t){ const m=String(t||"").match(/^\s*\[(긴급|우천)\]\s*/); if(!m) return esc(t); return `<em class="bell-cat ${m[1]==="긴급"?"urg":"rain"}">${m[1]==="긴급"?"🚨 긴급":"☔ 우천"}</em> `+esc(String(t).slice(m[0].length)); }
 function bellRender(){
@@ -2757,7 +2798,7 @@ function bellRender(){
 function bellTap(i,go){ const x=bellItems[i]; if(!x) return; if(x.kind!=="sent") bellMark([bellKey(x)]); if(go&&x.url) bellGo(x.url); }
 function bellOpen(){
   const P=window.FCTPPush, can=pushCfg&&P&&!IS_DEMO, on=can&&P.isOn(PUSH_KEY);
-  openModal(`<h3>알림함</h3>
+  openModal(`<h3>알림함</h3><p class="bell-sub">지금 알려 드리는 소식이에요. 다시 볼 안내는 <a href="#" onclick="event.preventDefault();closeModal();showView('board')">공지사항</a>에 있어요.</p>
     ${can?`<div class="bell-push"><span>${on?"휴대폰 알림 켜짐 ✓":"휴대폰 알림이 꺼져 있어요"}</span><button class="btn${on?"":" primary"}" onclick="closeModal();pushToggle()">${on?"끄기":"알림 켜기"}</button></div>`:""}
     <div id="bellTools" class="bell-tools"></div>
     <div id="bellList" class="bell-list"></div>
@@ -2766,10 +2807,56 @@ function bellOpen(){
 }
 function bellGo(u){
   closeModal();
-  try{ const url=new URL(u,location.href); const v=url.searchParams.get("view"); if(v){ showView(v==="schedule"?"schedule":v); return; } }catch(e){}
+  try{ const url=new URL(u,location.href); const v=url.searchParams.get("view"); if(v){ if(v==="board") BOARD.open=url.searchParams.get("id")||""; showView(v==="schedule"?"schedule":v); return; } }catch(e){}
   showView("days");
 }
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") bellLoad(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ bellLoad(); boardLoad(); } });
+
+/* ===== 공지사항 게시판 (#업데이트 3차): 관리자 콘솔 [소통 → 공지사항]에서 쓴 글 ===== */
+const BOARD={posts:null, open:"", busy:false, err:false};
+try{ BOARD.posts=JSON.parse(localStorage.getItem("fctp-board")||"null"); }catch(e){}
+const boardKey=p=>p.id+"|"+(p.edited||p.at);
+function boardRead(){ try{ return JSON.parse(localStorage.getItem("fctp-board-read")||"[]"); }catch(e){ return []; } }
+function boardMark(p){ const r=boardRead(), k=boardKey(p); if(r.includes(k)) return; r.push(k); try{ localStorage.setItem("fctp-board-read",JSON.stringify(r.slice(-200))); }catch(e){} boardBadge(); }
+function boardUnread(){ const r=boardRead(); return (BOARD.posts||[]).filter(p=>!r.includes(boardKey(p))); }
+function boardBadge(){
+  const n=boardUnread().length, b=$("boardN"); if(b){ b.hidden=!n; b.textContent=n>9?"9+":n; }
+  renderBoardStrip();
+}
+async function boardLoad(){
+  if(BOARD.busy||!WRITE_URL) return; BOARD.busy=true;
+  try{ const j=await fetch(WRITE_URL+"?action=board",{cache:"no-store"}).then(r=>r.json());
+    if(j.ok&&Array.isArray(j.posts)){ const ch=JSON.stringify(j.posts)!==JSON.stringify(BOARD.posts); BOARD.posts=j.posts; BOARD.err=false; try{ localStorage.setItem("fctp-board",JSON.stringify(j.posts)); }catch(e){}
+      /* 처음 쓰는 기기는 지금 있는 글을 '새 글'로 보지 않음 (고정 글만 표시) */
+      if(localStorage.getItem("fctp-board-read")===null){ try{ localStorage.setItem("fctp-board-read",JSON.stringify(j.posts.filter(p=>!p.pin).map(boardKey))); }catch(e){} }
+      if(ch&&currentView==="board") renderBoard(); }
+    else if(!BOARD.posts) BOARD.err=true;
+  }catch(e){ if(!BOARD.posts) BOARD.err=true; }
+  BOARD.busy=false; boardBadge();
+}
+const boardDate=s=>{ const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${+m[2]}/${+m[3]}`:""; };
+function renderBoard(){
+  const el=$("boardList"); if(!el) return;
+  if(BOARD.posts===null){ el.innerHTML=BOARD.err?`<div class="bd-empty">공지를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>`:`<div class="bd-empty">불러오는 중…</div>`; if(!BOARD.err) boardLoad(); return; }
+  const L=BOARD.posts, r=boardRead();
+  if(!L.length){ el.innerHTML=`<div class="bd-empty">아직 올라온 공지가 없어요.</div>`; return; }
+  el.innerHTML=L.map(p=>{ const nw=!r.includes(boardKey(p)), op=BOARD.open===p.id;
+    return `<article class="bd-post${op?" open":""}" data-bid="${esc(p.id)}"><button type="button" class="bd-h" aria-expanded="${op}" onclick="boardToggle('${esc(p.id)}')">
+      <span class="bd-tags">${p.pin?`<span class="bd-pin">고정</span>`:""}${nw?`<span class="bd-new">새 글</span>`:""}</span>
+      <b>${esc(p.title)}</b><small>${boardDate(p.at)}${p.edited?" · 수정됨":""}</small>
+      <svg class="bd-chev" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="bd-body"${op?"":" hidden"}>${esc(p.body)}${p.end?`<p class="bd-end">${boardDate(p.end)}까지 게시</p>`:""}</div></article>`; }).join("");
+  const o=L.find(p=>p.id===BOARD.open); if(o){ boardMark(o); const a=el.querySelector(`[data-bid="${CSS.escape(o.id)}"]`); if(a&&BOARD.scroll){ BOARD.scroll=false; setTimeout(()=>a.scrollIntoView({block:"start",behavior:"smooth"}),60); } }
+}
+function boardToggle(id){ BOARD.open=BOARD.open===id?"":id; renderBoard(); }
+function renderBoardStrip(){
+  const el=$("boardStrip"); if(!el) return;
+  /* 같은 공지가 새 알림 배너에 이미 떠 있으면 그 글은 빼고 표시 */
+  const bb=$("bellBanner"), bt=bb&&!bb.hidden?bb.textContent:"";
+  const u=boardUnread().filter(x=>!(bt&&bt.includes(x.title))), p=currentView==="board"?null:(u.find(x=>x.pin)||u[0]);
+  el.innerHTML=p?`<button type="button" class="bd-strip" onclick="BOARD.open='${esc(p.id)}';BOARD.scroll=true;showView('board')">`+
+    `<span class="bd-strip-k">공지</span><b>${esc(p.title)}</b>${u.length>1?`<small>외 ${u.length-1}건</small>`:""}<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>`:"";
+}
 if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message",e=>{ if(e.data&&e.data.type==="fctp-push") setTimeout(()=>bellLoad(true),1500); });
 
 /* ===== 보호자 계정 (#업데이트 2차): 가입코드 + 아이 이름 + 휴대폰 끝 4자리 + PIN ===== */
@@ -3854,7 +3941,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   /* 홈 화면 앱으로 열면 마지막에 본 아이를 바로 보여줌 */
   if(!kid && PWA.launched){ try{ kid=localStorage.getItem("fctp-kid"); }catch(e){} }
   if(kid && S.kidNames.includes(kid)){ currentKid=kid; $("kidSearch").value=kid; { const v=params.get("view"); showView(["kids","schedule","map"].includes(v)?v:"days"); } }
-  else showView(params.get("view")||"days");
+  else { if(params.get("view")==="board"){ BOARD.open=params.get("id")||""; BOARD.scroll=true; } showView(params.get("view")||"days"); }
+  boardBadge(); boardLoad();
   pushInit(); acctNav(); bellLoad(true).then(()=>{ if(params.get("notice")) bellOpen(); acctSync(); pushKidSync(); });
   if(savedKey){ ED.key=savedKey; try{ const j=await api({action:"read"}); edLoad(j.data); }catch(e){ ED.key=""; sessionStorage.removeItem("fctp-admin-key"); localStorage.removeItem("fctp-admin-key"); renderAdmin(); } }
 })();
