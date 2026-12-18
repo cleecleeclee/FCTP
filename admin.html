@@ -122,7 +122,9 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .nav .cnt{margin-left:auto;font-size:11px;background:var(--p500);color:#fff;border-radius:999px;padding:0 7px;line-height:18px}
 .nav .cnt.gray{background:var(--line2);color:var(--ink2)}
 .navl{font-size:12px;color:var(--mut);padding:12px 10px 4px;font-weight:600}
-.afoot{margin-top:auto;padding:10px 8px 0;border-top:1px solid var(--line);display:grid;gap:6px;font-size:12px;color:var(--mut)}
+.abot{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:10px}
+.abot .navl{padding-top:8px}
+.afoot{margin-top:10px;padding:10px 8px 0;border-top:1px solid var(--line);display:grid;gap:6px;font-size:12px;color:var(--mut)}
 .main{padding:0 28px 48px;display:flex;flex-direction:column;gap:16px}
 .bar{position:sticky;top:0;z-index:20;margin:0 -28px;padding:10px 28px;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
 .bar.dirty{background:#fffdf5;border-bottom-color:#fde68a}
@@ -303,6 +305,12 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .kc{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 4px 0 10px;border-radius:999px;background:var(--b50);border:1px solid var(--b100);color:var(--b700);font-size:13px;font-weight:600;white-space:nowrap}
 .kc small{font-size:10px;font-weight:700;padding:0 5px;border-radius:999px;background:#fff;color:var(--p700)}
 .kc.chg{background:var(--p50);border-color:var(--p100);color:var(--p700)}
+.kc.self{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.rchg-bar{display:flex;align-items:center;gap:12px;border-color:#fbcfe8;background:#fdf2f8;color:var(--ink)}
+.rchg-bar>svg{color:var(--p700);flex:none}.rchg-bar p{font-size:12.5px;color:var(--ink2);margin-top:2px}
+.rchg-bar .sp{flex:1}
+@media(max-width:640px){.rchg-bar{flex-wrap:wrap}.rchg-bar .sp{display:none}}
+.pk-li.npk{display:grid;gap:2px;text-align:left}.pk-li.npk small{font-size:11px}
 .kc.tent{background:var(--a50);border-color:#fde68a;color:var(--a700)}
 .kc.out{background:var(--soft);border-color:var(--line);color:var(--ink2);text-decoration:line-through}
 .kc button{display:grid;place-items:center;width:20px;height:20px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;opacity:.6}
@@ -376,7 +384,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
-const P={grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',plus:'<path d="M5 12h14M12 5v14"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',bus:'<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cl:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',swap:'<path d="M17 3v18M17 21l4-4M17 21l-4-4M7 21V3M7 3 3 7M7 3l4 4"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
+const P={grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',plus:'<path d="M5 12h14M12 5v14"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',bus:'<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cl:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',swap:'<path d="M17 3v18M17 21l4-4M17 21l-4-4M7 21V3M7 3 3 7M7 3l4 4"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',spark:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
 const ic = (n,s=18) => `<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px" aria-hidden="true">${P[n]}</svg>`;
 function parseTime(s){ if(!s) return null; const m=String(s).match(/(\d{1,2})\s*[:시]\s*(\d{2})?/); if(!m) return null; let h=+m[1],mi=+(m[2]||0); if(/오전|AM/i.test(s)){ if(h===12) h=0; } else if(h<9) h+=12; return h*60+mi; }
 const fmtT = m => m==null?"":`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
@@ -402,7 +410,10 @@ let undoStack = [];
 
 /* 표 ↔ 객체 */
 function rows(tab){ const t=A.d[tab]; if(!t) return []; const [h,...r]=t; return r.map((x,i)=>{ const o={_i:i}; h.forEach((k,j)=>o[k]=String(x[j]??"").trim()); return o; }); }
-function setRows(tab,list){ const h=A.d[tab][0]; A.d[tab]=[h,...list.map(o=>h.map(k=>o[k]??""))]; }
+function setRows(tab,list){ const h=A.d[tab][0]; A.d[tab]=[h,...list.map(o=>h.map(k=>o[k]??""))]; if(A.view==="routes"&&["노선","명단","변경"].includes(tab)) rchgMark(); }
+/* #업데이트 1차: 픽업관리에서 노선을 고치면 '보호자에게 알리기'를 띄운다 */
+function rchgMark(){ try{ const dt=pkDateObj(), sc=A.pScope||"week", lab=sc==="week"?`매주 ${WEEK[dt.getDay()]}요일`:mdw(dt);
+  const c=A.rchg||(A.rchg={labels:[],dates:[]}); if(!c.labels.includes(lab)) c.labels.push(lab); if(sc==="day"&&!c.dates.includes(ymd(dt))) c.dates.push(ymd(dt)); }catch(e){} }
 function ensureCols(t,tab){ if(!t.length) t.push([]); COLS[tab].forEach(c=>{ if(!t[0].includes(c)){ t[0].push(c); t.slice(1).forEach(r=>r.push("")); } }); t.slice(1).forEach(r=>{ while(r.length<t[0].length) r.push(""); }); return t; }
 const liveTabs = () => TABS.filter(t=>t!=="회원정보"||A.priv);
 const dirtyTabs = () => A.base ? liveTabs().filter(t=>JSON.stringify(A.d[t])!==JSON.stringify(A.base[t])) : [];
@@ -670,16 +681,18 @@ function renderNav(){
   $("#anav").innerHTML=`<div class="brand">${logo(38)}<div><b>태풍FC</b><small>클럽 관리자${DEMO?" · 데모":""}</small></div></div><div class="navl">운영</div>`+
     NAV.map(([v,i,n])=>`<a class="nav ${A.view===v?"on":""}" href="#${v}" ${A.view===v?'aria-current="page"':""}>${ic(i)}${n}${cnt[v]||""}</a>`).join("")+
     `<div class="navl">소통·기록</div>`+NAV2.map(navA).join("")+
-    `<div class="navl">바로가기</div><a class="nav" href="${PARENT_URL}" target="_blank" rel="noopener">${ic("ext")}보호자 화면</a><a class="nav" href="#" onclick="event.preventDefault();window.FCTPTour&&FCTPTour.start()">${ic("dash")}사용법 따라하기</a>
+    `<div class="navl">바로가기</div><a class="nav" href="${PARENT_URL}" target="_blank" rel="noopener">${ic("ext")}보호자 화면</a>
+    <div class="abot"><a class="nav" href="#" data-upd-open>${ic("spark")}업데이트 내역<i class="upd-n" data-upd-n hidden></i></a><div class="navl">도움말 · 가이드</div><a class="nav" href="#" onclick="event.preventDefault();window.FCTPTour&&FCTPTour.start()">${ic("help")}사용법 따라하기</a></div>
     <div class="afoot"><span>${esc(A.who||"")}${A.loadedAt?" · "+fmtT(A.loadedAt.getHours()*60+A.loadedAt.getMinutes()):""}</span><button class="btn sm out" data-a="logout">로그아웃</button></div>`;
   renderMobileNav(waitN, errs);
+  window.FCTPUpd&&FCTPUpd.paint();
 }
 /* 모바일: 상단 헤더(메뉴·제목·알림함) + 하단 탭 5개 */
 const MTAB=[["dash","dash","대시보드"],["members","users","회원"],["routes","bus","픽업"],["schedule","cal","일정"],["requests","inbox","요청"]];
 function renderMobileNav(waitN, errs){
   const t=$("#mtop"), b=$("#mtab"); if(!t||!b) return;
   const cur=[...NAV,...NAV2].find(x=>x[0]===A.view), title=cur?cur[2]:A.view==="changes"?"일자별 변경":"태풍콘솔";
-  t.innerHTML=`<button class="mb" data-a="navOpen" aria-label="전체 메뉴 열기">${ic("menu",22)}</button><div class="mt">${logo(26)}<span>${esc(title)}</span></div>
+  t.innerHTML=`<button class="mb" data-a="navOpen" aria-label="전체 메뉴 열기">${ic("menu",22)}<span class="upd-dot" data-upd-dot hidden></span></button><div class="mt">${logo(26)}<span>${esc(title)}</span></div>
    <button class="mb" data-a="bell" aria-label="알림함${waitN?` · 확인할 요청 ${waitN}건`:""}">${ic("bell",21)}${waitN?`<i>${waitN>9?"9+":waitN}</i>`:""}</button>`;
   b.innerHTML=MTAB.map(([v,i,n])=>`<a href="#${v}" class="${A.view===v?"on":""}" ${A.view===v?'aria-current="page"':""}>${ic(i,21)}<span>${n}</span>${v==="requests"&&waitN?`<i>${waitN>9?"9+":waitN}</i>`:v==="dash"&&errs?`<i>${errs}</i>`:""}</a>`).join("");
 }
@@ -926,7 +939,7 @@ function evDlg(i, date, type, from){
    <div class="two"><label class="f">날짜 *<input class="inp" type="date" name="날짜" value="${esc(nd(e["날짜"]))}"></label><label class="f">종료일 <small>여러 날일 때</small><input class="inp" type="date" name="종료일" value="${esc(nd(e["종료일"]))}"></label></div>
    <div class="two"><label class="f">시작<input class="inp" type="time" name="시작" value="${esc(hhmm(e["시작"]))}"></label><label class="f">종료<input class="inp" type="time" name="종료" value="${esc(hhmm(e["종료"]))}"></label></div>
    <div class="two"><label class="f">장소<input class="inp" name="장소" list="dlVenues" value="${esc(e["장소"])}"></label><label class="f">대상 <small>비우면 전체</small><input class="inp" name="대상" list="dlCls" value="${esc(e["대상"])}" placeholder="예: U10, U12"></label></div>
-   <div class="two"><label class="f">집합 시간<input class="inp" type="time" name="집합" value="${esc(hhmm(e["집합"]))}"></label><label class="f">준비물<input class="inp" name="준비물" value="${esc(e["준비물"])}"></label></div>
+   <div class="two"><label class="f">집합 시간<input class="inp" type="time" name="집합" value="${esc(hhmm(e["집합"]))}"></label><label class="f">준비물<input class="inp" name="준비물" value="${esc(e["준비물"])}" placeholder="예: 파랑 유니폼, 정강이 보호대"><small class="hint">유니폼 색(파랑·핑크·노랑)을 적으면 보호자 앱에 색으로 강조됩니다</small></label></div>
    <label class="f">메모<input class="inp" name="메모" value="${esc(e["메모"])}"></label>
    ${isNew?`<fieldset class="rep" oninput="evRepPrev()"><legend>같은 일정을 여러 날짜에</legend>
      <div class="row" role="radiogroup" aria-label="반복 방식">${[["one","한 번"],["week","기간 안 요일 반복"],["multi","날짜 직접 고르기"]].map(([v,t],k)=>`<label class="chip ${k?"":"on"}"><input type="radio" name="repMode" value="${v}" ${k?"":"checked"} style="position:absolute;opacity:0;width:1px">${t}</label>`).join("")}</div>
@@ -1030,7 +1043,7 @@ function vMatches(){
   ${list.length?list.map(e=>{ const d=parseDate(e["날짜"]), past=nd(e["종료일"]||e["날짜"])<t, ns=splitNames(e["참가"]);
     return `<div class="card trn ${past?"past":""}"><div class="dt"><b>${d?d.getDate():"?"}</b><span>${d?(d.getMonth()+1)+"월 "+WEEK[d.getDay()]:""}</span></div>
      <div><b style="font-size:16px">${esc(e["제목"])}</b>${e["대상"]?` <span class="bd blue">${esc(e["대상"])}</span>`:""}
-      <dl class="kv"><dt>장소</dt><dd>${esc(e["장소"]||"-")}</dd><dt>집합</dt><dd>${esc(e["집합"]||"-")}${e["시작"]?` · 경기 ${esc(e["시작"])}`:""}</dd><dt>준비물</dt><dd>${esc(e["준비물"]||"-")}</dd></dl>
+      <dl class="kv"><dt>장소</dt><dd>${esc(e["장소"]||"-")}</dd><dt>집합</dt><dd>${esc(e["집합"]||"-")}${e["시작"]?` · 경기 ${esc(e["시작"])}`:""}</dd><dt>준비물</dt><dd>${uniTag(e)}${esc(e["준비물"]||"-")}</dd></dl>
       <div class="names">${ns.length?ns.map(n=>`<span class="bd ${M.members.some(m=>m["이름"]===n)?"":"red"}">${esc(n)}</span>`).join(""):`<span class="hint">참가 명단 미정</span>`}</div></div>
      <div class="row"><span class="bd psolid">참가 ${ns.length}명</span><button class="btn sm out" data-a="rsvp" data-i="${e._i}">참가 명단</button><button class="btn sm out" data-a="notice" data-i="${e._i}">${ic("copy",14)}공지문</button><button class="btn sm ghost" data-a="evEdit" data-i="${e._i}">수정</button></div></div>`; }).join(""):`<div class="card empty">${A.trnF==="up"?"예정된 대회가 없습니다":"대회가 없습니다"}<div style="margin-top:8px"><button class="btn sm pink" data-a="evNew" data-type="대회">대회 등록</button></div></div>`}`;
 }
@@ -1151,6 +1164,8 @@ function vPickup(){
   const chip=(e,r)=>{ const lab=e.tag?`<small>${esc(e.tag==="추가탑승"?"추가":e.tag.replace("변경",""))}</small>`:"";
     return `<span class="kc ${e.tag?"chg":""} ${e.tent?"tent":""}" title="${esc(e.name+(e.tent?" · 확인 필요":"")+(e.tag?" · 이 날만 "+e.tag:""))}">${esc(e.name)}${e.tent?"?":""}${lab}<button type="button" data-a="pkKidDel" data-i="${r._i}" data-n="${esc(e.name)}" aria-label="${esc(e.name)} 빼기">${ic("x",12)}</button></span>`; };
   const dayChs=dr.chs.filter(c=>!GLOBAL.includes(c["유형"]));
+  // 개인 픽업: 이 날짜 기준. 평소 이 행(회차·위치)에 타는 아이만 이 행에 보인다
+  const selfOf=r=>{ const base=new Set(ridersOf(day,r.session,r.place).map(m=>m["이름"])); return dr.self.filter(c=>base.has(c["이름"])&&(!c["회차"]||c["회차"]===r.session)); };
   return `<div class="mh"><div><h2>픽업관리</h2><p>일자를 고르면 그 요일의 픽업 시간·위치·탑승 아이가 나옵니다. 고치면 자동 저장됩니다</p></div><div class="row"><button class="btn out" data-a="gridOpen" data-v="노선">${ic("grid",15)}표로 편집·붙여넣기</button></div></div>
   <div class="card pad pk-top">
    <div class="row"><button class="btn icon out" data-a="pkMove" data-v="-1" aria-label="전날">${ic("cl")}</button>
@@ -1164,25 +1179,27 @@ function vPickup(){
      ?`<b>매주 반복</b> · 매주 ${day}요일에 똑같이 적용됩니다 (노선·명단 탭 수정)${dayChs.length?` · 이 날짜에 따로 등록된 변경 ${dayChs.length}건은 <a href="#" data-a="pkScope" data-v="day">이 날만</a>에서 보입니다`:""}`
      :`<b>이 날만</b> · ${mdw(dt)} 하루에만 적용되고 다음 주는 원래대로 돌아갑니다 (변경 탭에 기록) · 시간대 추가·삭제는 ‘매주 반복’에서`}</p>
   </div>
+  ${A.rchg&&A.rchg.labels.length?`<div class="card pad rchg-bar" role="status">${ic("bell",18)}<div><b>노선을 바꿨습니다 · ${esc(A.rchg.labels.join(", "))}</b><p>보호자에게는 아직 알리지 않았어요. 저장 후 바로 알림을 보낼 수 있습니다.</p></div><span class="sp"></span><button class="btn sm out" data-a="rchgSkip">알리지 않음</button><button class="btn sm pink" data-a="rchgDlg">${ic("send",14)}변경 알림 발송</button></div>`:""}
   ${dr.off&&scope==="day"?`<div class="card pad pk-note">${ic("x",15)} <b>${mdw(dt)} 전체 휴강</b>${dr.off["메모"]?" · "+esc(dr.off["메모"]):""}</div>`:""}
   ${scope==="day"&&(dr.offS.length||dr.games.length||dr.absent.length||dr.self.length)?`<div class="card pad pk-note">${[
      dr.offS.length?`<b>휴강</b> ${esc(dr.offS.join(", "))}`:"", dr.games.length?`<b>경기</b> ${esc(dr.games.map(c=>c["메모"]||"경기").join(", "))}`:"",
      dr.absent.length?`<b>결석</b> ${dr.absent.map(c=>`<span class="kc out">${esc(c["이름"])}${c["회차"]?`<small>${esc(c["회차"])}</small>`:""}<button type="button" data-a="pkChDel" data-i="${c._i}" aria-label="${esc(c["이름"])} 결석 취소" title="결석 취소">${ic("x",12)}</button></span>`).join("")}`:"",
      dr.self.length?`<b>개인픽업</b> ${dr.self.map(c=>`<span class="kc out">${esc(c["이름"])}${c["회차"]?`<small>${esc(c["회차"])}</small>`:""}<button type="button" data-a="pkChDel" data-i="${c._i}" aria-label="${esc(c["이름"])} 개인픽업 취소" title="개인픽업 취소">${ic("x",12)}</button></span>`).join("")}`:""
    ].filter(Boolean).join(" <span class='muted'>·</span> ")}</div>`:""}
-  <div class="card"><div class="scroll"><table class="t pk-t"><thead><tr><th style="width:118px">일자</th><th style="width:64px">요일</th><th style="width:130px">시간</th><th style="width:230px">위치</th><th>탑승 아이들</th><th style="width:52px"></th></tr></thead><tbody>
+  <div class="card"><div class="scroll"><table class="t pk-t"><thead><tr><th style="width:118px">일자</th><th style="width:64px">요일</th><th style="width:130px">시간</th><th style="width:230px">위치</th><th>탑승 아이들</th><th style="width:170px">개인 픽업 <small class="muted" style="font-weight:500">${mdw(dt).replace(/\(.\)/,"")}</small></th><th style="width:52px"></th></tr></thead><tbody>
   ${R.length||drafts.length?R.map(r=>{ const ks=kidsOf(r), bad=r.time==null;
     return `<tr data-r="${r._i}"><td class="pk-d">${mdw(dt).replace(/\(.\)/,"")}</td><td><span class="pk-wd sm">${day}</span></td>
      <td><input class="inp sm ${bad?"err":""}" type="time" id="pkT${r._i}" data-pk="시간" data-i="${r._i}" value="${esc(fmtT(r.time))}" aria-label="시간"></td>
      <td><input class="inp sm" id="pkP${r._i}" data-pk="정류장" data-i="${r._i}" list="dlStops" value="${esc(r.place)}" aria-label="위치">${r.place&&!M.stops[r.place]?`<small class="pk-warn">정류장 탭에 없음</small>`:""}</td>
      <td><div class="kids-c">${ks.map(e=>chip(e,r)).join("")}${dr.off&&scope==="day"?"":`<button type="button" class="kc-add" data-a="pkKidAdd" data-i="${r._i}">${ic("plus",13)}추가</button>`}${!ks.length?`<span class="hint">탑승 없음</span>`:""}</div></td>
+     <td><div class="kids-c">${selfOf(r).map(c=>`<span class="kc self" title="${esc(c["이름"])} · ${esc(mdw(dt))} 개인픽업">${esc(c["이름"])}<button type="button" data-a="pkChDel" data-i="${c._i}" aria-label="${esc(c["이름"])} 개인픽업 취소" title="개인픽업 취소">${ic("x",12)}</button></span>`).join("")}${dr.off?"":`<button type="button" class="kc-add" data-a="pkSelf" data-i="${r._i}">${ic("plus",13)}지정</button>`}</div></td>
      <td>${scope==="week"?`<button class="btn icon ghost" style="color:var(--r600)" data-a="pkRowDel" data-i="${r._i}" aria-label="행 삭제" title="행 삭제">${ic("trash",16)}</button>`:""}</td></tr>`; }).join("")
    +drafts.map(x=>{ const j=(A.pDraft||[]).indexOf(x); return `<tr class="pk-draft"><td class="pk-d">${mdw(dt).replace(/\(.\)/,"")}</td><td><span class="pk-wd sm">${day}</span></td>
      <td><input class="inp sm" type="time" id="pkDT${j}" data-pkd="time" data-k="${j}" value="${esc(x.time)}" aria-label="새 시간"></td>
      <td><input class="inp sm" id="pkDP${j}" data-pkd="place" data-k="${j}" list="dlStops" value="${esc(x.place)}" placeholder="위치 입력" aria-label="새 위치"></td>
-     <td><span class="hint">시간·위치를 모두 입력하면 저장됩니다</span></td><td><button class="btn icon ghost" data-a="pkDraftDel" data-k="${j}" aria-label="새 행 취소">${ic("x",16)}</button></td></tr>`; }).join("")
-   :`<tr><td colspan="6"><div class="empty">${day}요일 픽업 시간대가 없습니다</div></td></tr>`}
-  ${stray.length?`<tr class="pk-stray"><td colspan="6"><span class="hint">노선에 없는 위치로 탑승:</span> ${stray.map(e=>`<span class="kc chg">${esc(e.name)}<small>${esc(fmtT(e.time)+" "+e.place)}</small>${e.ci!=null?`<button type="button" data-a="pkChDel" data-i="${e.ci}" aria-label="변경 취소">${ic("x",12)}</button>`:""}</span>`).join("")}</td></tr>`:""}
+     <td><span class="hint">시간·위치를 모두 입력하면 저장됩니다</span></td><td></td><td><button class="btn icon ghost" data-a="pkDraftDel" data-k="${j}" aria-label="새 행 취소">${ic("x",16)}</button></td></tr>`; }).join("")
+   :`<tr><td colspan="7"><div class="empty">${day}요일 픽업 시간대가 없습니다</div></td></tr>`}
+  ${stray.length?`<tr class="pk-stray"><td colspan="7"><span class="hint">노선에 없는 위치로 탑승:</span> ${stray.map(e=>`<span class="kc chg">${esc(e.name)}<small>${esc(fmtT(e.time)+" "+e.place)}</small>${e.ci!=null?`<button type="button" data-a="pkChDel" data-i="${e.ci}" aria-label="변경 취소">${ic("x",12)}</button>`:""}</span>`).join("")}</td></tr>`:""}
   </tbody></table></div>
   <div class="pk-foot">${scope==="week"?`<button class="btn sm sec" data-a="pkRowAdd">${ic("plus",15)}행 추가</button>`:""}<span class="hint">${R.length}개 시간대 · 탑승 ${total}명${scope==="week"?" · 아이를 모두 빼도 시간대는 남습니다 (보호자 앱에는 탑승 아이가 있는 시간대만 표시)":""}</span></div></div>`;
 }
@@ -1245,6 +1262,51 @@ function pkKidWhy(i, name, why){
   mut(`${mdw(dt)} ${name} ${why} 등록`,()=>{ if(e&&e.ci!=null){ const c=rows("변경").find(x=>x._i===e.ci); if(c&&singleDay(c,k)&&c["유형"]!=="추가탑승") delChanges([e.ci]); else if(c&&c["유형"]==="추가탑승"&&singleDay(c,k)){ delChanges([e.ci]); return; } }
     addChange({"시작일":k,"이름":name,"유형":why,"회차":r.session}); });
 }
+function uniTag(e){ const t=[e["제목"],e["준비물"],e["메모"]].join(" "); const u=/파랑|파란|블루/i.test(t)?["파랑","#1d4ed8","#dbeafe"]:/핑크|분홍/i.test(t)?["핑크","#be185d","#fce7f3"]:/노랑|노란/i.test(t)?["노랑","#854d0e","#fef9c3"]:null;
+  return u?`<span class="bd" style="background:${u[2]};color:${u[1]};margin-right:6px">👕 ${u[0]} 유니폼</span>`:""; }
+function pkSelfDlg(i){
+  const r=M.route.find(x=>x._i===i); if(!r) return; const dt=pkDateObj();
+  const on=dayRides(dt).rides.filter(e=>e.session===r.session&&e.place===r.place).map(e=>e.name);
+  openLayer(`${head(`${mdw(dt)} 개인 픽업 지정`,`${fmtT(r.time)} ${r.place} (${r.session}) · 보호자가 직접 데려가는 아이를 고르세요. 이 날만 적용되고 버스 명단에서 빠집니다`)}
+   <div class="ob"><div class="pk-list">${on.map(n=>`<button type="button" class="pk-li" data-a="pkKidWhy" data-v="개인픽업" data-i="${i}" data-n="${esc(n)}"><b>${esc(n)}</b><span class="hint">개인 픽업으로 바꾸기</span></button>`).join("")||`<div class="empty">이 시간대에 탑승하는 아이가 없습니다</div>`}</div>
+   <p class="hint" style="margin-top:10px">여러 날·기간으로 지정하려면 <a href="#changes" data-a="close">일자별 변경</a>에서 등록하세요.</p></div>
+   <div class="of"><button class="btn out" data-a="close">닫기</button></div>`,"dlg");
+}
+function rchgDlg(){
+  const c=A.rchg||{labels:[],dates:[]}, one=c.dates.length===1&&c.labels.length===1;
+  const title="픽업 시간표가 바뀌었어요", body=`${c.labels.join(", ")} 픽업 시간·정류장이 바뀌었습니다. 우리 아이 탑승 시간을 다시 확인해 주세요.`;
+  openLayer(`${head("변경 알림 발송","보호자 앱을 설치하고 알림을 켠 기기로 보냅니다. 문구는 고쳐서 보낼 수 있어요")}
+   <form class="ob grid" id="rchgF" style="gap:12px">
+    <label class="f">제목 *<input class="inp" name="title" maxlength="60" value="${esc(title)}"></label>
+    <label class="f">내용<textarea class="inp" name="body" rows="3" maxlength="200">${esc(body)}</textarea></label>
+    <label class="f">누르면 열 화면<select class="sel" name="url">${one?`<option value="./?date=${c.dates[0]}" selected>${esc(c.labels[0])} 픽업 시간표</option>`:""}<option value="./">캘린더 · 픽업 시간표</option></select></label>
+    <label class="chk"><input type="checkbox" name="ok"> 감독님(담당자) 확인을 받은 내용입니다</label>
+    ${dirtyTabs().length?`<p class="hint" style="margin:0">아직 저장 중인 변경이 있어 먼저 저장한 뒤 보냅니다.</p>`:""}
+   </form>
+   <div class="of"><button class="btn out" data-a="close">취소</button><button class="btn pink" data-a="rchgGo">${ic("send",15)}보내기</button></div>`,"dlg");
+}
+async function rchgSend(){
+  const f=fd("rchgF"); if(!f.title) return toast("제목을 입력하세요",false,true);
+  if(!f.ok) return toast("담당자 확인 체크 후 보낼 수 있습니다",false,true);
+  const b=document.querySelector('[data-a="rchgGo"]'); if(b){ b.disabled=true; b.textContent="보내는 중…"; }
+  try{
+    const idle=async()=>{ for(let i=0;i<60&&A.busy;i++) await new Promise(r=>setTimeout(r,250)); };
+    await idle();
+    if(dirtyTabs().length){ clearTimeout(A.sv.t); await saveNow(); await idle(); if(dirtyTabs().length) throw new Error(A.sv.err?("저장 실패: "+A.sv.err):"저장이 끝나지 않았습니다. 잠시 후 다시 보내 주세요"); }
+    const j=await api({action:"push",title:f.title,body:f.body,url:f.url});
+    A.rchg=null; closeLayer(); render(); A.pstats=undefined; A.logs=null;
+    toast(`보호자 ${j.sent||0}대에 변경 알림을 보냈습니다${j.failed?` · 실패 ${j.failed}`:""}`);
+  }catch(e){ if(b){ b.disabled=false; b.textContent="보내기"; } toast(e.message,false,true); }
+}
+/* 이전에 보낸 알림을 불러와 다시 쓰기 */
+async function noticePick(){
+  openLayer(`${head("이전 알림 불러오기","고르면 제목·내용·열 화면이 채워집니다. 날짜·시간은 꼭 고쳐서 보내세요")}<div class="ob" id="npkB"><div class="empty">불러오는 중…</div></div><div class="of"><button class="btn out" data-a="close">닫기</button></div>`,"dlg");
+  let list=[]; try{ const j=await api({action:"notices",limit:60}); list=(j.notices||[]).filter(r=>r[1]==="보호자"&&r[2]); }catch(e){ list=null; }
+  const seen=new Set(); if(list) list=list.filter(r=>{ const k=r[2]+"|"+r[3]; if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,30);
+  A.npk=list||[]; const el=$("#npkB"); if(!el) return;
+  el.innerHTML=list===null?`<div class="empty">알림 기록을 불러오지 못했습니다</div>`:list.length?`<div class="pk-list">${list.map((r,i)=>`<button type="button" class="pk-li npk" data-a="npkUse" data-v="${i}"><b>${pushCatBadge(r[2])}${esc(pushStrip(r[2]))}</b><span class="hint">${esc(r[3]||"")}</span><small class="muted">${esc(String(r[0]).slice(0,16))}${r[5]?" · "+esc(r[5]):""}</small></button>`).join("")}</div>`:`<div class="empty">보낸 알림이 아직 없습니다</div>`;
+}
+function npkUse(i){ const r=(A.npk||[])[i]; if(!r) return; const c=pushCatOf(r[2]); A.pushCat=c; A.pushDraft={title:r[2],body:r[3]||"",url:r[4]||"./"}; closeLayer(); render(); toast("이전 알림을 불러왔습니다. 날짜·시간을 확인하세요"); }
 function pkRowDel(i){
   const r=M.route.find(x=>x._i===i); if(!r) return; const ks=ridersOf(r.day,r.session,r.place).map(m=>m["이름"]);
   confirmDlg(`${r.day}요일 ${fmtT(r.time)||"시간 없음"} ${r.place||"(위치 없음)"} 행을 삭제할까요?`,
@@ -1698,6 +1760,7 @@ function vPush(){
   <div class="grid g2">
    <div class="card pad"><form id="pushF" class="grid" style="gap:12px">
     <div class="f"><span>분류</span><div class="seg" role="radiogroup" aria-label="알림 분류">${PUSH_CATS.map(([c,,col])=>`<button type="button" role="radio" aria-checked="${cat===c}" class="seg-b ${cat===c?"on "+(col||""):""}" data-a="pushCat" data-v="${c}">${c==="긴급"?"🚨 ":c==="우천"?"☔ ":""}${c}</button>`).join("")}</div></div>
+    <div class="row" style="justify-content:flex-end;margin-bottom:-6px"><button type="button" class="btn sm out" data-a="npkOpen">${ic("hist",14)}이전 알림 불러오기</button></div>
     <div class="f"><span>${cat==="일반"?"자주 쓰는 문구":cat+" 문구"} <small class="muted">누르면 제목·내용이 채워집니다</small></span><div class="row" style="gap:6px">${PUSH_SETS[cat].map((t,i)=>`<button type="button" class="chip" data-a="pushTpl" data-v="${i}">${t[0]}</button>`).join("")}</div></div>
     ${cat==="우천"?`<p class="hint" style="margin:0">픽업 시간·정류장이 바뀌면 먼저 <a href="#routes">픽업관리 → 이 날만</a>에서 고친 뒤 보내세요. 보호자는 알림을 누르면 바뀐 시간표를 봅니다.</p>`:cat==="긴급"?`<p class="hint" style="margin:0">긴급 알림은 보호자 휴대폰에서 직접 닫을 때까지 화면에 남습니다(안드로이드). 꼭 필요한 경우에만 쓰세요.</p>`:""}
     <label class="f">제목 *<input class="inp" name="title" maxlength="60" value="${esc(dr.title)}" placeholder="${cat==="일반"?"예: 12월 월간 스케줄이 업데이트됐어요":pushPre(cat)+" 예: "+PUSH_SETS[cat][0][1]}"></label>
@@ -1846,6 +1909,12 @@ document.addEventListener("click",e=>{
     case "pkToday": A.pDate=ymd(today()); render(); break;
     case "pkScope": e.preventDefault(); A.pScope=d.v; render(); break;
     case "pkKidAdd": pkKidAddDlg(i); break;
+    case "pkSelf": pkSelfDlg(i); break;
+    case "rchgDlg": rchgDlg(); break;
+    case "rchgGo": rchgSend(); break;
+    case "rchgSkip": A.rchg=null; render(); toast("이번 변경은 알리지 않습니다"); break;
+    case "npkOpen": noticePick(); break;
+    case "npkUse": npkUse(+d.v); break;
     case "pkKidPick": closeLayer(); pkKidAdd(i,d.n); break;
     case "pkKidDel": pkKidDel(i,d.n); break;
     case "pkKidWhy": pkKidWhy(i,d.n,d.v); break;
@@ -2024,6 +2093,7 @@ function demoData(){
 }
 </script>
 <script src="tour.js"></script>
+<script src="updates.js" data-scope="admin"></script>
 <script>
 (function(){
   var q=function(s){ return document.querySelector(s); };

@@ -50,6 +50,8 @@
   /* uniform colours: data, not decoration (the shirt the child wears that day) */
   --u-blue: oklch(55% 0.19 260); --u-blue-2: oklch(72% 0.12 255); --u-pink: oklch(60% 0.20 350); --u-pink-2: oklch(76% 0.12 350);
   --u-yellow: oklch(86% 0.16 95); --u-gray: oklch(50% 0.020 250); --u-gray-2: oklch(72% 0.012 250);
+  /* vehicle colours when a day has 2+ runs: fixed and far apart, never shades of the uniform */
+  --bus-1: oklch(48% 0.17 265); --bus-2: oklch(66% 0.18 50); --bus-3: oklch(55% 0.14 160);
   --font-display: "Saira Condensed", "Pretendard", sans-serif; --font-body: "Albert Sans", "Pretendard", ui-sans-serif, sans-serif;
   --font-kr: "Pretendard", "Albert Sans", ui-sans-serif, sans-serif; --font-outlier: "JetBrains Mono", ui-monospace, monospace;
   --radius-card: 4px; --rule-hair: 1px; --rule-bar: 2px;
@@ -379,6 +381,9 @@ body.sk .gcard .btn { text-decoration: none; white-space: nowrap; }
 /* 사이드바: 주요 기능 위, 도움말·가이드는 아래 한 묶음 */
 body.sk .sidebar { display: flex; flex-direction: column; }
 body.sk .nav-help { margin-top: auto; padding-top: var(--space-md); }
+body.sk .nav-upd { margin-top: auto; }
+body.sk .nav-upd + .nav-help { margin-top: 0; padding-top: 0; }
+body.sk .menu-toggle { position: relative; }
 body.sk .nav-help > summary { list-style: none; color: var(--color-muted); }
 body.sk .nav-help > summary::-webkit-details-marker { display: none; }
 body.sk .nav-help > summary .chev { margin-left: auto; width: 14px; height: 14px; transform: rotate(180deg); transition: transform var(--dur-micro); }
@@ -466,6 +471,33 @@ body.sk .bell-ic { font-size: 16px; line-height: 1.4; }
 body.sk .bell-tx { display: grid; gap: 2px; min-width: 0; }
 body.sk .bell-tx span { font-size: var(--text-sm); color: var(--color-ink-2); }
 body.sk .bell-tx small { font-size: 11px; color: var(--color-muted); }
+/* #업데이트 1차: 우천·긴급 강조, 개별 확인, 상단 배너, 종 흔들림 */
+body.sk .bell-i { position: relative; }
+body.sk .bell-i.c-urg { border-color: #fca5a5; background: #fef2f2; }
+body.sk .bell-i.c-rain { border-color: #93c5fd; background: #eff6ff; }
+body.sk .bell-i.new::before { content: ""; position: absolute; top: 14px; left: -4px; width: 8px; height: 8px; border-radius: 50%; background: #e11d48; box-shadow: 0 0 0 2px #fff; }
+body.sk .bell-i.done { opacity: .62; }
+body.sk .bell-i.done.c-urg, body.sk .bell-i.done.c-rain { background: #fff; border-color: var(--color-rule); }
+body.sk .bell-tx { flex: 1; }
+body.sk .bell-ok { flex: none; align-self: center; height: 30px; padding: 0 10px; border: 1px solid var(--color-rule); border-radius: 8px; background: #fff; font: 600 12.5px/1 var(--font-kr); color: var(--color-ink); cursor: pointer; }
+body.sk .bell-ok:hover { background: var(--color-paper-2); }
+body.sk .bell-ok.done { border-color: transparent; background: transparent; color: var(--color-muted); cursor: default; }
+body.sk .bell-tools { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: var(--text-sm); color: var(--color-muted); }
+body.sk .bell-tools button { border: 0; background: none; font: 600 13px var(--font-kr); color: #1d4ed8; cursor: pointer; padding: 4px 0; }
+body.sk .bell-banner { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 14px; border: 1px solid #bfdbfe; border-radius: 12px; background: #eff6ff; color: var(--color-ink); box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+body.sk .bell-banner[hidden] { display: none; }
+body.sk .bell-banner.c-urg { border-color: #fca5a5; background: #fef2f2; }
+body.sk .bell-banner.c-rain { border-color: #93c5fd; background: #eff6ff; }
+body.sk .bell-banner .bb-ic { font-size: 20px; line-height: 1; flex: none; }
+body.sk .bell-banner .bb-tx { display: grid; gap: 2px; min-width: 0; flex: 1; }
+body.sk .bell-banner .bb-tx b { font: 700 14.5px/1.35 var(--font-kr); }
+body.sk .bell-banner .bb-tx span { font-size: 13px; color: var(--color-ink-2); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+body.sk .bell-banner .bb-more { font-size: 11.5px; color: var(--color-muted); }
+body.sk .bell-banner .bb-act { display: flex; gap: 6px; flex: none; }
+body.sk .bell-banner .btn { height: 32px; padding: 0 12px; font-size: 13px; }
+@keyframes bellRing { 0%,52%,100% { transform: rotate(0); } 4% { transform: rotate(16deg); } 10% { transform: rotate(-14deg); } 16% { transform: rotate(11deg); } 22% { transform: rotate(-8deg); } 28% { transform: rotate(5deg); } 34% { transform: rotate(-3deg); } }
+body.sk .ring > svg { transform-origin: 50% 8%; animation: bellRing 2.6s ease-in-out infinite; }
+@media (max-width: 560px) { body.sk .bell-banner { flex-wrap: wrap; } body.sk .bell-banner .bb-act { width: 100%; justify-content: flex-end; } }
 body.sk .ev-day { display: flex; background: #fff; border: 1px solid var(--color-rule); border-radius: 10px; overflow: hidden; }
 body.sk .ev-day-d { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 86px; padding: 10px 12px; border: 0; border-right: 1px solid var(--color-rule); background: var(--color-paper-2); font: inherit; font-size: var(--text-sm); color: var(--color-ink-2); text-align: left; cursor: pointer; }
 body.sk .ev-day-d small { font-size: 11px; color: var(--color-muted); }
@@ -1014,6 +1046,13 @@ body.sk .modal-box .ps-st h3,body.sk .modal-box h3.pa-t{justify-content:center;t
   .pwa-dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
   .pwa-dlg button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;font:600 15px "Pretendard",sans-serif;cursor:pointer;color:#0f172a}
   .pwa-dlg button.pri{background:#1f55e6;border-color:#1f55e6;color:#fff}
+.bus-dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;align-self:center;margin-right:2px;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(15,23,42,.12)}
+.uni-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 6px;border-radius:8px;background:var(--ub);color:var(--uc);font-size:13px;line-height:1.4;vertical-align:middle}
+.uni-chip b{font-weight:800}.uni-chip small{font-size:12px;font-weight:600;opacity:.85}
+.uni-chip .jersey{flex:none}
+body.sk .evt.uni{background:var(--ub);color:var(--uc);font-weight:800}
+body.sk .evt .jersey{vertical-align:-1px;margin-right:2px}
+body.sk .ev-kv dd .uni-chip{margin:-2px 0}
 </style>
 </head>
 <body class="sk">
@@ -1067,6 +1106,10 @@ body.sk .modal-box .ps-st h3,body.sk .modal-box h3.pa-t{justify-content:center;t
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       <span id="pushNavT">알림 받기</span>
     </button>
+    <button class="nav-btn nav-upd" id="updNav" data-upd-open onclick="document.getElementById('sidebar').classList.remove('open')">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+      <span>업데이트 내역</span><i class="upd-n" data-upd-n hidden></i>
+    </button>
     <details class="nav-help" id="navHelp">
       <summary class="nav-btn"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>도움말 · 가이드<svg class="chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg></summary>
       <div class="nav-help-list">
@@ -1095,11 +1138,13 @@ body.sk .modal-box .ps-st h3,body.sk .modal-box h3.pa-t{justify-content:center;t
 
   <main class="main" id="main" tabindex="-1">
     <div class="mtop">
-      <button class="menu-toggle" aria-controls="sidebar" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴</button>
+      <button class="menu-toggle" aria-controls="sidebar" onclick="document.getElementById('sidebar').classList.toggle('open')"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>메뉴<span class="upd-dot" data-upd-dot hidden></span></button>
       <img class="mlogo" src="icons/logo-256.png" alt="" width="28" height="28"><span class="mtitle">날짜별 시간표</span>
       <button class="bell-btn" id="bellTop" onclick="bellOpen()" aria-label="알림함"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="bell-n" hidden></i></button>
     </div>
 
+    <!-- 확인하지 않은 새 알림 (가장 최근 1건) -->
+    <div class="bell-banner" id="bellBanner" role="status" aria-live="polite" hidden></div>
     <!-- 앱 설치 안내 (설치 전·카톡 안에서만 보임) -->
     <div class="install" id="installBar" role="region" aria-label="앱 설치 안내" hidden></div>
     <div class="pushbar" id="pushBar" role="region" aria-label="알림 받기 안내" hidden>
@@ -1819,9 +1864,18 @@ function parseEvents(rows){
     const date=parseDate(r["날짜"]); if(!date) return null;
     const end=r["종료일"]?(parseDate(r["종료일"])||date):date;
     return {date,end:end<date?date:end,type:(r["유형"]||"행사").trim(),title:(r["제목"]||"").trim()||r["유형"]||"일정",
-      start:r["시작"]||"",endT:r["종료"]||"",place:r["장소"]||"",target:r["대상"]||"",meet:r["집합"]||"",items:r["준비물"]||"",people:split(r["참가"])};
+      start:r["시작"]||"",endT:r["종료"]||"",place:r["장소"]||"",target:r["대상"]||"",meet:r["집합"]||"",items:r["준비물"]||"",note:r["메모"]||"",people:split(r["참가"])};
   }).filter(Boolean).sort((a,b)=>a.date-b.date);
 }
+/* #업데이트 1차: 대회·연습경기 유니폼 색을 칸 배경 + 유니폼 아이콘으로 강조 */
+const UNI={blue:["파랑","#1d4ed8","#dbeafe","#2563eb"],pink:["핑크","#be185d","#fce7f3","#ec4899"],yellow:["노랑","#854d0e","#fef9c3","#facc15"]};
+function evUniform(e){
+  const t=[e.title,e.items,e.note,e.memo].filter(Boolean).join(" ");
+  if(!(/유니폼/.test(t)||EV_CLS[e.type]==="match")) return "";
+  if(/파랑|파란|블루|blue/i.test(t)) return "blue"; if(/핑크|분홍|pink/i.test(t)) return "pink"; if(/노랑|노란|옐로|yellow/i.test(t)) return "yellow"; return "";
+}
+const jersey=(c,sz=16)=>`<svg class="jersey" viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><path d="M8 3 3.5 5.5 2 10l3 1.4V21h14v-9.6l3-1.4-1.5-4.5L16 3c-.6 1.5-2.2 2.4-4 2.4S8.6 4.5 8 3Z" fill="${c}" stroke="rgba(15,23,42,.35)" stroke-width="1" stroke-linejoin="round"/></svg>`;
+function uniChip(u,two){ const x=UNI[u]; if(!x) return ""; return `<span class="uni-chip" style="--uc:${x[1]};--ub:${x[2]}">${jersey(x[3])}<b>${x[0]} 유니폼</b>${two?`<small>· 2벌 지참</small>`:""}</span>`; }
 function schedOn(d){
   const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
   const out=(S.events||[]).filter(e=>e.date.getTime()<=t&&t<=e.end.getTime()).map(e=>({...e,src:"ev"}));
@@ -1837,8 +1891,8 @@ function schedCell(d, inMonth){
   // 여러 날 일정은 먼저(시작일 순) 배치해 칸마다 같은 줄에 이어진 막대로 보이게
   const ord=[...list].sort((a,b)=>{ const ma=a.end>a.date, mb=b.end>b.date; return ma!==mb?(ma?-1:1):(a.date-b.date)||(a.title<b.title?-1:1); });
   const t0=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(), colStart=d.getDay()===1;
-  const tag=e=>{ const c=EV_CLS[e.type]||"event";
-    if(!(e.end>e.date)) return `<span class="evt ${c}">${esc(e.title)}</span>`;
+  const tag=e=>{ const c=EV_CLS[e.type]||"event", u=evUniform(e), U=UNI[u];
+    if(!(e.end>e.date)) return `<span class="evt ${c}${U?" uni":""}"${U?` style="--uc:${U[1]};--ub:${U[2]}"`:""}>${U?jersey(U[3],11):""}${esc(e.title)}</span>`;
     const st=e.date.getTime()===t0, en=e.end.getTime()===t0, pos=st?"s-start":en?"s-end":"s-mid";
     const show=st||colStart;
     // 이번 주(일요일까지) 안에서 막대가 이어지는 칸 수만큼 제목을 펼침
@@ -1871,6 +1925,7 @@ function evCard(e){
   if(e.memo) rows.push(["안내",esc(e.memo)]);
   const n=e.people?e.people.length:0, mine=currentKid&&n&&e.people.includes(currentKid);
   if(n) rows.push(["참가",`${n}명${mine?` <span class="badge green">${esc(currentKid)} 참가</span>`:""}`]);
+  const uni=evUniform(e); if(uni) rows.unshift(["유니폼",uniChip(uni)]);
   const ser=evSeries(e);
   if(ser.length>1){ const i=ser.findIndex(d=>ymd(d)===ymd(e.date)); rows.unshift(["기간",`${mdw(ser[0])} ~ ${mdw(ser[ser.length-1])} · ${seriesText(ser)||"총"} ${ser.length}회${i>=0?` <span class="badge">${i+1}회차</span>`:""}`]); }
   return `<div class="ev-card ${EV_CLS[e.type]||"event"}"><div class="ev-top"><span class="evt ${EV_CLS[e.type]||"event"}">${esc(e.type)}</span><span class="ev-date">${range}</span></div>
@@ -2046,14 +2101,17 @@ function renderDay(){
   if(r.cfg.venue) meta.push(`<div class="fact"><span class="k">훈련장소</span><b>${esc(r.cfg.venue)}</b></div>`);
   if(r.cfg.uniformLabel) meta.push(`<div class="fact"><span class="k">유니폼</span><b><i class="uline" style="background:${uColor(r.cfg.uniform)}"></i>${esc(r.cfg.uniformLabel)}</b></div>`);
   { const n=r.sessions.reduce((a,x)=>a+x.stops.reduce((b,st)=>b+st.kids.length,0),0); if(r.sessions.length) meta.push(`<div class="fact"><span class="k">버스 탑승</span><b class="fig">${n}명</b></div>`); }
-  if(r.games.length) meta.push(`<div class="fact"><span class="k">경기일</span><b>유니폼 2벌</b></div>`);
+  if(r.games.length){ const gu=r.games.map(g=>evUniform({type:"경기",memo:g.memo})).find(Boolean)||schedOn(r.date||selDate).map(evUniform).find(Boolean)||"";
+    meta.push(`<div class="fact${gu?" uni":""}"><span class="k">경기일</span><b>${gu?uniChip(gu,true):"유니폼 2벌"}</b></div>`); }
+  else { const me=schedOn(r.date||selDate).find(e=>EV_CLS[e.type]==="match"&&evUniform(e)); if(me) meta.push(`<div class="fact uni"><span class="k">${esc(me.type)}</span><b>${uniChip(evUniform(me))}</b></div>`); }
   if(r.cfg.note) meta.push(`<div class="fact note"><span class="k">안내</span><b>${esc(r.cfg.note)}</b></div>`);
-  $("dayMeta").innerHTML=r.cancelled||r.noClass?"":meta.join("");
+  $("dayMeta").innerHTML=r.cancelled||r.noClass?meta.filter(x=>x.includes("fact uni")).join(""):meta.join("");
   if(r.noClass){ $("dayContent").removeAttribute("aria-busy"); $("dayContent").innerHTML=`<div class="empty"><b>수업 없는 날</b>등록된 픽업 노선이 없습니다.</div>`; return; }
   if(r.cancelled){ $("dayContent").removeAttribute("aria-busy"); $("dayContent").innerHTML=`<div class="empty"><b>휴강</b>이 날은 픽업이 운행되지 않습니다.</div>`; return; }
   let h="";
-  r.sessions.forEach(s=>{
-    h+=`<div class="session-title"><span class="sn">${esc(s.name)}</span><span class="sr">${fmtTime(s.stops[0].time)} ~ ${fmtTime(s.stops[s.stops.length-1].time)}</span>${r.cfg.buses&&r.cfg.buses[s.name]?`<span class="badge gray">${esc(r.cfg.buses[s.name])}</span>`:""}</div><div class="timeline">`;
+  const multiS=r.sessions.length>1;
+  r.sessions.forEach((s,si)=>{
+    h+=`<div class="session-title">${multiS?`<i class="bus-dot" style="background:var(--bus-${si%3+1})" aria-hidden="true"></i>`:""}<span class="sn">${esc(s.name)}</span><span class="sr">${fmtTime(s.stops[0].time)} ~ ${fmtTime(s.stops[s.stops.length-1].time)}</span>${r.cfg.buses&&r.cfg.buses[s.name]?`<span class="badge gray">${esc(r.cfg.buses[s.name])}</span>`:""}</div><div class="timeline">`;
     s.stops.forEach(st=>{
       h+=`<div class="stop"><div class="stop-card">
         <div class="stop-time">${fmtTime(st.time)}</div>
@@ -2187,6 +2245,7 @@ async function roadRoute(pts){
   }catch(e){ return null; } finally{ clearTimeout(tm); }
 }
 const mins = sec => Math.max(1,Math.round(sec/60));
+const busColor = i => cssv("--bus-"+(i%3+1));
 let drawSeq=0;
 async function drawRoute(){
   if(!leafMap) return;
@@ -2197,7 +2256,6 @@ async function drawRoute(){
   const r=computeDay(selDate);
   $("mapTitle").textContent=`${mdw(selDate)} 노선별 보기${r.cancelled?" (휴강)":""}`;
   const baseColor=cssv(r.cfg.uniform==="pink"?"--u-pink":r.cfg.uniform==="blue"?"--u-blue":"--u-gray");
-  const lightColor=cssv(r.cfg.uniform==="pink"?"--u-pink-2":r.cfg.uniform==="blue"?"--u-blue-2":"--u-gray-2");
   const multi=r.sessions.length>1, bounds=[];
   const legsEl=$("routeLegs");
   if(!r.sessions.length){ legsEl.innerHTML=`<div class="empty"><b>${r.cancelled?"휴강":r.noClass?"수업 없는 날":"버스 운행 없음"}</b>달력에서 다른 날짜를 고르세요.</div>`; }
@@ -2210,7 +2268,7 @@ async function drawRoute(){
     L.marker([bp.lat,bp.lng],{icon,zIndexOffset:2000}).addTo(mapLayer).bindPopup(`<b>${esc(bn)}</b><br>${esc(BRANCHES[bn].addr)}${bp.est?"<br><small>위치는 주소 기준 추정</small>":""}`);
   });
   r.sessions.forEach((s,si)=>{
-    const color=(multi&&si===0)?lightColor:baseColor;
+    const color=multi?busColor(si):baseColor;
     const bp=branchPos(s.origin);
     const stops=s.stops.filter(st=>{ const p=S.stops[st.place]; return p&&p.lat!=null; });
     const pts=(bp?[[bp.lat,bp.lng]]:[]).concat(stops.map(st=>[S.stops[st.place].lat,S.stops[st.place].lng]));
@@ -2230,7 +2288,7 @@ async function drawRoute(){
   if(multi){
     const legend=L.control({position:"bottomleft"});
     legend.onAdd=function(){ const div=L.DomUtil.create("div","route-legend");
-      div.innerHTML=r.sessions.map((s,si)=>`<div class="legend-row"><span class="legend-line" style="background:${si===0?lightColor:baseColor}"></span><b>${si+1}차</b>&nbsp;${esc(s.name)} <span class="legend-time">${fmtTime(s.stops[0].time)} ~ ${fmtTime(s.stops[s.stops.length-1].time)}</span></div>`).join(""); return div; };
+      div.innerHTML=r.sessions.map((s,si)=>`<div class="legend-row"><span class="legend-line" style="background:${busColor(si)}"></span><b>${si+1}차</b>&nbsp;${esc(s.name)} <span class="legend-time">${fmtTime(s.stops[0].time)} ~ ${fmtTime(s.stops[s.stops.length-1].time)}</span></div>`).join(""); return div; };
     legend.addTo(leafMap); routeLegend=legend;
   }
   if(bounds.length) leafMap.fitBounds(bounds,{padding:[52,52]});
@@ -2578,23 +2636,55 @@ async function bellLoad(force){
   bellBadge();
   if($("bellList")) bellRender();
 }
+/* 알림마다 확인 체크(이 기기 기준). 이전 버전의 '전체 읽음' 시각과 14일 지난 알림은 확인한 것으로 본다. */
+const BELL_CHK="fctp-bell-chk";
+const bellKey=x=>x.kind+"|"+x.at+"|"+x.title;
+function bellChk(){ try{ return new Set(JSON.parse(localStorage.getItem(BELL_CHK)||"[]")); }catch(e){ return new Set(); } }
+function bellCut(){ const d=addDays(new Date(),-14); return ymd(d); }
+function bellIsNew(x,chk,seen,cut){ return x.kind!=="sent"&&x.at>seen&&String(x.at)>=cut&&!chk.has(bellKey(x)); }
+function bellUnread(){ const chk=bellChk(), seen=bellSeen(), cut=bellCut(); return bellItems.filter(x=>bellIsNew(x,chk,seen,cut)); }
+function bellMark(keys){
+  const chk=bellChk(); keys.forEach(k=>chk.add(k));
+  try{ localStorage.setItem(BELL_CHK,JSON.stringify([...chk].slice(-300))); }catch(e){}
+  bellBadge(); if($("bellList")) bellRender();
+}
+function bellCatOf(t){ const m=String(t||"").match(/^\s*\[(긴급|우천)\]/); return m?(m[1]==="긴급"?"urg":"rain"):""; }
 function bellBadge(){
-  const seen=bellSeen(), n=bellItems.filter(x=>x.kind!=="sent"&&x.at>seen).length;
+  const un=bellUnread(), n=un.length;
   document.querySelectorAll(".bell-n").forEach(b=>{ b.hidden=!n; b.textContent=n>9?"9+":n; });
+  ["bellTop","bellNav"].forEach(id=>{ const b=$(id); if(b){ b.classList.toggle("ring",n>0); if(id==="bellTop") b.setAttribute("aria-label",n?`알림함, 확인 안 한 알림 ${n}건`:"알림함"); } });
+  bellBanner(un);
+}
+function bellBanner(un){
+  const el=$("bellBanner"); if(!el) return;
+  const x=un[0]; if(!x){ el.hidden=true; el.innerHTML=""; return; }
+  const c=bellCatOf(x.title);
+  el.className="bell-banner"+(c?" c-"+c:"");
+  el.innerHTML=`<span class="bb-ic" aria-hidden="true">${x.kind==="mine"?"✅":"📢"}</span>
+    <span class="bb-tx"><b>${bellCat(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}${un.length>1?`<small class="bb-more">확인 안 한 알림 ${un.length-1}건 더 있어요</small>`:""}</span>
+    <span class="bb-act"><button class="btn" onclick="bellOpen()">알림함</button><button class="btn primary" onclick="bellTap(${bellItems.indexOf(x)},false)">확인</button></span>`;
+  el.hidden=false;
 }
 function bellCat(t){ const m=String(t||"").match(/^\s*\[(긴급|우천)\]\s*/); if(!m) return esc(t); return `<em class="bell-cat ${m[1]==="긴급"?"urg":"rain"}">${m[1]==="긴급"?"🚨 긴급":"☔ 우천"}</em> `+esc(String(t).slice(m[0].length)); }
 function bellRender(){
-  const seen=bellSeen(), el=$("bellList"); if(!el) return;
-  el.innerHTML=bellItems.length?bellItems.map(x=>`<${x.url?"button":"div"} class="bell-i${x.at>seen&&x.kind!=="sent"?" new":""} k-${x.kind}"${x.url?` onclick="bellGo('${esc(x.url)}')"`:""}><span class="bell-ic">${x.kind==="notice"?"📢":x.kind==="mine"?"✅":"📨"}</span><span class="bell-tx"><b>${bellCat(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}<small>${esc(String(x.at).slice(5,16).replace("-","/"))}</small></span></${x.url?"button":"div"}>`).join("")
+  const el=$("bellList"); if(!el) return;
+  const chk=bellChk(), seen=bellSeen(), cut=bellCut();
+  el.innerHTML=bellItems.length?bellItems.map((x,i)=>{
+    const isNew=bellIsNew(x,chk,seen,cut), c=bellCatOf(x.title), canChk=x.kind!=="sent";
+    return `<div class="bell-i${isNew?" new":canChk?" done":""} k-${x.kind}${c?" c-"+c:""}"${x.url?` role="button" tabindex="0" onclick="bellTap(${i},true)" onkeydown="if(event.key==='Enter')bellTap(${i},true)"`:""}><span class="bell-ic">${x.kind==="notice"?"📢":x.kind==="mine"?"✅":"📨"}</span><span class="bell-tx"><b>${bellCat(x.title)}</b>${x.body?`<span>${esc(x.body)}</span>`:""}<small>${esc(String(x.at).slice(5,16).replace("-","/"))}</small></span>${canChk?(isNew?`<button class="bell-ok" onclick="event.stopPropagation();bellTap(${i},false)">확인</button>`:`<span class="bell-ok done">확인함</span>`):""}</div>`;
+  }).join("")
     :`<div class="empty"><b>알림이 없어요</b>휴강·일정 변경 소식과 감독님 확인 결과가 여기에 모입니다.</div>`;
+  const t=$("bellTools"); if(t){ const n=bellUnread().length; t.innerHTML=n?`<span>확인 안 한 알림 <b>${n}</b>건</span><button onclick="bellMark(bellUnread().map(bellKey))">모두 확인</button>`:`<span>모든 알림을 확인했어요</span>`; }
 }
+function bellTap(i,go){ const x=bellItems[i]; if(!x) return; if(x.kind!=="sent") bellMark([bellKey(x)]); if(go&&x.url) bellGo(x.url); }
 function bellOpen(){
   const P=window.FCTPPush, can=pushCfg&&P&&!IS_DEMO, on=can&&P.isOn(PUSH_KEY);
   openModal(`<h3>알림함</h3>
     ${can?`<div class="bell-push"><span>${on?"휴대폰 알림 켜짐 ✓":"휴대폰 알림이 꺼져 있어요"}</span><button class="btn${on?"":" primary"}" onclick="closeModal();pushToggle()">${on?"끄기":"알림 켜기"}</button></div>`:""}
+    <div id="bellTools" class="bell-tools"></div>
     <div id="bellList" class="bell-list"></div>
     <div class="modal-actions"><button class="btn" onclick="closeModal()">닫기</button></div>`,false,true);
-  bellRender(); bellLoad(true).then(()=>{ const top=bellItems.find(x=>x.kind!=="sent"); if(top){ try{ localStorage.setItem(BELL_SEEN,top.at>bellSeen()?top.at:bellSeen()); }catch(e){} } bellBadge(); });
+  bellRender(); bellLoad(true);
 }
 function bellGo(u){
   closeModal();
@@ -2602,6 +2692,7 @@ function bellGo(u){
   showView("days");
 }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") bellLoad(); });
+if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message",e=>{ if(e.data&&e.data.type==="fctp-push") setTimeout(()=>bellLoad(true),1500); });
 
 /* ===== 감독님께 알리기 (보호자 → 관리자) ===== */
 const RPT_TYPES=[["결석","그날 수업·버스 모두 빠져요"],["지각","늦게 도착해요"],["개인픽업","버스 대신 직접 데려가요"],["참여","대회·행사에 참가해요"],["불참","대회·행사에 빠져요"]];
@@ -3579,6 +3670,7 @@ function guideCardClose(later){ try{ localStorage.setItem("fctp-guidecard-x",Str
 }catch(e){} })();
 </script>
 <script src="tour.js"></script>
+<script src="updates.js" data-scope="parent"></script>
 <script>
 (function(){
   if(typeof IS_ADMIN!=="undefined" && IS_ADMIN) return;
