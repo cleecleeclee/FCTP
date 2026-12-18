@@ -15,9 +15,19 @@
   const keyOf=it=>it.id+":"+it.status;
   const visible=it=>SCOPE==="admin"||it.app!=="admin";
 
+  // 데이터 구조: meetings(출처 #미팅 N) · updates(반영 #업데이트 N) · items(meeting, update)
+  let groups=[], mtag={};
   function collect(){
-    items=[];
-    (data&&data.rounds||[]).forEach(r=>(r.items||[]).forEach(it=>{ if(visible(it)) items.push(Object.assign({round:r.id},it)); }));
+    items=[]; groups=[]; mtag={};
+    if(!data) return;
+    if(data.updates){
+      (data.meetings||[]).forEach(m=>mtag[m.id]=m.tag);
+      groups=data.updates.map(u=>({id:u.id,title:u.tag,date:u.target?("목표 "+u.target):"",summary:SCOPE==="parent"&&u.psummary?u.psummary:u.summary}));
+      (data.items||[]).forEach(it=>{ if(visible(it)) items.push(Object.assign({round:it.update},it)); });
+    }else{ // 이전 형식(rounds)
+      groups=(data.rounds||[]).map(r=>({id:r.id,title:r.title,date:r.date,summary:r.summary}));
+      groups.forEach(g=>(data.rounds.find(r=>r.id===g.id).items||[]).forEach(it=>{ if(visible(it)) items.push(Object.assign({round:g.id},it)); }));
+    }
   }
   function count(){ const s=seen(); return items.filter(it=>!s.has(keyOf(it))).length; }
   function paint(){
@@ -66,7 +76,7 @@
 .upd-it p{margin:4px 0 0;font-size:13px;color:#475569;line-height:1.55}
 .upd-c{font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px;line-height:16px}
 .upd-c.ok{background:#dcfce7;color:#15803d}.upd-c.go{background:#dbeafe;color:#1d4ed8}.upd-c.plan{background:#fef3c7;color:#b45309}.upd-c.rv{background:#ede9fe;color:#6d28d9}
-.upd-c.ar{background:#f1f5f9;color:#475569}.upd-c.ap{background:#fff;border:1px solid #e2e8f0;color:#64748b}
+.upd-c.ar{background:#f1f5f9;color:#475569}.upd-c.mt{background:#0f172a;color:#fff}.upd-c.ap{background:#fff;border:1px solid #e2e8f0;color:#64748b}
 .upd-c.p0{background:#ffe4e6;color:#be123c}.upd-c.p1{background:#ffedd5;color:#c2410c}.upd-c.p2{background:#f1f5f9;color:#475569}
 .upd-new{font-size:10.5px;font-weight:800;color:#e11d48;letter-spacing:.04em;margin-left:auto}
 .upd-ft{padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;line-height:1.5}
@@ -77,7 +87,7 @@
   let filter="all", lastFocus=null;
   function body(){
     const s=seen();
-    const rounds=(data&&data.rounds||[]).slice().reverse();
+    const rounds=data&&data.updates?groups:groups.slice().reverse();
     const appL={admin:"관리콘솔",parent:"보호자 앱",both:"공통"};
     const html=rounds.map(r=>{
       let its=items.filter(it=>it.round===r.id);
@@ -89,7 +99,7 @@
         <div class="upd-sum">${Object.keys(ST).filter(k=>by(k)).map(k=>`<span>${ST[k][0]} ${by(k)}</span>`).join("")}</div>
         ${its.map(it=>{ const st=ST[it.status]||["",""]; const isNew=fresh.has(keyOf(it));
           const d=SCOPE==="parent"&&it.pdesc?it.pdesc:it.desc;
-          return `<article class="upd-it${isNew?" new":""}"><div class="upd-top"><span class="upd-c ${st[1]}">${st[0]}</span>${it.area?`<span class="upd-c ar">${esc(it.area)}</span>`:""}${SCOPE==="admin"?`<span class="upd-c ap">${appL[it.app]||""}</span>${/^P\d/.test(it.prio||"")?`<span class="upd-c ${it.prio.toLowerCase()}">${esc(it.prio)}</span>`:""}`:""}${isNew?`<span class="upd-new">NEW</span>`:""}</div>
+          return `<article class="upd-it${isNew?" new":""}"><div class="upd-top"><span class="upd-c ${st[1]}">${st[0]}</span>${it.area?`<span class="upd-c ar">${esc(it.area)}</span>`:""}${mtag[it.meeting]?`<span class="upd-c mt">${esc(mtag[it.meeting])}</span>`:""}${SCOPE==="admin"?`<span class="upd-c ap">${appL[it.app]||""}</span>${/^P\d/.test(it.prio||"")?`<span class="upd-c ${it.prio.toLowerCase()}">${esc(it.prio)}</span>`:""}`:""}${isNew?`<span class="upd-new">NEW</span>`:""}</div>
             <h3>${esc(it.title)}</h3>${d?`<p>${esc(d)}</p>`:""}</article>`; }).join("")}
       </section>`;
     }).join("");
