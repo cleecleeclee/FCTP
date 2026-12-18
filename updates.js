@@ -80,27 +80,42 @@
 .upd-c.p0{background:#ffe4e6;color:#be123c}.upd-c.p1{background:#ffedd5;color:#c2410c}.upd-c.p2{background:#f1f5f9;color:#475569}
 .upd-new{font-size:10.5px;font-weight:800;color:#e11d48;letter-spacing:.04em;margin-left:auto}
 .upd-ft{padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;line-height:1.5}
-.upd-empty{padding:40px 0;text-align:center;color:#64748b;font-size:14px}`;
+.upd-empty{padding:40px 0;text-align:center;color:#64748b;font-size:14px}
+.upd-cat{margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.upd-cat b{font-size:13px;font-weight:800;color:#0f172a;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:3px 9px}
+.upd-cat span{font-size:12px;color:#94a3b8}
+.upd-cat:after{content:"";flex:1;height:1px;background:#e2e8f0}
+.upd-ba{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:8px 0 0;font-size:13px;line-height:1.5}
+.upd-ba dt{font-size:11px;font-weight:700;letter-spacing:.02em;padding-top:2px}
+.upd-ba dd{margin:0}
+.upd-ba .b{color:#94a3b8}.upd-ba dd.b{color:#94a3b8}
+.upd-ba .a{color:#2563eb}.upd-ba dd.a{color:#0f172a;font-weight:600}
+.upd-tab small{font-weight:500;opacity:.7;margin-left:3px}`;
     document.head.appendChild(s);
   }
 
-  let filter="all", lastFocus=null;
+  let filter="admin", lastFocus=null;
+  const CATS=["공지","픽업","알림","스케줄","회원","메뉴"];
+  const catOf=it=>it.cat||({일정:"스케줄"}[it.area])||it.area||"기타";
+  const inTab=(it,f)=>SCOPE!=="admin"||it.app===f||it.app==="both";
   function body(){
     const s=seen();
     const rounds=data&&data.updates?groups:groups.slice().reverse();
-    const appL={admin:"관리콘솔",parent:"보호자 앱",both:"공통"};
     const html=rounds.map(r=>{
-      let its=items.filter(it=>it.round===r.id);
-      if(filter!=="all") its=its.filter(it=>it.app===filter||it.app==="both");
+      const its=items.filter(it=>it.round===r.id&&inTab(it,filter));
       if(!its.length) return "";
       const by=k=>its.filter(it=>it.status===k).length;
+      const cats=[...new Set(its.map(catOf))].sort((a,b)=>{ const x=CATS.indexOf(a),y=CATS.indexOf(b); return (x<0?99:x)-(y<0?99:y); });
       return `<section class="upd-rd"><div class="upd-rh"><b>${esc(r.title)}</b><span>${esc(r.date||"")}</span></div>
         ${r.summary?`<p class="upd-rs">${esc(r.summary)}</p>`:""}
         <div class="upd-sum">${Object.keys(ST).filter(k=>by(k)).map(k=>`<span>${ST[k][0]} ${by(k)}</span>`).join("")}</div>
-        ${its.map(it=>{ const st=ST[it.status]||["",""]; const isNew=fresh.has(keyOf(it));
-          const d=SCOPE==="parent"&&it.pdesc?it.pdesc:it.desc;
-          return `<article class="upd-it${isNew?" new":""}"><div class="upd-top"><span class="upd-c ${st[1]}">${st[0]}</span>${it.area?`<span class="upd-c ar">${esc(it.area)}</span>`:""}${mtag[it.meeting]?`<span class="upd-c mt">${esc(mtag[it.meeting])}</span>`:""}${SCOPE==="admin"?`<span class="upd-c ap">${appL[it.app]||""}</span>${/^P\d/.test(it.prio||"")?`<span class="upd-c ${it.prio.toLowerCase()}">${esc(it.prio)}</span>`:""}`:""}${isNew?`<span class="upd-new">NEW</span>`:""}</div>
-            <h3>${esc(it.title)}</h3>${d?`<p>${esc(d)}</p>`:""}</article>`; }).join("")}
+        ${cats.map(c=>{ const ci=its.filter(it=>catOf(it)===c);
+          return `<div class="upd-cat"><b>[${esc(c)}]</b><span>${ci.length}건</span></div>`+ci.map(it=>{
+          const st=ST[it.status]||["",""], isNew=fresh.has(keyOf(it)), P=SCOPE==="parent";
+          const bf=P&&it.pbefore?it.pbefore:it.before, af=P&&it.pafter?it.pafter:it.after, d=P&&it.pdesc?it.pdesc:it.desc;
+          const meta=SCOPE==="admin"?`${mtag[it.meeting]?`<span class="upd-c mt">${esc(mtag[it.meeting])}</span>`:""}${/^P\d/.test(it.prio||"")?`<span class="upd-c ${it.prio.toLowerCase()}">${esc(it.prio)}</span>`:""}`:"";
+          return `<article class="upd-it${isNew?" new":""}"><div class="upd-top"><span class="upd-c ${st[1]}">${st[0]}</span>${meta}${isNew?`<span class="upd-new">NEW</span>`:""}</div><h3>${esc(it.title)}</h3>
+            ${bf||af?`<dl class="upd-ba">${bf?`<dt class="b">Before</dt><dd class="b">${esc(bf)}</dd>`:""}${af?`<dt class="a">After</dt><dd class="a">${esc(af)}</dd>`:""}</dl>`:d?`<p>${esc(d)}</p>`:""}</article>`; }).join(""); }).join("")}
       </section>`;
     }).join("");
     return html||`<div class="upd-empty">${data?"표시할 업데이트가 없습니다.":"업데이트 내역을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요."}</div>`;
@@ -109,9 +124,9 @@
     css(); close(true); lastFocus=document.activeElement;
     const s=seen(); fresh=new Set(items.filter(it=>!s.has(keyOf(it))).map(keyOf));
     const ov=document.createElement("div"); ov.className="upd-ov"; ov.id="updOv";
-    const tabs=SCOPE==="admin"?`<div class="upd-tabs" role="group" aria-label="보기">${[["all","전체"],["admin","관리콘솔"],["parent","보호자 앱"]].map(([k,n])=>`<button class="upd-tab" data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join("")}</div>`:"";
+    const tabs=SCOPE==="admin"?`<div class="upd-tabs" role="group" aria-label="보기">${[["admin","관리콘솔"],["parent","회원앱"]].map(([k,n])=>`<button class="upd-tab" data-f="${k}" aria-pressed="${filter===k}">${n}<small>${items.filter(it=>inTab(it,k)).length}</small></button>`).join("")}</div>`:"";
     ov.innerHTML=`<div class="upd-pn" role="dialog" aria-modal="true" aria-labelledby="updT">
-      <div class="upd-hd"><div><h2 id="updT">업데이트 내역</h2><p>${SCOPE==="admin"?"미팅·피드백 의견의 반영 상태입니다. 우선순위(P0~P2)는 관리자에게만 보입니다.":"보내 주신 의견이 어떻게 반영되고 있는지 알려 드려요."}</p></div><button class="upd-x" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div class="upd-hd"><div><h2 id="updT">업데이트 내역</h2><p>${SCOPE==="admin"?"기능·메뉴별로 무엇이 바뀌었는지 보여 줍니다. 회원앱 탭은 보호자에게 보이는 내용과 같습니다.":"보내 주신 의견으로 무엇이 바뀌었는지 메뉴별로 알려 드려요."}</p></div><button class="upd-x" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       ${tabs}<div class="upd-bd" id="updB">${body()}</div>
       <div class="upd-ft">${SCOPE==="admin"?"내용 수정: 저장소의 updates.json (항목 추가·상태 변경 시 새 소식 숫자가 다시 표시됩니다)":"의견은 감독님 개인톡이나 [감독님께 알리기]로 보내 주세요."}</div></div>`;
     ov.addEventListener("click",e=>{

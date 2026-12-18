@@ -247,7 +247,7 @@ open(f"{out}/{fn}", "w").write(k)
 pub = {"_note": "앱 '업데이트 내역' 데이터 (build.py가 비공개 master.json에서 생성). meeting=출처 태그, update=반영 차수. 이 파일을 직접 고쳐도 됩니다. status: done·doing·plan·review",
        "meetings": [{"id": m["id"], "tag": m["tag"], "date": m["date"], "title": m["title"]} for m in M["meetings"]],
        "updates": [{k2: u[k2] for k2 in ("id", "tag", "target", "summary", "psummary") if k2 in u} for u in M["updates"]],
-       "items": [{k2: i[k2] for k2 in ("id", "meeting", "bucket", "app", "area", "status", "prio", "title", "desc", "pdesc") if k2 in i} for i in IT if i["bucket"] in UP]}
+       "items": [{k2: i[k2] for k2 in ("id", "meeting", "bucket", "app", "area", "cat", "status", "prio", "title", "before", "after", "pbefore", "pafter", "desc", "pdesc") if k2 in i} for i in IT if i["bucket"] in UP]}
 for i in pub["items"]: i["update"] = i.pop("bucket")
 if repo_updates: json.dump(pub, open(repo_updates, "w"), ensure_ascii=False, indent=1)
 print("ok", len(S), "slides", hours("u1"), hours("u2"))
