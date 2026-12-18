@@ -27,6 +27,9 @@
  *   PIN을 아이 기준 5번 틀리면 10분, 하루 20번 틀리면 6시간 잠깁니다 (가입 중 PIN 겹침도 같이 셈).
  *   비공개 시트에 '보호자계정'·'가입정보'·'프로필사진'·'알림확인' 탭이 자동으로 생깁니다 (기존 탭 제목 행은 그대로).
  *   사진은 휴대폰에서 작게 줄여 '프로필사진' 탭 칸에 저장 → 시트 소유권만 넘기면 함께 이관됩니다.
+ * 시스템 자동알림: 관리자 콘솔 [시스템 자동알림]에서 항목별로 켜고 끕니다 (요청 접수·처리 완료·재알림·가입 승인 요청·가입 승인).
+ * 대상 지정 발송: 관리자 콘솔 [알림 발송 → 발송 대상]에서 반·수업 요일·시간으로 고르면 그 아이들의 보호자에게만 보냅니다.
+ *   받는 기기 = 회원 로그인한 보호자의 알림 기기 + 앱에서 그 아이를 고르고 알림을 켠 기기('구독아이' 탭).
  *   보호자 요청 재알림: 관리자 콘솔 [보호자 요청]에서 켜면 15분마다 확인 안 된 요청을 관리자에게 다시 알립니다.
  *
  * 코드 수정 후 반영: 배포 → 배포 관리 → (연필) 편집 → 버전: 새 버전 → 배포  (URL은 그대로 유지)
@@ -46,10 +49,12 @@ const PRIV_HEADERS = {
   '보호자계정': ['계정ID', '가입 시각', '상태', '아이', '보호자', '휴대폰 끝4', 'PIN', '토큰', '마지막 로그인', '알림토큰', '동의', '승인자', '승인 시각'],
   '가입정보': ['계정ID', '아이', '생년월일', '학년', '연락처', '주소', '유니폼 사이즈', '키', '몸무게', '희망 수업', '수정 시각', '반영', '나이'],
   '프로필사진': ['계정ID', '아이', '사진', '등록 시각'],
-  '알림확인': ['알림ID', '계정ID', '아이', '확인 시각']
+  '알림확인': ['알림ID', '계정ID', '아이', '확인 시각'],
+  '구독아이': ['토큰', '아이', '갱신 시각'],
+  '알림대상': ['알림ID', '대상', '아이 목록', '시각']
 };
 const ACCT_TAB = '보호자계정', PROF_TAB = '가입정보', PHOTO_TAB = '프로필사진', READ_TAB = '알림확인';
-const NOTI_TAB = '알림기록';
+const NOTI_TAB = '알림기록', SUBKID_TAB = '구독아이', TGT_TAB = '알림대상';
 const TOKEN_RE = /^[A-Za-z0-9_:\-]{20,4096}$/;
 const REQ_TYPES = ['결석', '지각', '개인픽업', '참여', '불참'];
 /** 행을 구분하는 열 (변경 기록의 '대상') */
@@ -160,6 +165,7 @@ function doPost(e) {
     const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     // 보호자 앱(비밀번호 없음): 알림 구독/해지만 허용
     if (req.action === 'subscribe' || req.action === 'unsubscribe') return out(subscribe(req, '보호자'));
+    if (req.action === 'subKid') return out(subKid(req));
     if (req.action === 'report') return out(report(req));
     if (req.action === 'reportStatus') return out(reportStatus(req));
     // 보호자 계정 (가입코드·PIN·로그인 토큰으로 확인)
@@ -433,13 +439,44 @@ function sendPush(req, who) {
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty('FCM_KEY')) return { ok: false, error: '푸시 설정이 끝나지 않았습니다. 시트 메뉴 [픽업 관리 → 푸시 ①②③]을 먼저 해 주세요.' };
   const url = /^\?[\w=&%.-]*$|^\.\/[\w?=&%.-]*$/.test(req.url || '') ? req.url : './';
-  const subs = activeSubs('보호자');
-  if (!subs.length) return { ok: false, error: '알림을 받는 기기가 아직 없습니다' };
-  const r = notify('보호자', subs, title, body, url, who);
+  let subs = activeSubs('보호자'), target = '보호자', kids = null;
+  if (Array.isArray(req.kids)) {
+    kids = req.kids.map(k => clip(String(k || '').trim(), 20)).filter(Boolean).slice(0, 300);
+    if (!kids.length) return { ok: false, error: '대상 아이가 없습니다' };
+    subs = targetSubs(kids, subs);
+    target = '보호자:' + clip(String(req.label || '선택').replace(/[\r\n]/g, ' '), 40);
+  }
+  if (!subs.length) return { ok: false, error: kids ? '대상 아이의 보호자 중 알림을 켠 기기가 없습니다 (회원 로그인 또는 앱에서 아이를 고르고 알림 켜기 필요)' : '알림을 받는 기기가 아직 없습니다' };
+  const r = notify(target, subs, title, body, url, who);
+  if (kids) try { const t = privTab(TGT_TAB); t.getRange(t.getLastRow() + 1, 1, 1, 4).setNumberFormat('@').setValues([[r.id || '', target.slice(4), kids.join(','), nowStr()]]); } catch (e) {}
   if (!r.sent && r.error) return { ok: false, error: '발송 실패: ' + r.error };
-  writeLog(who, [{ tab: '알림', action: '발송', target: title, detail: clip(body + ' · ' + r.sent + '대 발송' + (r.failed ? ', 실패 ' + r.failed + (r.removed ? ' (해지 ' + r.removed + ')' : '') : ''), 400) }]);
-  return { ok: true, sent: r.sent, failed: r.failed, removed: r.removed, error: r.error || '' };
+  writeLog(who, [{ tab: '알림', action: '발송', target: title, detail: clip((kids ? '[' + target.slice(4) + ' ' + kids.length + '명] ' : '') + body + ' · ' + r.sent + '대 발송' + (r.failed ? ', 실패 ' + r.failed + (r.removed ? ' (해지 ' + r.removed + ')' : '') : ''), 400) }]);
+  return { ok: true, sent: r.sent, failed: r.failed, removed: r.removed, error: r.error || '', devices: subs.length, kids: kids ? kids.length : undefined };
 }
+/** 대상 아이 → 받을 기기: 승인된 보호자 계정의 알림토큰 + 앱에서 그 아이를 고르고 알림을 켠 기기 */
+function targetSubs(kids, active) {
+  const ks = new Set(kids), on = new Set(active.map(x => x.token)), out = [], seen = new Set();
+  const add = tk => { if (tk && TOKEN_RE.test(tk) && !seen.has(tk)) { seen.add(tk); out.push({ token: tk, row: 0 }); } };
+  tabRows(ACCT_TAB).list.filter(r => r.v[2] === '승인' && ks.has(r.v[3])).forEach(r => add(r.v[9]));
+  tabRows(SUBKID_TAB).list.filter(r => ks.has(r.v[1]) && on.has(r.v[0])).forEach(r => add(r.v[0]));
+  return out;
+}
+/** 앱에서 고른 아이를 알림 기기에 연결 (대상 지정 발송용). 알림을 켠 기기만 */
+function subKid(req) {
+  const token = String(req.token || ''), kid = clip(String(req.kid || '').trim(), 20);
+  if (!TOKEN_RE.test(token)) return { ok: false, error: '잘못된 토큰' };
+  if (!activeSubs('보호자').some(x => x.token === token)) return { ok: false, error: '알림을 켠 기기가 아닙니다' };
+  if (kid && rowObjs(readTab(SpreadsheetApp.getActiveSpreadsheet(), '명단')).map(o => o['이름']).indexOf(kid) < 0) return { ok: false, error: '명단에 없는 이름' };
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(8000)) return { ok: false, error: '잠시 후 다시 시도해 주세요' };
+  try {
+    const t = tabRows(SUBKID_TAB), x = t.list.find(r => r.v[0] === token);
+    if (x) t.sh.getRange(x.row, 2, 1, 2).setValues([[kid, nowStr()]]);
+    else if (kid) { if (t.list.length > 5000) return { ok: false, error: '한도' }; t.sh.getRange(t.sh.getLastRow() + 1, 1, 1, 3).setNumberFormat('@').setValues([[token, kid, nowStr()]]); }
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+/** 알림ID → 대상 아이 목록 (대상 지정 발송만) */
+function noticeTargets() { const m = {}; tabRows(TGT_TAB).list.forEach(r => { if (r.v[0]) m[r.v[0]] = { label: r.v[1], kids: String(r.v[2]).split(',').filter(Boolean) }; }); return m; }
 /** 발송 + 알림기록 저장 + 마지막 결과 보관 */
 function notify(target, subs, title, body, url, who) {
   let r;
@@ -449,7 +486,9 @@ function notify(target, subs, title, body, url, who) {
   try {
     const now = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
     const sh = privTab(NOTI_TAB);
-    sh.getRange(sh.getLastRow() + 1, 1, 1, 7).setNumberFormat('@').setValues([[now, target, clip(title, 60), clip(body, 200), url, who || '', clip(res, 300)]]);
+    const row = [now, target, clip(title, 60), clip(body, 200), url, who || '', clip(res, 300)];
+    sh.getRange(sh.getLastRow() + 1, 1, 1, 7).setNumberFormat('@').setValues([row]);
+    r.id = noticeId(row);
     if (subs.length) PropertiesService.getScriptProperties().setProperty('PUSH_LAST', JSON.stringify({ at: now, target: target, sent: r.sent, failed: r.failed, error: clip(r.error || '', 300) }));
   } catch (e) {}
   return r;
@@ -526,7 +565,7 @@ function report(req) {
       clip(String(req.session || ''), 20), clip(String(req.event || ''), 60), clip(String(req.memo || '').trim(), 200), sender, last4, '', '', TOKEN_RE.test(String(req.token || '')) ? String(req.token) : '']]);
   } finally { lock.releaseLock(); }
   cache.put(dk, '1', 120); cache.put(day, String(cnt + 1), 21600);
-  try {
+  if (autoOn('req_new')) try {
     const md = date.slice(5).replace('-', '/');
     notify('관리자', activeSubs('관리자'), '보호자 요청 · ' + kid + ' ' + type, md + (req.session ? ' ' + req.session : '') + (req.event ? ' · ' + req.event : '') + (req.memo ? ' · ' + clip(req.memo, 60) : '') + ' (' + sender + ')',
       'admin.html#requests', sender);
@@ -561,7 +600,7 @@ function setRequests(req, who) {
     sh.getRange(i + 2, 3).setValue(it.state); sh.getRange(i + 2, 12, 1, 2).setValues([[who, now]]);
     logs.push({ tab: '보호자요청', action: it.state, target: row[3] + ' · ' + row[5], detail: row[4] + (row[8] ? ' · ' + row[8] : '') });
     // 보낸 보호자에게 '감독님이 확인했습니다' 알림 (알림을 켠 기기만)
-    if ((it.state === '반영' || it.state === '확인') && before === '대기' && TOKEN_RE.test(row[13] || '')) {
+    if ((it.state === '반영' || it.state === '확인') && before === '대기' && TOKEN_RE.test(row[13] || '') && autoOn('req_done')) {
       const md = String(row[4]).slice(5).replace('-', '/');
       const r = notify('개인', [{ token: row[13], row: 0 }], '감독님이 확인했습니다', row[3] + ' ' + md + ' ' + row[5] + ' 요청이 ' + (it.state === '반영' ? '반영됐어요.' : '확인됐어요.'), './?notice=1', who);
       pushed += r.sent;
@@ -573,7 +612,11 @@ function setRequests(req, who) {
 
 /* ===================== 보호자 계정 (#업데이트 2차) ===================== */
 const ACCT_PUBLIC = ['signup', 'login', 'me', 'profileSave', 'ack', 'acctToken', 'logout'];
-const ACCT_ADMIN = ['accounts', 'acctSet', 'acctPhoto', 'joinCode', 'reads', 'remind', 'reqRemind'];
+const ACCT_ADMIN = ['accounts', 'acctSet', 'acctPhoto', 'joinCode', 'reads', 'remind', 'reqRemind', 'autoGet', 'autoSet'];
+/** 시스템 자동알림: 키 → 알림기록 제목으로 최근 발송 찾기. 끈 항목은 ScriptProperties AUTO_OFF에 보관 (req_remind는 시간 트리거로 켜고 끔) */
+const AUTO_KEYS = { req_new: /^보호자 요청 · /, req_done: /^감독님이 확인했습니다/, req_remind: /^확인 안 한 보호자 요청/, acct_wait: /^보호자 가입 승인 요청/, acct_ok: /^가입이 승인됐어요/ };
+function autoOff() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('AUTO_OFF') || '[]'); } catch (e) { return []; } }
+function autoOn(k) { return autoOff().indexOf(k) < 0; }
 const CONSENT_VER = 'v1';
 function hex(bytes) { return bytes.map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }
 function sha(s) { return hex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8)); }
@@ -686,7 +729,7 @@ function acctPublic(req) {
       saveProfile(id, kid, cleanProfile(req.profile));
       try { savePhoto(id, kid, req.photo); } catch (e) { /* 사진 실패해도 가입은 유지 */ }
       const token = newToken(a);
-      if (!auto) try { notify('관리자', activeSubs('관리자'), '보호자 가입 승인 요청 · ' + kid, parent + ' (끝 ' + last4 + ') · 관리자 콘솔에서 승인해 주세요', 'admin.html#accounts', parent); } catch (e) {}
+      if (!auto && autoOn('acct_wait')) try { notify('관리자', activeSubs('관리자'), '보호자 가입 승인 요청 · ' + kid, parent + ' (끝 ' + last4 + ') · 관리자 콘솔에서 승인해 주세요', 'admin.html#accounts', parent); } catch (e) {}
       return { ok: true, token: token, account: acctOut(a) };
     }
     if (act === 'login') {
@@ -704,7 +747,10 @@ function acctPublic(req) {
     if (act === 'logout') { const h = sha(req.token); a.sh.getRange(a.row, 8).setValue(String(a.v[7]).split(',').filter(x => x && x !== h).join(',')); return { ok: true }; }
     if (act === 'me') {
       const reads = tabRows(READ_TAB).list.filter(r => r.v[1] === a.v[0]).slice(-300).map(r => r.v[0]);
-      return { ok: true, account: acctOut(a), profile: profileOf(a.v[0]), photo: req.photo ? photoOf(a.v[0]) : undefined, reads: reads };
+      let mine = [];
+      if (a.v[2] === '승인') { const tg = noticeTargets(), ids = Object.keys(tg).filter(id => tg[id].kids.indexOf(a.v[3]) >= 0);
+        if (ids.length) mine = readNotices(400, false).filter(r => ids.indexOf(r[7]) >= 0).slice(0, 30).map(r => [r[0], r[2], r[3], r[4], r[7]]); }
+      return { ok: true, account: acctOut(a), profile: profileOf(a.v[0]), photo: req.photo ? photoOf(a.v[0]) : undefined, reads: reads, notices: mine };
     }
     if (act === 'profileSave') {
       saveProfile(a.v[0], a.v[3], cleanProfile(req.profile));
@@ -761,25 +807,44 @@ function acctAdmin(req, who) {
       t.sh.getRange(x.row, 7).setValue(''); t.sh.getRange(x.row, 10).setValue('');
     }
     writeLog(who, [{ tab: '보호자계정', action: st, target: x.v[3] + ' · ' + x.v[4], detail: '' }]);
-    if (st === '승인' && TOKEN_RE.test(x.v[9] || '')) try { notify('개인', [{ token: x.v[9], row: 0 }], '가입이 승인됐어요', x.v[3] + ' 보호자 계정을 이제 쓸 수 있어요.', './', who); } catch (e) {}
+    if (st === '승인' && TOKEN_RE.test(x.v[9] || '') && autoOn('acct_ok')) try { notify('개인', [{ token: x.v[9], row: 0 }], '가입이 승인됐어요', x.v[3] + ' 보호자 계정을 이제 쓸 수 있어요.', './', who); } catch (e) {}
     return { ok: true };
   }
   if (act === 'reads') {
     const accts = tabRows(ACCT_TAB).list.filter(r => r.v[2] === '승인').map(r => ({ id: r.v[0], kid: r.v[3], parent: r.v[4], push: !!r.v[9], joined: r.v[1] }));
     const reads = {}; tabRows(READ_TAB).list.forEach(r => { (reads[r.v[0]] = reads[r.v[0]] || {})[r.v[1]] = r.v[3]; });
-    const notices = readNotices(Number(req.limit) || 20, false).filter(r => r[1] === '보호자').map(r => ({ id: r[7], at: r[0], title: r[2], body: r[3], url: r[4], who: r[5] }));
+    const tg = noticeTargets();
+    const notices = readNotices(Number(req.limit) || 20, false).filter(r => r[1] === '보호자' || /^보호자:/.test(r[1])).map(r => ({ id: r[7], at: r[0], title: r[2], body: r[3], url: r[4], who: r[5], target: tg[r[7]] ? tg[r[7]].label : '', kids: tg[r[7]] ? tg[r[7]].kids : undefined }));
     return { ok: true, accounts: accts, reads: reads, notices: notices };
   }
   if (act === 'remind') {
-    const n = readNotices(400, false).find(r => r[7] === String(req.id || '') && r[1] === '보호자');
+    const n = readNotices(400, false).find(r => r[7] === String(req.id || '') && (r[1] === '보호자' || /^보호자:/.test(r[1])));
     if (!n) return { ok: false, error: '알림을 찾지 못했습니다' };
     const read = new Set(tabRows(READ_TAB).list.filter(r => r.v[0] === n[7]).map(r => r.v[1]));
-    const subs = tabRows(ACCT_TAB).list.filter(r => r.v[2] === '승인' && !read.has(r.v[0]) && TOKEN_RE.test(r.v[9] || '')).map(r => ({ token: r.v[9], row: 0 }));
+    const tg = noticeTargets()[n[7]];
+    const subs = tabRows(ACCT_TAB).list.filter(r => r.v[2] === '승인' && !read.has(r.v[0]) && (!tg || tg.kids.indexOf(r.v[3]) >= 0) && TOKEN_RE.test(r.v[9] || '')).map(r => ({ token: r.v[9], row: 0 }));
     const uniq = []; subs.forEach(s => { if (!uniq.some(u => u.token === s.token)) uniq.push(s); });
     if (!uniq.length) return { ok: false, error: '알림을 켠 미확인 보호자가 없습니다' };
     const r = notify('리마인드', uniq, clip('[다시 알림] ' + n[2].replace(/^\[다시 알림\]\s*/, ''), 60), n[3], n[4] || './', who);
     writeLog(who, [{ tab: '알림', action: '리마인드', target: n[2], detail: r.sent + '대 발송' }]);
     return { ok: true, sent: r.sent, failed: r.failed };
+  }
+  if (act === 'autoGet') {
+    const since = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), ns = readNotices(400, false), off = autoOff(), items = {};
+    Object.keys(AUTO_KEYS).forEach(k => {
+      const hit = ns.filter(r => AUTO_KEYS[k].test(r[2]));
+      items[k] = { on: k === 'req_remind' ? !!P.getProperty('REQ_REMIND') : off.indexOf(k) < 0, n30: hit.filter(r => r[0] >= since).length, last: hit[0] ? hit[0][0] : '' };
+    });
+    return { ok: true, items: items, admins: activeSubs('관리자').length };
+  }
+  if (act === 'autoSet') {
+    const k = String(req.item || ''), on = !!req.on;
+    if (!AUTO_KEYS[k]) return { ok: false, error: '알 수 없는 항목' };
+    if (k === 'req_remind') return acctAdmin({ action: 'reqRemind', on: on }, who);
+    let off = autoOff().filter(x => x !== k); if (!on) off.push(k);
+    P.setProperty('AUTO_OFF', JSON.stringify(off));
+    writeLog(who, [{ tab: '자동알림', action: on ? '켜기' : '끄기', target: k, detail: '' }]);
+    return { ok: true, on: on };
   }
   if (act === 'reqRemind') {
     ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'remindRequests').forEach(t => ScriptApp.deleteTrigger(t));
