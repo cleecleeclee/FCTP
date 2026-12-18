@@ -23,7 +23,8 @@
  * 보호자 요청: 보호자 앱의 [감독님께 알리기](결석·지각·개인픽업·참여·불참)는 비공개 시트 '보호자요청' 탭에 쌓이고,
  *   관리자 콘솔에서 '요청 알림 받기'를 켠 관리자 기기로 푸시가 갑니다. 시간표 반영은 관리자가 확인 후 콘솔에서 합니다.
  *
- * 보호자 계정(#업데이트 2차): 가입코드 + 아이 이름 + 휴대폰 끝 4자리 + PIN 4자리로 가입·로그인.
+ * 보호자 계정(#업데이트 2차): 아이 이름 + 관계 + 휴대폰 끝 4자리 + PIN 4자리로 가입, 아이 이름 + PIN으로 로그인.
+ *   PIN을 아이 기준 5번 틀리면 10분, 하루 20번 틀리면 6시간 잠깁니다 (가입 중 PIN 겹침도 같이 셈).
  *   비공개 시트에 '보호자계정'·'가입정보'·'프로필사진'·'알림확인' 탭이 자동으로 생깁니다 (기존 탭 제목 행은 그대로).
  *   사진은 휴대폰에서 작게 줄여 '프로필사진' 탭 칸에 저장 → 시트 소유권만 넘기면 함께 이관됩니다.
  *   보호자 요청 재알림: 관리자 콘솔 [보호자 요청]에서 켜면 15분마다 확인 안 된 요청을 관리자에게 다시 알립니다.
@@ -43,7 +44,7 @@ const PRIV_HEADERS = {
   '보호자요청': ['번호', '접수 시각', '상태', '아이', '날짜', '유형', '회차', '일정', '메모', '보낸 사람', '연락처 끝4', '처리자', '처리 시각', '알림토큰'],
   '알림기록': ['시각', '대상', '제목', '내용', '링크', '보낸 사람', '결과'],
   '보호자계정': ['계정ID', '가입 시각', '상태', '아이', '보호자', '휴대폰 끝4', 'PIN', '토큰', '마지막 로그인', '알림토큰', '동의', '승인자', '승인 시각'],
-  '가입정보': ['계정ID', '아이', '생년월일', '학년', '연락처', '주소', '유니폼 사이즈', '키', '몸무게', '희망 수업', '수정 시각', '반영'],
+  '가입정보': ['계정ID', '아이', '생년월일', '학년', '연락처', '주소', '유니폼 사이즈', '키', '몸무게', '희망 수업', '수정 시각', '반영', '나이'],
   '프로필사진': ['계정ID', '아이', '사진', '등록 시각'],
   '알림확인': ['알림ID', '계정ID', '아이', '확인 시각']
 };
@@ -604,11 +605,22 @@ function phoneMatches(kid, last4) {
 }
 function cleanProfile(p) {
   p = p || {}; const c = (k, n) => clip(String(p[k] || '').trim(), n);
-  return { birth: c('birth', 10), grade: c('grade', 10), phone: c('phone', 20), addr: c('addr', 120), size: c('size', 10), height: c('height', 6), weight: c('weight', 6), wish: c('wish', 120) };
+  const REL = ['부', '모', '조부', '조모', '기타'];
+  // 보호자 연락처 여러 개: [{rel,name,phone}] → '모 · 김가상 · 010-0000-0000 / 부 · …' (회원정보 '보호자 목록'과 같은 형식)
+  let phone = c('phone', 20);
+  if (Array.isArray(p.contacts)) {
+    phone = p.contacts.slice(0, 6).map(x => {
+      x = x || {}; const rel = REL.indexOf(String(x.rel)) >= 0 ? String(x.rel) : '기타';
+      const nm = clip(String(x.name || '').replace(/[·\/]/g, ' ').trim(), 20), ph = clip(String(x.phone || '').replace(/[^\d\-]/g, ''), 20);
+      return ph ? [rel, nm || '-', ph].join(' · ') : '';
+    }).filter(Boolean).join(' / ');
+  }
+  const age = /^\d{1,2}$/.test(String(p.age || '').trim()) ? String(p.age).trim() : '';
+  return { birth: c('birth', 10), grade: c('grade', 10), phone: phone, addr: c('addr', 120), size: c('size', 10), height: c('height', 6), weight: c('weight', 6), wish: c('wish', 120), age: age };
 }
 function saveProfile(id, kid, p) {
   const t = tabRows(PROF_TAB), x = t.list.find(r => r.v[0] === id);
-  const row = [id, kid, p.birth, p.grade, p.phone, p.addr, p.size, p.height, p.weight, p.wish, nowStr(), '대기'];
+  const row = [id, kid, p.birth, p.grade, p.phone, p.addr, p.size, p.height, p.weight, p.wish, nowStr(), '대기', p.age];
   const at = x ? x.row : t.sh.getLastRow() + 1;
   t.sh.getRange(at, 1, 1, row.length).setNumberFormat('@').setValues([row]);
 }
@@ -622,7 +634,9 @@ function savePhoto(id, kid, data) {
 }
 function profileOf(id) {
   const x = tabRows(PROF_TAB).list.find(r => r.v[0] === id); if (!x) return null;
-  const v = x.v; return { birth: v[2], grade: v[3], phone: v[4], addr: v[5], size: v[6], height: v[7], weight: v[8], wish: v[9], at: v[10], applied: v[11] };
+  const v = x.v;
+  const contacts = String(v[4] || '').split(' / ').map(t => t.split(' · ')).filter(t => t.length === 3).map(t => ({ rel: t[0], name: t[1] === '-' ? '' : t[1], phone: t[2] }));
+  return { birth: v[2], grade: v[3], phone: v[4], contacts: contacts, addr: v[5], size: v[6], height: v[7], weight: v[8], wish: v[9], at: v[10], applied: v[11], age: v[12] || '' };
 }
 function photoOf(id) { const x = tabRows(PHOTO_TAB).list.find(r => r.v[0] === id); return x ? x.v[2] : ''; }
 function newToken(a) {
@@ -631,26 +645,39 @@ function newToken(a) {
   a.sh.getRange(a.row, 8, 1, 2).setValues([[list.join(','), nowStr()]]);
   return tk;
 }
+function pinKey(kid) { return 'lg_' + Utilities.base64EncodeWebSafe(kid); }
+function pinOk(r, pin) { const pv = String(r.v[6]).split(':'); return pv.length === 2 && sha(pv[0] + pin) === pv[1]; }
+/** 아이 기준 PIN 실패: 5번 → 10분, 하루 20번 → 6시간 */
+function pinFail(cache, kid) {
+  const k = pinKey(kid), n = Number(cache.get(k) || 0) + 1, d = Number(cache.get(k + 'd') || 0) + 1;
+  cache.put(k, String(n), 600); cache.put(k + 'd', String(d), 21600); return n;
+}
+function pinLock(cache, kid) {
+  const k = pinKey(kid);
+  if (Number(cache.get(k + 'd') || 0) >= 20) return 'PIN을 너무 많이 틀려 몇 시간 동안 로그인할 수 없습니다. 감독님께 문의해 주세요';
+  if (Number(cache.get(k) || 0) >= 5) return 'PIN을 여러 번 틀려 10분 동안 로그인할 수 없습니다';
+  return '';
+}
 function acctPublic(req) {
   const act = req.action, cache = CacheService.getScriptCache();
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(8000)) return { ok: false, error: '잠시 후 다시 시도해 주세요' };
   try {
     if (act === 'signup') {
-      const code = PropertiesService.getScriptProperties().getProperty('JOIN_CODE');
-      if (!code) return { ok: false, error: '가입이 아직 열리지 않았습니다. 감독님께 문의해 주세요.' };
-      const tries = Number(cache.get('sg_fail') || 0); if (tries > 30) return { ok: false, error: '잠시 후 다시 시도해 주세요' };
-      if (String(req.code || '').trim().toUpperCase() !== code.toUpperCase()) { cache.put('sg_fail', String(tries + 1), 900); Utilities.sleep(800); return { ok: false, error: '가입코드가 맞지 않습니다. 단톡방 공지를 확인해 주세요.' }; }
       const kid = String(req.kid || '').trim(), parent = clip(String(req.parent || '').trim(), 20), last4 = String(req.last4 || ''), pin = String(req.pin || '');
+      const many = Number(cache.get('sg_n') || 0); if (many > 60) return { ok: false, error: '가입이 몰리고 있어요. 잠시 후 다시 시도해 주세요' };
       const ss = SpreadsheetApp.getActiveSpreadsheet();
       if (rowObjs(readTab(ss, '명단')).map(o => o['이름']).indexOf(kid) < 0) return { ok: false, error: '명단에 없는 이름입니다. 이름을 확인하거나 감독님께 문의해 주세요.' };
-      if (!parent) return { ok: false, error: '보호자(예: 어머니)를 입력해 주세요' };
+      if (!parent) return { ok: false, error: '관계(부·모 등)를 골라 주세요' };
       if (!/^\d{4}$/.test(last4)) return { ok: false, error: '휴대폰 끝 4자리를 입력해 주세요' };
       if (!/^\d{4}$/.test(pin)) return { ok: false, error: 'PIN은 숫자 4자리입니다' };
       if (req.consent !== true) return { ok: false, error: '개인정보 수집·이용에 동의해야 가입할 수 있습니다' };
-      const t = tabRows(ACCT_TAB);
-      if (t.list.some(x => x.v[3] === kid && x.v[5] === last4 && x.v[2] !== '삭제')) return { ok: false, error: '이미 가입된 보호자입니다. 로그인해 주세요.' };
+      const lk = pinLock(cache, kid); if (lk) return { ok: false, error: lk };
+      const t = tabRows(ACCT_TAB), mine = t.list.filter(x => x.v[3] === kid && x.v[2] !== '삭제');
+      if (mine.some(x => x.v[5] === last4)) return { ok: false, error: '이미 가입된 보호자입니다. 로그인해 주세요.' };
+      if (mine.some(x => pinOk(x, pin))) { pinFail(cache, kid); return { ok: false, error: '같은 아이의 다른 보호자가 쓰는 PIN이에요. 다른 PIN을 정해 주세요.' }; }
       if (t.list.length > 2000) return { ok: false, error: '가입 한도' };
+      cache.put('sg_n', String(many + 1), 600);
       const id = 'A' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10);
       const salt = Utilities.getUuid().slice(0, 8), auto = phoneMatches(kid, last4);
       const row = [id, nowStr(), auto ? '승인' : '대기', kid, parent, last4, salt + ':' + sha(salt + pin), '', '', '', CONSENT_VER + ' ' + nowStr(), auto ? '자동(연락처 일치)' : '', auto ? nowStr() : ''];
@@ -664,13 +691,11 @@ function acctPublic(req) {
     }
     if (act === 'login') {
       const kid = String(req.kid || '').trim(), last4 = String(req.last4 || ''), pin = String(req.pin || '');
-      const fk = 'lg_' + Utilities.base64EncodeWebSafe(kid + last4), fails = Number(cache.get(fk) || 0);
-      if (fails >= 5) return { ok: false, error: 'PIN을 여러 번 틀려 10분 동안 로그인할 수 없습니다' };
-      const t = tabRows(ACCT_TAB), x = t.list.find(r => r.v[3] === kid && r.v[5] === last4 && r.v[2] !== '삭제');
-      const pv = x ? String(x.v[6]).split(':') : null;
-      if (!x || sha(pv[0] + pin) !== pv[1]) { cache.put(fk, String(fails + 1), 600); Utilities.sleep(800); return { ok: false, error: '이름·휴대폰 끝 4자리·PIN이 맞지 않습니다' + (fails >= 2 ? ' (' + (4 - fails) + '번 남음)' : '') }; }
+      const lk = pinLock(cache, kid); if (lk) return { ok: false, error: lk };
+      const t = tabRows(ACCT_TAB), x = t.list.find(r => r.v[3] === kid && r.v[2] !== '삭제' && (!last4 || r.v[5] === last4) && pinOk(r, pin));
+      if (!x) { const n = pinFail(cache, kid); Utilities.sleep(800); return { ok: false, error: '아이 이름 또는 PIN이 맞지 않습니다' + (n >= 3 && n < 5 ? ' (' + (5 - n) + '번 남음)' : '') }; }
       if (x.v[2] === '중지') return { ok: false, error: '사용이 중지된 계정입니다. 감독님께 문의해 주세요.' };
-      cache.remove(fk);
+      cache.remove(pinKey(kid));
       const a = { row: x.row, v: x.v, sh: t.sh };
       return { ok: true, token: newToken(a), account: acctOut(a) };
     }
