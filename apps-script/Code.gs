@@ -27,7 +27,8 @@
  *   PIN을 아이 기준 5번 틀리면 10분, 하루 20번 틀리면 6시간 잠깁니다 (가입 중 PIN 겹침도 같이 셈).
  *   비공개 시트에 '보호자계정'·'가입정보'·'프로필사진'·'알림확인' 탭이 자동으로 생깁니다 (기존 탭 제목 행은 그대로).
  *   사진은 휴대폰에서 작게 줄여 '프로필사진' 탭 칸에 저장 → 시트 소유권만 넘기면 함께 이관됩니다.
- * 시스템 자동알림: 관리자 콘솔 [시스템 자동알림]에서 항목별로 켜고 끕니다 (요청 접수·처리 완료·재알림·가입 승인 요청·가입 승인).
+ * 시스템 자동알림: 관리자 콘솔 [시스템 자동알림]에서 항목별로 켜고 끕니다 (요청 접수·처리 완료·재알림·가입 승인 요청·가입 승인·픽업 10분 전).
+ *   픽업 10분 전: 켜면 5분마다 그날 탑승(명단+노선+변경)을 계산해 탑승 10분 전 보호자에게 알림 (회원 로그인 또는 앱에서 아이를 고른 기기).
  * 대상 지정 발송: 관리자 콘솔 [알림 발송 → 발송 대상]에서 반·수업 요일·시간으로 고르면 그 아이들의 보호자에게만 보냅니다.
  *   받는 기기 = 회원 로그인한 보호자의 알림 기기 + 앱에서 그 아이를 고르고 알림을 켠 기기('구독아이' 탭).
  *   보호자 요청 재알림: 관리자 콘솔 [보호자 요청]에서 켜면 15분마다 확인 안 된 요청을 관리자에게 다시 알립니다.
@@ -51,10 +52,12 @@ const PRIV_HEADERS = {
   '프로필사진': ['계정ID', '아이', '사진', '등록 시각'],
   '알림확인': ['알림ID', '계정ID', '아이', '확인 시각'],
   '구독아이': ['토큰', '아이', '갱신 시각'],
-  '알림대상': ['알림ID', '대상', '아이 목록', '시각']
+  '알림대상': ['알림ID', '대상', '아이 목록', '시각'],
+  '공지사항': ['번호', '작성 시각', '제목', '내용', '고정', '게시 시작', '게시 종료', '작성자', '상태', '수정 시각']
 };
 const ACCT_TAB = '보호자계정', PROF_TAB = '가입정보', PHOTO_TAB = '프로필사진', READ_TAB = '알림확인';
-const NOTI_TAB = '알림기록', SUBKID_TAB = '구독아이', TGT_TAB = '알림대상';
+const NOTI_TAB = '알림기록', SUBKID_TAB = '구독아이', TGT_TAB = '알림대상', BOARD_TAB = '공지사항';
+const BOARD_ADMIN = ['boardList', 'boardSave', 'boardDel'];
 const TOKEN_RE = /^[A-Za-z0-9_:\-]{20,4096}$/;
 const REQ_TYPES = ['결석', '지각', '개인픽업', '참여', '불참'];
 /** 행을 구분하는 열 (변경 기록의 '대상') */
@@ -157,6 +160,7 @@ function setAdminKey() {
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'config') return out({ ok: true, push: pushPublicConfig() });
   if (e && e.parameter && e.parameter.action === 'notices') return out({ ok: true, notices: readNotices(40, true) });
+  if (e && e.parameter && e.parameter.action === 'board') { try { return out({ ok: true, posts: boardPosts(false) }); } catch (x) { return out({ ok: false, error: String(x.message || x) }); } }
   return out({ ok: true, service: 'fctp-admin' });
 }
 
@@ -190,6 +194,7 @@ function doPost(e) {
     if (req.action === 'notices') return out({ ok: true, notices: readNotices(Number(req.limit) || 100, false) });
     if (req.action === 'pushTest') return out(pushTest(req, who));
     if (ACCT_ADMIN.indexOf(req.action) >= 0) return out(acctAdmin(req, who));
+    if (BOARD_ADMIN.indexOf(req.action) >= 0) return out(boardAdmin(req, who));
 
     if (req.action === 'save') {
       const changes = req.changes || [];
@@ -614,7 +619,7 @@ function setRequests(req, who) {
 const ACCT_PUBLIC = ['signup', 'login', 'me', 'profileSave', 'ack', 'acctToken', 'logout'];
 const ACCT_ADMIN = ['accounts', 'acctSet', 'acctPhoto', 'joinCode', 'reads', 'remind', 'reqRemind', 'autoGet', 'autoSet'];
 /** 시스템 자동알림: 키 → 알림기록 제목으로 최근 발송 찾기. 끈 항목은 ScriptProperties AUTO_OFF에 보관 (req_remind는 시간 트리거로 켜고 끔) */
-const AUTO_KEYS = { req_new: /^보호자 요청 · /, req_done: /^감독님이 확인했습니다/, req_remind: /^확인 안 한 보호자 요청/, acct_wait: /^보호자 가입 승인 요청/, acct_ok: /^가입이 승인됐어요/ };
+const AUTO_KEYS = { req_new: /^보호자 요청 · /, req_done: /^감독님이 확인했습니다/, req_remind: /^확인 안 한 보호자 요청/, acct_wait: /^보호자 가입 승인 요청/, acct_ok: /^가입이 승인됐어요/, pick_soon: /^\[픽업 10분 전\]/ };
 function autoOff() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('AUTO_OFF') || '[]'); } catch (e) { return []; } }
 function autoOn(k) { return autoOff().indexOf(k) < 0; }
 const CONSENT_VER = 'v1';
@@ -833,7 +838,7 @@ function acctAdmin(req, who) {
     const since = Utilities.formatDate(new Date(Date.now() - 30 * 864e5), 'Asia/Seoul', 'yyyy-MM-dd HH:mm'), ns = readNotices(400, false), off = autoOff(), items = {};
     Object.keys(AUTO_KEYS).forEach(k => {
       const hit = ns.filter(r => AUTO_KEYS[k].test(r[2]));
-      items[k] = { on: k === 'req_remind' ? !!P.getProperty('REQ_REMIND') : off.indexOf(k) < 0, n30: hit.filter(r => r[0] >= since).length, last: hit[0] ? hit[0][0] : '' };
+      items[k] = { on: k === 'req_remind' ? !!P.getProperty('REQ_REMIND') : k === 'pick_soon' ? !!P.getProperty('PICK_SOON') : off.indexOf(k) < 0, n30: hit.filter(r => r[0] >= since).length, last: hit[0] ? hit[0][0] : '' };
     });
     return { ok: true, items: items, admins: activeSubs('관리자').length };
   }
@@ -841,6 +846,12 @@ function acctAdmin(req, who) {
     const k = String(req.item || ''), on = !!req.on;
     if (!AUTO_KEYS[k]) return { ok: false, error: '알 수 없는 항목' };
     if (k === 'req_remind') return acctAdmin({ action: 'reqRemind', on: on }, who);
+    if (k === 'pick_soon') {
+      ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'remindPickups').forEach(t => ScriptApp.deleteTrigger(t));
+      if (on) { ScriptApp.newTrigger('remindPickups').timeBased().everyMinutes(5).create(); P.setProperty('PICK_SOON', '10'); } else P.deleteProperty('PICK_SOON');
+      writeLog(who, [{ tab: '자동알림', action: on ? '켜기' : '끄기', target: k, detail: '' }]);
+      return { ok: true, on: on };
+    }
     let off = autoOff().filter(x => x !== k); if (!on) off.push(k);
     P.setProperty('AUTO_OFF', JSON.stringify(off));
     writeLog(who, [{ tab: '자동알림', action: on ? '켜기' : '끄기', target: k, detail: '' }]);
@@ -854,6 +865,136 @@ function acctAdmin(req, who) {
     return { ok: true, on: !!req.on };
   }
   return { ok: false, error: '알 수 없는 요청' };
+}
+/* ===================== 공지사항 게시판 =====================
+ * 비공개 시트 '공지사항' 탭. 보호자 앱은 GET ?action=board 로 게시 중인 글만 받습니다. */
+function boardPosts(all) {
+  const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  return tabRows(BOARD_TAB).list.filter(r => r.v[0] && r.v[8] !== '삭제').map(r => {
+    const v = r.v, live = v[8] === '게시' && (!v[5] || v[5] <= today) && (!v[6] || today <= v[6]);
+    return { id: v[0], at: v[1], title: v[2], body: v[3], pin: v[4] === 'Y', start: v[5], end: v[6], who: all ? v[7] : undefined, state: v[8], edited: v[9], live: live };
+  }).filter(p => all || p.live).sort((a, b) => (b.pin - a.pin) || (a.at < b.at ? 1 : a.at > b.at ? -1 : +b.id - +a.id)).slice(0, all ? 300 : 50);
+}
+function boardAdmin(req, who) {
+  const act = req.action;
+  if (act === 'boardList') return { ok: true, posts: boardPosts(true) };
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(8000)) return { ok: false, error: '잠시 후 다시 시도해 주세요' };
+  try {
+    const t = tabRows(BOARD_TAB), id = String(req.id || ''), x = id ? t.list.find(r => r.v[0] === id) : null;
+    if (id && !x) return { ok: false, error: '글을 찾을 수 없습니다' };
+    if (act === 'boardDel') {
+      t.sh.getRange(x.row, 9, 1, 2).setValues([['삭제', nowStr()]]);
+      writeLog(who, [{ tab: '공지사항', action: '삭제', target: x.v[2], detail: '' }]);
+      return { ok: true };
+    }
+    const title = clip(String(req.title || '').trim(), 80), body = clip(String(req.body || '').trim(), 3000);
+    const D = /^\d{4}-\d{2}-\d{2}$/, start = String(req.start || ''), end = String(req.end || '');
+    if (!title) return { ok: false, error: '제목을 입력하세요' };
+    if (!body) return { ok: false, error: '내용을 입력하세요' };
+    if ((start && !D.test(start)) || (end && !D.test(end))) return { ok: false, error: '게시 기간 형식이 맞지 않습니다' };
+    if (start && end && end < start) return { ok: false, error: '게시 종료일이 시작일보다 빠릅니다' };
+    const state = req.hidden ? '숨김' : '게시', pin = req.pin ? 'Y' : '';
+    let no = id;
+    if (x) t.sh.getRange(x.row, 3, 1, 8).setNumberFormat('@').setValues([[title, body, pin, start, end, x.v[7], state, nowStr()]]);
+    else {
+      no = String(t.list.reduce((m, r) => Math.max(m, +r.v[0] || 0), 0) + 1);
+      t.sh.getRange(t.sh.getLastRow() + 1, 1, 1, 10).setNumberFormat('@').setValues([[no, nowStr(), title, body, pin, start, end, who, state, '']]);
+    }
+    writeLog(who, [{ tab: '공지사항', action: x ? '수정' : '작성', target: title, detail: clip((pin ? '[고정] ' : '') + (state === '숨김' ? '[숨김] ' : '') + (start || end ? start + '~' + end + ' ' : '') + body, 300) }]);
+    let push = null;
+    if (req.push && state === '게시') {
+      push = sendPush({ title: '[공지] ' + title, body: clip(body.replace(/\s+/g, ' '), 120), url: './?view=board&id=' + no }, who);
+    }
+    return { ok: true, id: no, push: push };
+  } finally { lock.releaseLock(); }
+}
+
+/* ===================== 픽업 10분 전 알림 =====================
+ * 보호자 앱의 computeDay(기본 시간표 + 변경 탭)와 같은 규칙으로 그날 버스 탑승을 계산합니다. */
+const RIDE_TYPES = ['결석', '개인픽업', '장소변경', '시간변경', '추가탑승', '휴강', '경기'];
+function rideTime(s) {
+  if (!s) return null; const m = String(s).match(/(\d{1,2})\s*[:시]\s*(\d{2})?/); if (!m) return null;
+  let h = +m[1]; const mi = +(m[2] || 0);
+  if (/오전|AM/i.test(s)) { if (h === 12) h = 0; } else if (h < 9) h += 12;
+  return h * 60 + mi;
+}
+/** '2026-12-09' 등 → 20261209 (연도 없는 12/9는 올해) */
+function rideDay(s, year) {
+  if (!s) return null; s = String(s).trim(); let m, y, mo, d;
+  if ((m = s.match(/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) { mo = +m[1]; d = +m[2]; y = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})\s*[/.월]\s*(\d{1,2})/))) { y = year; mo = +m[1]; d = +m[2]; }
+  else return null;
+  const dt = new Date(y, mo - 1, d); if (isNaN(dt)) return null;
+  return dt.getFullYear() * 10000 + (dt.getMonth() + 1) * 100 + dt.getDate();
+}
+/** dk=20261218, wd='금' → [{name, session, time(분), place}] (그날 버스 탑승만) */
+function ridesOn(dk, wd) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), year = Math.floor(dk / 10000);
+  const route = rowObjs(readTab(ss, '노선')).filter(r => r['요일'] && r['정류장']).map(r => ({ day: r['요일'], session: r['회차'] || '픽업', time: rideTime(r['시간']), place: r['정류장'] }));
+  const find = (day, place, session) => route.filter(x => x.day === day && x.place === place && (!session || x.session === session));
+  const isRide = e => e.kind === 'bus' || e.kind === 'tent';
+  let E = [];
+  rowObjs(readTab(ss, '명단')).forEach(r => {
+    const name = r['이름']; if (!name) return;
+    if (/휴원|퇴원|중단/.test((r['상태'] || '재원').trim())) return;
+    const from = rideDay(r['등록일'], year); if (from && from > dk) return;
+    String(r[wd] || '').trim().split(/\s*[\/,]\s*/).filter(Boolean).forEach(tok => {
+      let v = tok.trim(), tent = false;
+      if (/[?？]$/.test(v)) { tent = true; v = v.replace(/[?？]$/, '').trim(); }
+      if (/^개인/.test(v)) { E.push({ name: name, kind: 'self', session: (v.split('@')[1] || '').trim() || undefined }); return; }
+      if (/^저녁운동/.test(v)) { E.push({ name: name, kind: 'evening' }); return; }
+      const pp = v.split('@').map(x => x && x.trim()), c = find(wd, pp[0], pp[1]);
+      if (c.length) E.push({ name: name, kind: tent ? 'tent' : 'bus', session: c[0].session, time: c[0].time, place: pp[0] });
+    });
+  });
+  let cancelled = false;
+  rowObjs(readTab(ss, '변경')).forEach(r => {
+    if (cancelled) return;
+    const type = String(r['유형'] || '').replace(/\s/g, ''); if (!type && !r['시작일']) return;
+    const st = rideDay(r['시작일'], year), en = r['종료일'] ? rideDay(r['종료일'], year) : st;
+    if (!st || !en || en < st || RIDE_TYPES.indexOf(type) < 0) return;
+    const c = { name: r['이름'] || '', type: type, session: r['회차'] || '', place: r['정류장'] || '', time: rideTime(r['시간']) };
+    if (['휴강', '경기'].indexOf(type) < 0) { if (!c.name) return; if ((type === '장소변경' || type === '추가탑승') && !c.place) return; if (type === '시간변경' && c.time == null) return; }
+    if (!(st <= dk && dk <= en)) return;
+    const sm = e => !c.session || e.session === c.session;
+    if (type === '휴강') { if (c.session) E = E.filter(e => !isRide(e) || e.session !== c.session); else cancelled = true; return; }
+    if (type === '경기') return;
+    if (type === '결석') { E = E.filter(e => !(e.name === c.name && (!isRide(e) || sm(e)))); return; }
+    if (type === '개인픽업') { E = E.filter(e => !(e.name === c.name && isRide(e) && sm(e))); if (!E.some(e => e.name === c.name && e.kind === 'self')) E.push({ name: c.name, kind: 'self' }); return; }
+    if (type === '장소변경' || type === '시간변경') {
+      E.filter(e => e.name === c.name && sm(e) && isRide(e)).forEach(e => {
+        if (c.place) { e.place = c.place; if (c.time == null) { const f = find(wd, c.place, e.session)[0] || find(wd, c.place)[0]; if (f) { e.time = f.time; e.session = f.session; } } }
+        if (c.time != null) e.time = c.time;
+      });
+      return;
+    }
+    if (type === '추가탑승') {
+      const f = find(wd, c.place, c.session)[0], session = c.session || (f ? f.session : '추가 픽업');
+      if (c.time == null && !f) return;
+      E = E.filter(e => !(e.name === c.name && e.kind === 'self'));
+      E.push({ name: c.name, kind: 'bus', session: session, time: c.time != null ? c.time : f.time, place: c.place });
+    }
+  });
+  if (cancelled) return [];
+  return E.filter(e => isRide(e) && e.time != null).map(e => ({ name: e.name, session: e.session, time: e.time, place: e.place }));
+}
+/** 시간 트리거(5분마다): 탑승 10분 전(4~11분 남음)인 아이의 보호자에게 한 번 알림 */
+function remindPickups() {
+  const P = PropertiesService.getScriptProperties(); if (!P.getProperty('PICK_SOON')) return;
+  const k = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd HH mm').split(' '), dk = +k[0];
+  const wd = ['일', '월', '화', '수', '목', '금', '토'][new Date(Math.floor(dk / 10000), Math.floor(dk / 100) % 100 - 1, dk % 100).getDay()];
+  const nm = +k[1] * 60 + +k[2];
+  const due = ridesOn(dk, wd).filter(x => x.time - nm >= 4 && x.time - nm <= 11);
+  if (!due.length) return;
+  const cache = CacheService.getScriptCache(), active = activeSubs('보호자');
+  due.forEach(x => {
+    const ck = 'pk_' + Utilities.base64EncodeWebSafe(dk + '|' + x.name + '|' + x.session + '|' + x.time);
+    if (cache.get(ck)) return; cache.put(ck, '1', 21600);
+    const subs = targetSubs([x.name], active); if (!subs.length) return;
+    const hm = ('0' + Math.floor(x.time / 60)).slice(-2) + ':' + ('0' + x.time % 60).slice(-2);
+    try { notify('개인', subs, '[픽업 10분 전] ' + x.name + ' ' + hm, x.place + ' · ' + x.session + ' · 늦으면 [감독님께 알리기]로 알려 주세요', './', '자동 알림'); } catch (e) {}
+  });
 }
 /** 시간 트리거(15분마다): 30분 넘게 '대기'인 보호자 요청을 관리자에게 한 번 더 알림 (요청마다 1회) */
 function remindRequests() {
