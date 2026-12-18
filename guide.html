@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>태풍축구클럽 픽업 노선 · 사용 가이드</title>
+<title>태풍FC 관리자 가이드 · 태풍콘솔</title>
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
@@ -156,186 +156,166 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <main id="main" tabindex="-1">
 <header>
-  <div class="brand"><div class="logo-mark">태풍</div><span>태풍축구클럽 선수반 픽업</span></div>
+  <div class="brand"><div class="logo-mark">태풍</div><span>태풍축구클럽 · 태풍콘솔</span></div>
   <div class="hrow">
     <div>
-      <h1>픽업 노선 사용 가이드</h1>
-      <p>관리자는 <b>빠른 입력으로 고치고, 저장하고, 공지</b>. 보호자는 <b>이름 검색 후 달력에서 날짜 선택</b>.</p>
+      <h1>관리자 가이드</h1>
+      <p>관리자는 <b>태풍콘솔(admin.html)에서 고치면 자동 저장</b>, 보호자는 <b>앱에서 확인·알리기</b>. 급한 소식은 <b>알림</b>, 다시 볼 안내는 <b>공지사항</b>.</p>
     </div>
-    <div class="actions no-print"><a class="btn" href="guide.html" download="태풍축구클럽_픽업노선_사용가이드.html">다운로드</a>
+    <div class="actions no-print"><a class="btn" href="guide.html" download="태풍FC_관리자가이드.html">다운로드</a>
     <button class="btn primary" onclick="print()">인쇄 / PDF</button></div>
   </div>
 </header>
 
 <div class="tabs no-print" role="tablist" aria-label="가이드 구분">
   <button role="tab" id="tab-overview" aria-controls="p-overview" aria-selected="true">한눈에 보기</button>
-  <button role="tab" id="tab-admin" aria-controls="p-admin" aria-selected="false" tabindex="-1">관리자 상세</button>
-  <button role="tab" id="tab-parents" aria-controls="p-parents" aria-selected="false" tabindex="-1">보호자</button>
+  <button role="tab" id="tab-admin" aria-controls="p-admin" aria-selected="false" tabindex="-1">메뉴별 상세</button>
+  <button role="tab" id="tab-parents" aria-controls="p-parents" aria-selected="false" tabindex="-1">보호자 앱</button>
   <button role="tab" id="tab-ops" aria-controls="p-ops" aria-selected="false" tabindex="-1">운영·문제해결</button>
 </div>
 
 <div class="panel" role="tabpanel" id="p-overview" aria-labelledby="tab-overview">
-
-<section id="diagram">
-  <h2>전체 흐름</h2>
-  <p class="lead">관리자가 고치고 저장하면, 보호자는 같은 링크에서 새로고침만 하면 됩니다. 공지문만 사람이 확인하고 올립니다.</p>
-  <div class="legend" aria-hidden="true"><span><i class="lg-admin"></i>관리자 작업</span><span><i class="lg-sys"></i>자동 처리</span><span><i class="lg-parent"></i>보호자에게 보임</span><span><i class="lg-dec"></i>확인 지점</span></div>
-  <div class="diagram-wrap" tabindex="0" role="region" aria-label="워크플로 도식, 아래 요약표와 같은 내용">
-  <svg class="diagram" viewBox="0 0 1060 430" role="img" aria-labelledby="dgT dgD">
-    <title id="dgT">픽업 노선 운영 워크플로</title>
-    <desc id="dgD">1 관리자 로그인, 2 빠른 입력 버튼이나 탭에서 수정, 3 내 화면 미리보기, 4 시트에 저장, 5 구글시트 기록, 6 입력 검사 오류 0건인지 확인, 아니면 2로 돌아감, 7 공지문 복사와 사실 확인, 8 보호자 화면 자동 갱신, 9 단톡방 공지 받음, 10 이름 검색 후 달력에서 날짜를 눌러 그날 장소, 시간, 같이 타는 친구 확인.</desc>
-    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah"/></marker></defs>
-    <!-- lanes -->
-    <rect class="lane" x="0" y="30" width="1060" height="130"/>
-    <rect class="lane alt" x="0" y="160" width="1060" height="120"/>
-    <rect class="lane" x="0" y="280" width="1060" height="130"/>
-    <text class="lane-t" x="16" y="100">관리자</text>
-    <text class="lane-t" x="16" y="225">자동</text>
-    <text class="lane-t" x="16" y="350">보호자</text>
-    <line class="lane-rule" x1="88" y1="30" x2="88" y2="410"/>
-    <!-- loop back: 6 no -> 2 -->
-    <path class="ln dash" d="M640 62 V14 H245 V62" marker-end="url(#ar)"/>
-    <text class="lbl" x="440" y="10">아니오: 오류 고치러 ②로</text>
-    <!-- edges -->
-    <path class="ln" d="M232 95 H244" marker-end="url(#ar)"/>
-    <path class="ln" d="M310 128 V188" marker-end="url(#ar)"/>
-    <path class="ln" d="M376 95 H404" marker-end="url(#ar)"/>
-    <path class="ln" d="M470 128 V188" marker-end="url(#ar)"/>
-    <path class="ln" d="M536 95 H580" marker-end="url(#ar)"/>
-    <text class="lbl" x="770" y="84">예</text>
-    <path class="ln" d="M700 95 H760" marker-end="url(#ar)"/>
-    <path class="ln" d="M536 220 H900" marker-end="url(#ar)"/>
-    <text class="lbl" x="600" y="212">시트를 바로 읽음</text>
-    <path class="ln" d="M826 128 V308" marker-end="url(#ar)"/>
-    <text class="lbl bg" x="836" y="300">단톡방 게시</text>
-    <path class="ln" d="M966 252 V308" marker-end="url(#ar)"/>
-    <path class="ln" d="M892 341 H900" marker-end="url(#ar)"/>
-    <!-- nodes: admin -->
-    <g class="n admin"><rect x="100" y="62" width="132" height="66"/><text x="166" y="90" class="nt">① 로그인</text><text x="166" y="111" class="ns">?admin=1, 비밀번호</text></g>
-    <g class="n admin"><rect x="244" y="62" width="132" height="66"/><text x="310" y="90" class="nt">② 빠른 입력</text><text x="310" y="111" class="ns">아이·변경·정류장·시간</text></g>
-    <g class="n admin"><rect x="404" y="62" width="132" height="66"/><text x="470" y="90" class="nt">④ 시트에 저장</text><text x="470" y="111" class="ns">입력 창 아래, 저장 바</text></g>
-    <g class="n dec"><path d="M640 52 L700 95 L640 138 L580 95 Z"/><text x="640" y="91" class="nt sm">⑥ 오류</text><text x="640" y="109" class="nt sm">0건?</text></g>
-    <g class="n admin"><rect x="760" y="62" width="132" height="66"/><text x="826" y="90" class="nt">⑦ 공지문 복사</text><text x="826" y="111" class="ns">읽고 사실 확인</text></g>
-    <!-- nodes: system -->
-    <g class="n sys"><rect x="244" y="188" width="132" height="66"/><text x="310" y="216" class="nt">③ 미리보기</text><text x="310" y="237" class="ns">저장 전, 내 화면만</text></g>
-    <g class="n sys"><rect x="404" y="188" width="132" height="66"/><text x="470" y="216" class="nt">⑤ 시트 기록</text><text x="470" y="237" class="ns">_저장기록 탭에 남음</text></g>
-    <g class="n sys"><rect x="900" y="188" width="132" height="66"/><text x="966" y="216" class="nt">⑧ 화면 갱신</text><text x="966" y="237" class="ns">새로고침하면 반영</text></g>
-    <!-- nodes: parent -->
-    <g class="n parent"><rect x="760" y="308" width="132" height="66"/><text x="826" y="336" class="nt">⑨ 공지 받음</text><text x="826" y="357" class="ns">변경사항 + 링크</text></g>
-    <g class="n parent"><rect x="900" y="308" width="132" height="66"/><text x="966" y="336" class="nt">⑩ 이름 검색</text><text x="966" y="357" class="ns">달력에서 날짜 선택</text></g>
-  </svg>
-  </div>
+<section id="routine">
+  <h2>하루 루틴 (3줄)</h2>
+  <ol class="steps card">
+    <li><b>대시보드</b>에서 확인 필요·오늘 탑승·<b>보호자 요청</b>(대기) 확인 → 요청은 <span class="ui dark">반영</span></li>
+    <li>급한 소식은 <b>알림 발송</b>, 다시 볼 안내는 <b>공지사항</b></li>
+    <li>화면 위 저장 상태가 <b>저장됨</b>인지 확인 (고치면 1.5초 뒤 자동 저장)</li>
+  </ol>
 </section>
-
-<section id="summary">
-  <h2>단계별 요약</h2>
-  <p class="lead">누가, 어디서, 무엇을 하면, 누구에게 어떻게 보이는지.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="단계별 요약 표"><table class="sum">
-    <thead><tr><th>단계</th><th>누가</th><th>어디서</th><th>무엇을</th><th>결과: 누구에게 어떻게 보이나</th></tr></thead>
+<section id="menu">
+  <h2>메뉴 구조</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="메뉴 구조 표"><table class="sum">
+    <thead><tr><th>묶음</th><th>메뉴</th><th>하는 일</th><th>보호자 앱에 어떻게</th></tr></thead>
     <tbody>
-      <tr><td class="st">①</td><td><span class="who w-admin">관리자</span></td><td>관리자 주소 <code>?admin=1</code></td><td>비밀번호로 로그인</td><td>편집 탭이 열림. <b>관리자에게만</b> 보임</td></tr>
-      <tr><td class="st">②③</td><td><span class="who w-admin">관리자</span></td><td>상단 빠른 입력 4개 버튼 (모바일 추천), 또는 명단, 날짜별 변경, 노선, 정류장 탭</td><td>칩을 눌러 고르기</td><td><b>관리자 본인 화면</b>에만 미리보기. 보호자에게는 아직 안 보임</td></tr>
-      <tr><td class="st">④⑤</td><td><span class="who w-admin">관리자</span></td><td>입력 창 아래, 또는 상단 저장 바</td><td><span class="ui dark">시트에 저장</span></td><td>구글시트에 기록, <code>_저장기록</code>에 남음. <b>보호자 화면은 새로고침하면 반영</b></td></tr>
-      <tr><td class="st">⑥</td><td><span class="who w-admin">관리자</span></td><td>현황·공지 탭</td><td>입력 검사 오류 0건 확인</td><td>오류가 있으면 ②로 돌아가 수정</td></tr>
-      <tr><td class="st">⑦</td><td><span class="who w-admin">관리자</span></td><td>현황·공지 탭</td><td><span class="ui">공지문 복사</span> → 직접 읽고 확인 → 단톡방 게시</td><td>보호자가 단톡방에서 <b>이번 주 변경사항과 링크</b>를 받음</td></tr>
-      <tr><td class="st">⑨⑩</td><td><span class="who w-parent">보호자</span></td><td>보호자 주소 (단톡방 링크)</td><td>아이 이름 검색 → 달력(월간/주간)에서 날짜 선택, 링크 즐겨찾기</td><td>맨 위에 그날 <b>장소, 시간, 같이 타는 친구</b>. 노선별 보기에서 출발지부터 경로와 예상 소요시간</td></tr>
+      <tr><td><b>대시보드</b></td><td>대시보드</td><td>오늘 탑승·2주 변경·확인 필요 숫자, 자주 하는 일 버튼</td><td>-</td></tr>
+      <tr><td rowspan="2"><b>회원</b></td><td>회원가입 및 관리</td><td>보호자 가입 승인·중지·삭제, 가입 정보 확인·반영, <span class="ui">회원 추가</span></td><td>승인되면 회원 로그인 사용</td></tr>
+      <tr><td>회원현황</td><td>명단·요일별 탑승·반·상태 관리</td><td>시간표·아이별 스케줄에 반영</td></tr>
+      <tr><td rowspan="2"><b>픽업</b></td><td>픽업 관리</td><td>요일·일자별 시간대, 탑승 아이, 개인 픽업, <b>매주 반복 / 이 날만</b></td><td>픽업 시간표·이 날 변경</td></tr>
+      <tr><td>정류장</td><td>정류장 이름·상세위치·좌표</td><td>노선별 지도 핀</td></tr>
+      <tr><td rowspan="2"><b>스케줄</b></td><td>월간 스케줄 관리</td><td>휴강·대회·행사·훈련 일정</td><td>월간 스케줄, 휴강일 노선</td></tr>
+      <tr><td>대회</td><td>참가 명단, 공지문 복사(템플릿)</td><td>월간 스케줄 ‘참가’ 표시</td></tr>
+      <tr><td rowspan="4"><b>소통</b></td><td>보호자 요청</td><td>앱 [감독님께 알리기]로 온 결석·지각·개인픽업·참여·불참 처리</td><td>처리 완료 알림</td></tr>
+      <tr><td>공지사항</td><td><b>두고두고 볼 안내</b> 작성 (고정·게시 기간·숨김·알림도 보내기)</td><td>메뉴 [공지사항], 상단 노란 공지 띠</td></tr>
+      <tr><td>알림 발송</td><td><b>지금 바로 알릴 소식</b> 발송 (전체 / 회원별), 확인 현황·리마인드</td><td>휴대폰 알림, 🔔 알림함</td></tr>
+      <tr><td>시스템 자동알림</td><td>자동 알림 항목별 On/Off</td><td>요청 처리·가입 승인·픽업 10분 전 알림 등</td></tr>
+      <tr><td><b>기록</b></td><td>관리자 변경기록</td><td>누가 언제 무엇을 바꿨는지</td><td>-</td></tr>
     </tbody>
   </table></div>
 </section>
-
-<section id="effects">
-  <h2>무엇을 바꾸면, 보호자 화면에 어떻게</h2>
-  <p class="lead">공지문에 자동으로 안 들어가는 변경은 관리자가 공지문에 직접 적어야 합니다.</p>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="무엇을 바꾸면, 보호자 화면에 어떻게 표"><table class="sum">
-    <thead><tr><th>상황</th><th>관리자 빠른 입력 / 탭</th><th>보호자 화면</th><th>자동 공지문</th></tr></thead>
+<section id="notice-vs-push">
+  <h2>공지사항 vs 알림 — 고르는 기준</h2>
+  <p class="lead"><b>“내일 다시 찾아볼 내용인가?”</b> 예 → 공지사항 (바로 알려야 하면 ‘알림도 보내기’ 켜기) / 아니요 → 알림 발송.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="공지와 알림 비교 표"><table class="sum">
+    <thead><tr><th></th><th>알림</th><th>공지사항</th></tr></thead>
     <tbody>
-      <tr><td><b>신규 등록</b></td><td>아이 추가 / 명단</td><td><span class="tag t-green">신규 등록</span> 또는 <span class="tag t-green">○부터 탑승</span></td><td class="yes">포함</td></tr>
-      <tr><td><b>정기 시간표 변경</b></td><td>아이 일정 수정 / 명단</td><td><span class="tag t-blue">○ 일정 변경</span> (2주간)</td><td class="yes">포함</td></tr>
-      <tr><td><b>그날만 장소, 시간, 개인픽업, 추가탑승</b></td><td>그날만 변경 / 날짜별 변경</td><td>그날만 <span class="tag t-blue">변경</span>, 노선표에서 이름 검은 바탕</td><td class="yes">포함</td></tr>
-      <tr><td><b>결석</b></td><td>그날만 변경 / 날짜별 변경</td><td>그날 <span class="tag t-gray">결석</span></td><td class="yes">포함</td></tr>
-      <tr><td><b>휴강, 경기</b></td><td>그날만 변경 / 날짜별 변경</td><td>그날 상단 안내 (<span class="tag t-red">휴강</span>, 경기일은 유니폼 2벌)</td><td class="yes">포함</td></tr>
-      <tr><td><b>정류장 도착 시간 변경</b></td><td>노선 탭 목록에서 그 줄 누르기</td><td>그 정류장 아이 전원의 시간이 바뀜 (표시 없음)</td><td class="no">미포함: 공지문에 직접 추가</td></tr>
-      <tr><td><b>출발지 변경</b></td><td>노선 탭 요일별 출발지 [상계점]/[별내점]</td><td>노선별 보기의 출발점과 소요시간</td><td class="no">미포함: 공지문에 직접 추가</td></tr>
-      <tr><td><b>훈련장소 변경</b></td><td>노선 탭 요일별 훈련장소 버튼</td><td>그날 훈련장소 이름 (선택한 이름 그대로)</td><td class="no">미포함: 공지문에 직접 추가</td></tr>
-      <tr><td><b>휴원, 퇴원</b></td><td>아이 일정 수정 (상태) / 명단</td><td>노선에서 빠짐</td><td class="no">미포함</td></tr>
+      <tr><td><b>한 줄 정의</b></td><td>지금 꼭 봐야 하는 소식</td><td>두고두고 다시 볼 안내</td></tr>
+      <tr><td><b>받는 방식</b></td><td>휴대폰으로 바로 옴</td><td>앱에 들어와서 봄 (새 글은 노란 띠)</td></tr>
+      <tr><td><b>남는 기간</b></td><td>확인하면 끝 (알림함에 기록)</td><td>게시 기간 동안 계속</td></tr>
+      <tr><td><b>대상</b></td><td>전체 또는 회원별(반·요일·시간·직접 추가)</td><td>항상 전체</td></tr>
+      <tr><td><b>예시</b></td><td>버스 10분 지연, 우천 실내 수업, 당일 휴강</td><td>방학 시간표, 회비·유니폼 안내, 휴강 기준, 대회 참가 방법</td></tr>
+      <tr><td><b>메뉴</b></td><td>소통 → 알림 발송 / 시스템 자동알림</td><td>소통 → 공지사항</td></tr>
     </tbody>
   </table></div>
 </section>
-
 <section id="urls">
   <h2>주소</h2>
-  <p class="lead">같은 페이지입니다. 뒤에 <code>?admin=1</code>이 붙으면 관리자 메뉴(<span class="ui">관리자</span> <span class="ui">정류장별 정리</span>)가 추가됩니다.</p>
   <div class="grid g2">
     <div class="card">
       <h3><span class="tag t-blue">보호자용</span> 단톡방에 올리는 링크</h3>
       <div class="url"><span>https://cleecleeclee.github.io/FCTP/</span><button class="btn" onclick="cp(this)">복사</button></div>
-      <p class="muted">누구나 볼 수 있습니다. 수정 기능은 없습니다.</p>
+      <p class="muted">누구나 볼 수 있습니다. 축천이 3분 가이드: <code>app-guide.html</code></p>
     </div>
     <div class="card">
       <h3><span class="tag t-red">관리자용</span> 단톡방에 올리지 마세요</h3>
-      <div class="url"><span>https://cleecleeclee.github.io/FCTP/?admin=1</span><button class="btn" onclick="cp(this)">복사</button></div>
-      <p class="muted">저장하려면 관리자 비밀번호가 필요합니다. 비밀번호는 관리자끼리만 공유합니다.</p>
+      <div class="url"><span>https://cleecleeclee.github.io/FCTP/admin.html</span><button class="btn" onclick="cp(this)">복사</button></div>
+      <p class="muted">관리자 이름 + 관리자 비밀번호로 로그인. 비밀번호는 감독·PD끼리만 공유합니다.</p>
     </div>
   </div>
 </section>
 </div>
 
 <div class="panel" role="tabpanel" id="p-admin" aria-labelledby="tab-admin" hidden>
-<h2 class="print-only">관리자 상세</h2>
-<section id="login">
-  <h2>로그인, 저장</h2>
+<h2 class="print-only">메뉴별 상세</h2>
+<section id="accounts">
+  <h2>회원가입 및 관리</h2>
   <div class="grid g2">
-    <div class="card">
-      <h3>로그인</h3>
-      <ol class="steps">
-        <li>관리자 주소 접속 → 사이드바 <b>관리자</b> 메뉴</li>
-        <li>비밀번호 입력 → <span class="ui dark">로그인</span></li>
-        <li><span class="ui">이 기기에서 기억</span>은 <b>본인 개인 기기에서만</b> 체크</li>
-      </ol>
-    </div>
-    <div class="card">
-      <h3>저장 바 (편집 화면 상단)</h3>
-      <ul class="dots">
-        <li>수정하면 <b>저장 안 된 변경</b>과 바뀐 탭 이름이 표시됩니다.</li>
-        <li><span class="ui dark">시트에 저장</span>: 시트에 기록</li>
-        <li><span class="ui">되돌리기</span>: 저장 전 수정 모두 취소</li>
-        <li><span class="ui">다시 불러오기</span>: 시트의 최신 내용으로 새로 고침</li>
-      </ul>
-    </div>
+    <div class="card"><h3>보호자 가입 흐름</h3><ol class="steps">
+      <li>보호자가 앱 메뉴 <b>회원 로그인 → 회원가입</b>에서 아이 이름·관계·휴대폰 끝 4자리·PIN 4자리 입력</li>
+      <li>회원정보 연락처와 끝 4자리가 맞으면 <b>자동 승인</b>, 다르면 <b>승인 대기</b> → 여기서 <span class="ui dark">승인</span></li>
+      <li>가입 후 보호자가 입력한 생년월일·주소·사이즈 등은 <b>가입 정보</b>에서 확인하고 <span class="ui">회원정보에 반영</span></li>
+    </ol></div>
+    <div class="card"><h3>알아둘 점</h3><ul class="dots">
+      <li>아이가 <b>명단에 있어야</b> 가입할 수 있습니다. 새 아이는 먼저 <span class="ui">회원 추가</span>로 등록</li>
+      <li>PIN 분실: 해당 계정 <span class="ui">삭제</span> → 보호자가 다시 가입하며 새 PIN 설정</li>
+      <li><span class="ui">중지</span>는 로그인만 막고, <span class="ui">삭제</span>는 가입 정보·사진도 지웁니다</li>
+      <li>PIN 5회 틀리면 10분, 하루 20회면 6시간 잠깁니다</li>
+    </ul></div>
   </div>
-  <div class="callout warn">저장하지 않고 창을 닫으면 수정 내용이 사라집니다. 다른 관리자가 그사이 저장했다면 <b>충돌 안내</b>가 뜨고 저장되지 않습니다. 이때는 <span class="ui">다시 불러오기</span> 후 다시 수정하세요.</div>
 </section>
-<section id="tasks">
-  <h2>상황별 처리</h2>
-  <p class="lead">관리자 화면 탭: <span class="ui">현황, 공지</span> <span class="ui">명단</span> <span class="ui">날짜별 변경</span> <span class="ui">노선</span> <span class="ui">정류장</span></p>
-  <div class="callout info"><b>모바일은 빠른 입력이 편합니다.</b> 로그인하면 편집 화면 위에 <span class="ui">아이 추가</span> <span class="ui">아이 일정 수정</span> <span class="ui">그날만 변경</span> <span class="ui">정류장·시간 추가</span> 버튼이 있습니다. 칩을 눌러 고르고 창 아래 <span class="ui dark">시트에 저장</span>을 누르면 바로 반영됩니다. PC에서는 탭의 표에서 고쳐도 됩니다.</div>
-  <div class="table-wrap" tabindex="0" role="region" aria-label="상황별 처리 표"><table>
-    <thead><tr><th style="width:140px">상황</th><th>빠른 입력 (모바일 추천)</th><th style="width:30%">탭에서 (PC)</th></tr></thead>
+<section id="pickup">
+  <h2>회원현황 · 픽업 관리 · 정류장</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="픽업 상황별 처리 표"><table>
+    <thead><tr><th style="width:170px">상황</th><th>어디서, 어떻게</th></tr></thead>
     <tbody>
-      <tr><td><b>신규 등록</b></td><td><span class="ui">아이 추가</span> → 이름, 탑승 시작일 → 요일마다 <span class="ui">안 탐</span> <span class="ui">개인픽업</span> 또는 정류장 칩 → 저장. 시간은 노선 기준으로 자동.</td><td>명단 → <span class="ui">+ 아이 추가</span></td></tr>
-      <tr><td><b>정기 시간표 변경</b></td><td><span class="ui">아이 일정 수정</span> → 이름 찾기 → 요일별 칩 변경 → 저장. 수정일이 기록되어 ‘일정 변경’ 표시, 공지문 자동 포함.</td><td>명단 → 아이 행 <span class="ui">수정</span></td></tr>
-      <tr><td><b>휴원, 퇴원</b></td><td><span class="ui">아이 일정 수정</span> → 상태 칩 <span class="ui">휴원</span> / <span class="ui">퇴원</span>. 노선에서 빠지고 기록은 남습니다.</td><td>명단 → 상태 변경. <span class="ui">삭제</span>는 잘못 넣은 행에만</td></tr>
-      <tr><td><b>저녁운동, 확인 필요</b></td><td>아이 창 아래 <span class="ui">자세히 편집</span>에서 체크</td><td>명단 → <span class="ui">수정</span></td></tr>
-      <tr><td><b>그날만 결석, 개인픽업</b></td><td><span class="ui">그날만 변경</span> → 유형 → 날짜(기간이면 끝나는 날) → 이름 → 저장</td><td>날짜별 변경</td></tr>
-      <tr><td><b>그날만 장소, 시간 변경</b></td><td><span class="ui">그날만 변경</span> → <code>장소변경</code>은 정류장만 고르면 시간 자동, <code>시간변경</code>은 시간 입력</td><td>날짜별 변경</td></tr>
-      <tr><td><b>그날만 추가 탑승</b></td><td><span class="ui">그날만 변경</span> → <code>추가탑승</code> → 이름, 회차, 정류장</td><td>날짜별 변경</td></tr>
-      <tr><td><b>휴강, 경기</b></td><td><span class="ui">그날만 변경</span> → <code>휴강</code> / <code>경기</code> → 날짜(휴강은 회차도), 메모. 이름 없이 <b>전체</b> 적용</td><td>날짜별 변경</td></tr>
-      <tr><td><b>정류장, 시간 추가</b></td><td><span class="ui">정류장·시간 추가</span> → 요일(여러 개 가능) → 시간, 회차, 정류장(<span class="ui">＋ 새 정류장 입력</span> 가능), 차량 → 저장</td><td>노선 → <span class="ui">+ ○요일 정류장 추가</span></td></tr>
-      <tr><td><b>도착 시간 변경</b></td><td>노선 탭 목록에서 그 줄 누르기 → 시간 수정. 그 정류장 아이 전원에 반영</td><td>노선 → 해당 요일 표에서 시간 수정</td></tr>
-      <tr><td><b>출발지, 훈련장소</b></td><td colspan="2">노선 탭 요일마다 버튼 두 줄로 따로 고릅니다.<br><b>출발지</b>(버스가 떠나는 곳): <span class="ui">상계점</span> <span class="ui">별내점</span>. 그 요일 노선 전체와 새로 추가하는 노선에 적용됩니다. 고르지 않으면 상계점 출발로 계산합니다.<br><b>훈련장소</b>(보호자 화면에 그대로 표시): <span class="ui">상계점</span> <span class="ui">별내점</span> <span class="ui">상계근린공원</span> <span class="ui">마들스타디움</span> <span class="ui">수락산구장</span>과 시트에 이미 있는 이름. 다시 누르면 선택이 풀립니다.</td></tr>
-      <tr><td><b>지난 변경 정리</b></td><td colspan="2">날짜별 변경 → <span class="ui">30일 지난 변경 정리</span>: 끝난 예외를 목록에서 비웁니다.</td></tr>
+      <tr><td><b>신규 회원</b></td><td>회원가입 및 관리 → <span class="ui">회원 추가</span> → 수강 요일 체크 → 요일마다 픽업 시간·장소 선택 (시트 칸은 자동으로 만들어짐)</td></tr>
+      <tr><td><b>정기 시간표 변경</b></td><td>회원현황 → 이름 → 요일별 시간·장소 변경, 또는 픽업 관리 → <b>매주 반복</b></td></tr>
+      <tr><td><b>그날만 결석·개인픽업·장소·시간</b></td><td>픽업 관리 → 일자 선택 → <b>이 날만</b> → 이름표 × / + 추가, 개인 픽업 지정. 보호자 요청은 <b>보호자 요청 → 반영</b>이 더 빠릅니다</td></tr>
+      <tr><td><b>휴강</b></td><td>월간 스케줄 관리 → 날짜 → 휴강 (그날 노선이 ‘휴강’으로 바뀜)</td></tr>
+      <tr><td><b>노선 바꾼 뒤 알리기</b></td><td>픽업 관리에서 저장 후 <span class="ui">변경 알림 발송</span> → 해당 보호자에게 알림</td></tr>
+      <tr><td><b>새 정류장</b></td><td>정류장 → 상세위치·좌표 입력 (노선별 지도 핀)</td></tr>
     </tbody>
   </table></div>
-  <div class="callout info">모든 수정은 <b>미리보기</b>로 바로 반영되니, 저장 전에 보호자 화면(이름 검색, 달력, 노선별 보기)에서 결과를 확인할 수 있습니다.</div>
 </section>
-<section id="notice">
-  <h2>공지 올리기</h2>
+<section id="schedule">
+  <h2>월간 스케줄 · 대회</h2>
+  <ul class="dots card">
+    <li><b>+ 일정</b>: 대회·행사·훈련·휴강, 집합 시간·장소·준비물, 매주 반복</li>
+    <li><b>대회</b>: 참가 명단(반별 체크) → <span class="ui">공지문</span> 복사. 이전 안내를 불러와 고쳐 쓸 수 있습니다(템플릿)</li>
+    <li>보호자 단톡에 붙이기 전 <b>날짜·장소·시간을 담당자가 확인</b>합니다</li>
+  </ul>
+</section>
+<section id="requests">
+  <h2>보호자 요청</h2>
+  <ul class="dots card">
+    <li>앱 [감독님께 알리기]로 온 <b>결석·지각·개인픽업·참여·불참</b>이 모입니다. 새 요청은 관리자 기기로 알림 (이 기기로 받기 켜기)</li>
+    <li><span class="ui dark">반영</span>: 그날 시간표·참가 명단에 넣고 보호자에게 <b>처리 완료 알림</b> / <span class="ui">확인</span>: 반영 없이 확인만</li>
+    <li>30분 넘게 대기로 남으면 <b>미처리 재알림</b>이 옵니다 (시스템 자동알림에서 On/Off)</li>
+  </ul>
+</section>
+<section id="board">
+  <h2>공지사항</h2>
   <ol class="steps card">
-    <li><b>현황, 공지</b> 탭 → <b>입력 검사</b>에서 오류 0건 확인 (없는 정류장 이름, 중복 탑승 등)</li>
-    <li>주를 선택하면 그 주의 변경 목록과 공지문이 자동 작성됩니다. 처음 안내할 때는 <span class="ui">첫 안내 문구 포함</span>을 켜면 확인 방법, 노선별 보기, 알아두세요가 함께 들어갑니다.</li>
-    <li><span class="ui dark">공지문 복사</span> → <b>내용을 직접 읽고 사실 확인</b> → 단톡방 게시</li>
+    <li>소통 → 공지사항 → <span class="ui dark">공지 쓰기</span> → 제목·내용</li>
+    <li>필요하면 <b>맨 위 고정</b>, <b>게시 시작·종료</b>(비우면 바로·계속), <b>숨김</b>(임시 저장)</li>
+    <li>바로 알려야 하면 <b>보호자 전체에게 알림도 보내기</b> 체크 → 알림을 누르면 그 공지가 열림</li>
+    <li>목록에서 <span class="ui">고정</span> <span class="ui">수정</span> 삭제. 삭제해도 시트에는 ‘삭제’ 상태로 남음</li>
   </ol>
-  <div class="callout danger">공지문은 시트 내용으로 자동 생성됩니다. 보호자에게 나가는 글이므로 게시 전 담당자가 이름·날짜·시간을 반드시 확인하세요.</div>
+  <div class="callout warn">공지는 보호자 전체에게 보입니다. 개인정보(연락처·계좌 외 개인 사정)는 쓰지 마세요.</div>
+</section>
+<section id="push">
+  <h2>알림 발송</h2>
+  <ul class="dots card">
+    <li><b>전체 알림</b>: 알림을 켠 모든 보호자 기기 / <b>회원별 알림</b>: 반·수업 요일(평일·주말)·시간(오후·저녁)·직접 추가로 대상 선택</li>
+    <li>분류 <span class="ui">긴급</span> <span class="ui">우천</span>을 고르면 보호자 앱에 🚨·☔ 표시로 강조</li>
+    <li>보낸 뒤 <b>확인한 사람 / 안 한 사람</b>을 보고 안 한 사람에게만 <span class="ui">리마인드</span></li>
+    <li>회원별 알림은 <b>회원 로그인했거나 앱에서 그 아이를 고르고 알림을 켠 기기</b>에만 갑니다</li>
+  </ul>
+</section>
+<section id="auto">
+  <h2>시스템 자동알림</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="자동알림 표"><table>
+    <thead><tr><th>항목</th><th>언제</th><th>받는 사람</th><th>기본</th></tr></thead>
+    <tbody>
+      <tr><td><b>픽업 10분 전</b></td><td>그날 탑승 시간(결석·변경·휴강 반영) 10분 전, 5분마다 확인</td><td>그 아이 보호자</td><td><span class="tag t-yellow">꺼짐</span> 운영 시작 때 켜기</td></tr>
+      <tr><td><b>요청 접수</b></td><td>보호자가 [감독님께 알리기]로 보냈을 때</td><td>관리자 기기</td><td>켜짐</td></tr>
+      <tr><td><b>미처리 요청 재알림</b></td><td>요청이 30분 넘게 대기</td><td>관리자 기기</td><td>설정에 따름</td></tr>
+      <tr><td><b>요청 처리 완료</b></td><td>관리자가 확인·반영했을 때</td><td>요청 보낸 보호자</td><td>켜짐</td></tr>
+      <tr><td><b>가입 승인 요청</b></td><td>연락처가 달라 승인이 필요할 때</td><td>관리자 기기</td><td>켜짐</td></tr>
+      <tr><td><b>가입 승인 완료</b></td><td>관리자가 승인했을 때</td><td>가입한 보호자</td><td>켜짐</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout info">직접 보내는 알림, 저장할 때 ‘알림도 보내기’로 보내는 알림은 이 설정과 상관없이 갑니다.</div>
 </section>
 <section id="rules">
   <h2>명단 요일 칸 입력 규칙</h2>
@@ -405,30 +385,20 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
     <div class="callout info">표기만 다른 같은 장소(<code>현무 검도관</code> → <code>현무검도</code>, <code>상계주공9단지상가</code> → <code>상계주공9단지 상가</code>, <code>수암초</code>와 <code>수암초 정문</code> → <code>수암초등학교</code>)는 12/5 <b>중복 정류장 합치기</b>로 하나로 정리했습니다. 새로 생기면 정류장 탭의 같은 버튼으로 합칩니다. <code>도깨비시장</code>과 <code>도깨비시장 입구신호등</code>은 탑승 지점이 다를 수 있어 그대로 두었습니다.</div>
   </div>
 </section>
+
 </div>
 
 <div class="panel" role="tabpanel" id="p-parents" aria-labelledby="tab-parents" hidden>
 <section id="parents">
-  <h2>보호자 사용법</h2>
-  <p class="lead">단톡방 공지에 그대로 붙여도 되는 내용입니다. 메뉴: <span class="ui">날짜별 시간표</span> <span class="ui">아이별 스케줄</span> <span class="ui">노선별 보기</span> <span class="ui">유니폼과 회비</span></p>
+  <h2>보호자 앱 사용법</h2>
+  <p class="lead">보호자 안내는 <b>축천이 3분 가이드</b>(<code>app-guide.html</code>)와 <b>보호자 튜토리얼</b>(<code>tutorial.html</code>)에 있습니다. 문의가 오면 아래로 안내하세요.</p>
   <div class="grid g3">
-    <div class="card"><h3>이름 검색</h3><p class="muted">검색창에 아이 이름 → 달력에서 날짜를 누르면 맨 위에 그날 <b>장소, 시간, 같이 타는 친구</b>가 나옵니다.</p></div>
-    <div class="card"><h3>우리 아이 링크</h3><p class="muted">검색 후 <span class="ui">우리 아이 링크 복사</span> → 즐겨찾기하면 다음부터 바로 열립니다.</p></div>
-    <div class="card"><h3>달력, 노선별 보기</h3><p class="muted">달력은 <span class="ui">월간</span> <span class="ui">주간</span>으로 바꿀 수 있습니다. <span class="ui">노선별 보기</span>는 출발지(상계점, 별내점)에서 정류장까지 경로와 예상 소요시간을 보여줍니다.</p></div>
-  </div>
-  <div class="card mt">
-    <h3>표시 의미</h3>
-    <ul class="dots">
-      <li><span class="tag t-green">신규 등록, ○부터 탑승</span> 새로 등록된 아이 (2주간)</li>
-      <li><span class="tag t-blue">일정 변경</span> 정기 시간표가 최근 바뀜 (2주간)</li>
-      <li><span class="tag t-blue">변경, 사유</span> 그날만 장소·시간이 다름</li>
-      <li><span class="tag t-red">휴강</span> <span class="tag t-gray">결석</span> 그날 탑승 없음</li>
-      <li><span class="tag t-yellow">확인 필요</span> 탑승 여부 미확정: 코치에게 확인</li>
-      <li><span class="tag t-yellow">경기일</span> 경기 일정 (메모 참고)</li>
-      <li>달력 날짜 아래 색 줄은 그날 유니폼 색입니다. 아이를 검색하면 그 아이 탑승 시간이 함께 나옵니다.</li>
-      <li>노선별 보기의 소요시간은 교통, 신호, 승하차 시간을 빼고 계산한 참고값입니다. 실제 도착은 시간표를 따릅니다.</li>
-      <li>시간은 24시간 표기(예: <code>15:10</code> = 오후 3시 10분)</li>
-    </ul>
+    <div class="card"><h3>아이 찾기·오늘 카드</h3><p class="muted">검색창에 이름 → 오늘 시간·정류장·유니폼. <span class="ui">감독님께 알리기</span> <span class="ui">가족에게 공유</span> <span class="ui">픽업시간표 보기</span></p></div>
+    <div class="card"><h3>감독님께 알리기</h3><p class="muted">아래 가운데 <span class="ui">알리기</span> → 결석·지각·개인픽업·참여·불참. 출발 30분 전 이후는 전화도.</p></div>
+    <div class="card"><h3>회원 로그인 (선택)</h3><p class="muted">아이 이름 + PIN 4자리. 우리 아이 대상 알림을 모아 받고, 관리자는 확인 여부를 봅니다.</p></div>
+    <div class="card"><h3>🔔 알림함</h3><p class="muted">긴급·우천·픽업 10분 전 등 지금 꼭 볼 소식. 메뉴 → 알림 받기 → 알림 점검.</p></div>
+    <div class="card"><h3>📢 공지사항</h3><p class="muted">메뉴 → 공지사항. 고정 글이 맨 위, 새 글은 상단 노란 띠.</p></div>
+    <div class="card"><h3>캘린더·아이별·노선</h3><p class="muted">픽업 시간표(파랑)·월간 스케줄(핑크) 탭, 이번 주 탑승, 노선 지도(예상 시간).</p></div>
   </div>
 </section>
 </div>
@@ -438,21 +408,21 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
   <h2>운영, 보안</h2>
   <div class="grid g2">
     <div class="card">
-      <h3>비밀번호</h3>
+      <h3>비밀번호·권한</h3>
       <ul class="dots">
-        <li>변경: 구글시트 상단 메뉴 <b>[픽업 관리] → [관리자 비밀번호 설정]</b> (시트 소유자)</li>
-        <li>관리자가 바뀌거나 유출이 의심되면 바로 변경</li>
-        <li>채팅·단톡방·메일 본문에 적지 않기</li>
-        <li>공용 PC에서는 ‘이 기기에서 기억’ 해제, 사용 후 <span class="ui">로그아웃</span></li>
+        <li>관리자 비밀번호 변경: 구글시트 메뉴 <b>[픽업 관리] → [관리자 비밀번호 설정]</b> (시트 소유자)</li>
+        <li>관리자 비밀번호는 감독·PD만, 회원 개인정보 시트는 PD만 접근</li>
+        <li>채팅·단톡방·메일 본문에 비밀번호를 적지 않기</li>
+        <li>공용 PC에서는 로그인 유지 해제, 사용 후 <span class="ui">로그아웃</span></li>
       </ul>
     </div>
     <div class="card">
-      <h3>기록, 복구</h3>
+      <h3>기록·복구·업데이트</h3>
       <ul class="dots">
-        <li>저장할 때마다 시트 <code>_저장기록</code> 탭에 시각, 탭, 행 수가 남습니다.</li>
-        <li>잘못 저장했다면 구글시트 <b>파일 → 버전 기록</b>에서 이전 버전으로 복원</li>
-        <li>시트 1행(제목)과 탭 이름은 바꾸지 마세요. 바꾸면 저장이 거부됩니다.</li>
-        <li>아이 이름 등 개인정보는 필요한 만큼만 입력합니다.</li>
+        <li>모든 수정은 <b>관리자 변경기록</b>과 비공개 시트 ‘변경로그’에 남습니다</li>
+        <li>잘못 저장했다면 구글시트 <b>파일 → 버전 기록</b>에서 복원</li>
+        <li>시트 1행(제목)과 탭 이름은 바꾸지 마세요</li>
+        <li>Apps Script 새 버전은 <b>「태풍축구클럽_픽업관리시트」</b>의 Apps Script → 배포 관리 → 편집 → 새 버전으로 배포 (웹앱 URL 유지)</li>
       </ul>
     </div>
   </div>
@@ -462,30 +432,20 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
   <div class="table-wrap" tabindex="0" role="region" aria-label="문제 해결 표"><table>
     <thead><tr><th style="width:260px">증상</th><th>조치</th></tr></thead>
     <tbody>
-      <tr><td><b>“비밀번호가 맞지 않습니다”</b></td><td>시트 소유자에게 현재 비밀번호 확인. 필요하면 [픽업 관리] 메뉴에서 재설정.</td></tr>
-      <tr><td><b>“그사이 다른 곳에서 수정되었습니다”</b></td><td>다른 관리자가 먼저 저장한 것. <span class="ui">다시 불러오기</span> → 다시 수정 → 저장.</td></tr>
-      <tr><td><b>“제목 행이 다릅니다”</b></td><td>시트 1행이 바뀜. 원래 제목(예: 정류장, 상세위치, 위도, 경도)으로 되돌리기.</td></tr>
-      <tr><td><b>보호자 화면에 반영이 안 됨</b></td><td>저장 완료 메시지 확인 → 보호자 화면 새로고침. 휴대폰 단톡방 내부 브라우저는 캐시가 남을 수 있어 새로고침 필요.</td></tr>
-      <tr><td><b>아이가 노선에 안 보임</b></td><td>명단 상태(휴원·퇴원), 등록일(미래 날짜), 요일 칸 정류장 이름이 노선과 같은지 확인 → 입력 검사 참고.</td></tr>
-      <tr><td><b>노선별 보기 소요시간이 이상함</b></td><td>노선 탭에서 그 요일 출발지(상계점/별내점) 확인 → 정류장 탭에서 지점, 정류장 위치 확인. ‘경로 계산 불가’는 경로 서버 응답이 없는 경우로, 잠시 뒤 새로고침하세요.</td></tr>
-      <tr><td><b>‘시간표 N분’이 빨간색</b></td><td>시간표 간격이 예상 소요시간보다 짧은 구간입니다. 실제로 빠듯한지 확인하고 필요하면 도착 시간을 조정하세요.</td></tr>
-      <tr><td><b>PC에 저장한 파일로 열면 시트 연결 안 됨</b></td><td>정상. 실시간 반영은 배포 주소(https)에서만 됩니다.</td></tr>
+      <tr><td><b>“관리자 비밀번호가 맞지 않습니다”</b></td><td>시트 소유자에게 현재 비밀번호 확인. 필요하면 [픽업 관리] 메뉴에서 재설정.</td></tr>
+      <tr><td><b>“Apps Script 업데이트가 필요합니다”</b></td><td>새 기능이 서버에 아직 없음. Code.gs를 붙여넣고 새 버전으로 재배포.</td></tr>
+      <tr><td><b>다른 관리자와 동시에 수정</b></td><td>덮어쓰지 않고 알려 줍니다. <span class="ui">다시 불러오기</span> 후 다시 적용.</td></tr>
+      <tr><td><b>보호자가 알림을 못 받음</b></td><td>보호자 앱 메뉴 → 알림 받기 → <b>알림 점검</b> ✗ 해결. 아이폰은 홈 화면에 추가한 앱에서만. 회원별 알림은 로그인 또는 아이 선택이 필요.</td></tr>
+      <tr><td><b>픽업 10분 전 알림이 안 감</b></td><td>시스템 자동알림에서 켜져 있는지, 그날 그 아이가 버스 탑승(개인픽업·결석 아님)인지, 보호자 기기 조건 확인.</td></tr>
+      <tr><td><b>보호자가 가입이 안 됨</b></td><td>“명단에 없는 이름” → 회원 추가. 승인 대기 → 회원가입 및 관리에서 승인. 잠김 → 10분(또는 6시간) 뒤 재시도.</td></tr>
+      <tr><td><b>보호자 화면에 반영이 안 됨</b></td><td>저장됨 확인 → 보호자 앱 아래로 당겨 새로고침 (5분 지나면 자동 새로고침).</td></tr>
+      <tr><td><b>아이가 노선에 안 보임</b></td><td>상태(휴원·퇴원), 등록일(미래), 요일 칸 정류장 이름이 노선과 같은지 → 대시보드 확인 필요 참고.</td></tr>
     </tbody>
   </table></div>
 </section>
-<section id="todo">
-  <h2>남은 정리 항목</h2>
-  <div class="card">
-    <ol class="steps">
-      <li><b>추정 좌표 현장 확인</b>: 추천 좌표는 12/5 시트 저장 완료. ‘추정·확인 필요’ 정류장(특히 ‘상계동 성당’, ‘공릉 스타벅스’)은 지도에서 실제 탑승 지점 확인</li>
-      <li><b>빠듯한 구간 점검</b>: 노선별 보기에서 빨간색 ‘시간표 N분’ 구간의 시간 조정 검토</li>
-      <li><b>첫 공지</b>: <span class="ui">첫 안내 문구 포함</span> 켜고 공지문 복사 → 담당자 확인 → 단톡방에 보호자용 링크와 함께 게시</li>
-    </ol>
-  </div>
-</section>
 </div>
 
-<footer>태풍축구클럽 픽업 노선, 사용 가이드, 2026-12-07 기준. 좌표 근거: OpenStreetMap(ODbL) 및 공개 주소 정보: 실제 탑승 지점은 현장 확인이 필요합니다.</footer>
+<footer>태풍축구클럽 관리자 가이드 · #업데이트 3차(공지사항·픽업 10분 전 알림) 반영. 화면·예시 데이터는 가상입니다.</footer>
 </main>
 <script>
 function cp(btn){
