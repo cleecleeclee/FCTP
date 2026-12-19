@@ -36,6 +36,10 @@
  * 앱 설치·방문 기록: 보호자 앱이 열릴 때 익명 기기ID로 '방문기기'·'방문일별' 탭에 기록 (이름·전화·IP 없음). 관리자 콘솔 대시보드에 표시.
  * 경기 공지: 관리자 콘솔 [공지사항 → 경기 공지 쓰기] 양식은 '공지양식' 탭에 저장해 다시 불러 씁니다. '대기' 상태 글은 보호자에게 안 보입니다.
  *   참가비 계좌 등 기본값은 스크립트 속성(NOTICE_CFG)에만 저장합니다.
+ *   참여/불참 회신: 공지 대상 아이의 '승인'된 회원 보호자만 로그인 토큰으로 회신합니다 ('공지회신' 탭, 아이당 1줄·마지막 회신 기준).
+ *   마감 = 양식의 회신 마감일, 없으면 경기 날짜까지. 게시판 자체는 전체 공개 그대로입니다.
+ *   첨부파일: 공지당 5개까지 구글 드라이브 '태풍FC 공지 첨부' 폴더에 나눠 올리고(용량·형식 제한 없음, 드라이브 저장 공간 안에서),
+ *   '링크가 있는 모든 사용자 보기'로 공유해 보호자 앱 공지에서 열 수 있게 합니다. 처음 한 번 시트 메뉴 [공지 첨부파일 권한 허용]이 필요합니다.
  * 공지 읽음: 보호자 앱에서 공지를 펼치면 '공지읽음' 탭에 기록. 회원 로그인한 기기는 누가 읽었는지, 나머지는 기기 수로 보여 줍니다.
  *
  * 코드 수정 후 반영: 배포 → 배포 관리 → (연필) 편집 → 버전: 새 버전 → 배포  (URL은 그대로 유지)
@@ -62,14 +66,16 @@ const PRIV_HEADERS = {
   '방문기기': ['기기ID', '첫 방문', '마지막 방문', '방문 수', '설치', '기기', '알림', '계정ID', '아이'],
   '방문일별': ['날짜', '방문 기기', '방문 수', '설치 앱 방문 기기'],
   '공지읽음': ['공지번호', '기기ID', '계정ID', '아이', '읽은 시각'],
-  '공지양식': ['공지번호', '종류', '양식', '대상', '아이 목록', '일정 키', '수정 시각']
+  '공지양식': ['공지번호', '종류', '양식', '대상', '아이 목록', '일정 키', '수정 시각'],
+  '공지회신': ['공지번호', '아이', '회신', '메모', '계정ID', '보호자', '회신 시각'],
+  '공지첨부': ['공지번호', '파일ID', '이름', '크기', '형식', '올린 시각']
 };
-const FORM_TAB = '공지양식';
+const FORM_TAB = '공지양식', REPLY_TAB = '공지회신', REPLIES = ['참여', '불참'], FILE_TAB = '공지첨부', FILE_ID_RE = /^[\w-]{10,200}$/;
 const DEV_TAB = '방문기기', DAY_TAB = '방문일별', BREAD_TAB = '공지읽음';
 const DEV_RE = /^D[0-9a-f]{20,32}$/;
 const ACCT_TAB = '보호자계정', PROF_TAB = '가입정보', PHOTO_TAB = '프로필사진', READ_TAB = '알림확인';
 const NOTI_TAB = '알림기록', SUBKID_TAB = '구독아이', TGT_TAB = '알림대상', BOARD_TAB = '공지사항';
-const BOARD_ADMIN = ['boardList', 'boardSave', 'boardDel', 'boardRemind', 'noticeCfg'];
+const BOARD_ADMIN = ['boardList', 'boardSave', 'boardDel', 'boardRemind', 'noticeCfg', 'fileStart', 'fileChunk'];
 const TOKEN_RE = /^[A-Za-z0-9_:\-]{20,4096}$/;
 const REQ_TYPES = ['결석', '지각', '개인픽업', '참여', '불참'];
 /** 행을 구분하는 열 (변경 기록의 '대상') */
@@ -92,6 +98,7 @@ function onOpen() {
     .addItem('푸시 ③ 서비스 계정 키(JSON) 붙여넣기', 'setPushServiceAccount')
     .addItem('푸시 설정 상태 보기', 'showPushStatus')
     .addItem('푸시 ④ 외부 발송 권한 허용 (처음 한 번)', 'authorizePush')
+    .addItem('공지 첨부파일 권한 허용 (처음 한 번)', 'authorizeDrive')
     .addToUi();
 }
 
@@ -386,6 +393,57 @@ function authorizePush() {
   catch (e) { msg = '권한은 승인됐지만 Firebase 인증 확인 중 오류: ' + e.message; }
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
 }
+/* ===================== 공지 첨부파일 (구글 드라이브, 나눠 올리기) ===================== */
+function attachDir() {
+  const P = PropertiesService.getScriptProperties(), id = P.getProperty('ATTACH_DIR');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* 지워졌으면 새로 */ } }
+  const f = DriveApp.createFolder('태풍FC 공지 첨부'); P.setProperty('ATTACH_DIR', f.getId()); return f;
+}
+function authorizeDrive() {
+  let msg; try { const f = attachDir(); msg = '권한 승인 완료 · 첨부파일은 드라이브 \'' + f.getName() + '\' 폴더에 저장됩니다.'; } catch (e) { msg = '오류: ' + e.message; }
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
+}
+function fileStart(req, who) {
+  const name = clip(String(req.name || '').replace(/[\\/\r\n]/g, ' ').trim(), 120) || '첨부파일', size = Math.floor(Number(req.size) || 0), type = clip(String(req.type || ''), 100) || 'application/octet-stream';
+  if (size <= 0) return { ok: false, error: '빈 파일은 올릴 수 없습니다' };
+  const dir = attachDir();
+  const r = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
+    method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': type, 'X-Upload-Content-Length': String(size) },
+    payload: JSON.stringify({ name: name, parents: [dir.getId()] }) });
+  const h = r.getAllHeaders(), loc = h.Location || h.location;
+  if (r.getResponseCode() !== 200 || !loc) return { ok: false, error: '업로드를 시작하지 못했습니다 (' + r.getResponseCode() + '). 시트 메뉴 [공지 첨부파일 권한 허용]을 먼저 해 주세요.' };
+  const sid = Utilities.getUuid(); CacheService.getScriptCache().put('up_' + sid, JSON.stringify({ loc: loc, size: size, name: name, type: type }), 21600);
+  return { ok: true, sid: sid };
+}
+function fileChunk(req, who) {
+  const c = CacheService.getScriptCache(), raw = c.get('up_' + String(req.sid || ''));
+  if (!raw) return { ok: false, error: '업로드가 만료됐습니다. 다시 올려 주세요.' };
+  const u = JSON.parse(raw), off = Math.floor(Number(req.offset) || 0), bytes = Utilities.base64Decode(String(req.data || ''));
+  if (!bytes.length || off < 0 || off + bytes.length > u.size) return { ok: false, error: '조각 정보가 맞지 않습니다' };
+  const r = UrlFetchApp.fetch(u.loc, { method: 'put', payload: bytes, contentType: u.type, muteHttpExceptions: true,
+    headers: { 'Content-Range': 'bytes ' + off + '-' + (off + bytes.length - 1) + '/' + u.size } });
+  const code = r.getResponseCode();
+  if (code === 308) return { ok: true, done: false, next: off + bytes.length };
+  if (code !== 200 && code !== 201) return { ok: false, error: '업로드 실패 (' + code + ')' };
+  const id = JSON.parse(r.getContentText() || '{}').id; c.remove('up_' + req.sid);
+  try { DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { return { ok: false, error: '파일 공유 설정 실패: ' + e.message }; }
+  writeLog(who, [{ tab: '공지사항', action: '첨부 올림', target: u.name, detail: Math.round(u.size / 1024) + 'KB' }]);
+  return { ok: true, done: true, file: { id: id, name: u.name, size: u.size, type: u.type } };
+}
+/** 공지의 첨부 목록을 통째로 바꿈 (최대 5개) */
+function saveFiles(no, files) {
+  const list = (files || []).filter(f => f && FILE_ID_RE.test(String(f.id || ''))).slice(0, 5);
+  const t = tabRows(FILE_TAB), spots = t.list.filter(r => r.v[0] === String(no) || !r.v[0]).map(r => r.row);  // 이 공지의 줄·빈 줄을 다시 씀
+  const rows = list.map(f => [String(no), String(f.id), clip(String(f.name || '첨부파일'), 120), String(Math.floor(Number(f.size) || 0)), clip(String(f.type || ''), 100), nowStr()]);
+  let next = t.sh.getLastRow() + 1;
+  rows.forEach(v => t.sh.getRange(spots.length ? spots.shift() : next++, 1, 1, 6).setNumberFormat('@').setValues([v]));
+  t.list.filter(r => r.v[0] === String(no) && spots.indexOf(r.row) >= 0).forEach(r => t.sh.getRange(r.row, 1, 1, 6).clearContent());
+}
+function boardFiles() {
+  const out = {}; tabRows(FILE_TAB).list.filter(r => r.v[0]).forEach(r => { (out[r.v[0]] = out[r.v[0]] || []).push({ name: r.v[2], size: +r.v[3] || 0, url: 'https://drive.google.com/file/d/' + r.v[1] + '/view' }); });
+  return out;
+}
 function showPushStatus() {
   const s = pushStats();
   SpreadsheetApp.getUi().alert('웹 앱 설정: ' + (s.web ? 'O' : 'X') + '\n공개 키: ' + (s.vapid ? 'O' : 'X') + '\n서비스 계정: ' + (s.server ? 'O' : 'X') + '\n알림 받는 기기: ' + s.active + '대');
@@ -631,7 +689,7 @@ function setRequests(req, who) {
 }
 
 /* ===================== 보호자 계정 (#업데이트 2차) ===================== */
-const ACCT_PUBLIC = ['signup', 'login', 'me', 'profileSave', 'ack', 'acctToken', 'logout'];
+const ACCT_PUBLIC = ['signup', 'login', 'me', 'profileSave', 'ack', 'acctToken', 'logout', 'boardAsk', 'boardReply'];
 const ACCT_ADMIN = ['accounts', 'acctSet', 'acctPhoto', 'joinCode', 'reads', 'remind', 'reqRemind', 'autoGet', 'autoSet'];
 /** 시스템 자동알림: 키 → 알림기록 제목으로 최근 발송 찾기. 끈 항목은 ScriptProperties AUTO_OFF에 보관 (req_remind는 시간 트리거로 켜고 끔) */
 const AUTO_KEYS = { req_new: /^보호자 요청 · /, req_done: /^감독님이 확인했습니다/, req_remind: /^확인 안 한 보호자 요청/, acct_wait: /^보호자 가입 승인 요청/, acct_ok: /^가입이 승인됐어요/, pick_soon: /^\[픽업 10분 전\]/ };
@@ -777,6 +835,19 @@ function acctPublic(req) {
       if (req.photo) savePhoto(a.v[0], a.v[3], req.photo);
       return { ok: true, profile: profileOf(a.v[0]) };
     }
+    if (act === 'boardAsk') return { ok: true, asks: a.v[2] === '승인' ? boardAsks(a.v[3]) : [] };
+    if (act === 'boardReply') {
+      if (a.v[2] !== '승인') return { ok: false, error: '가입 승인 후 회신할 수 있어요' };
+      const id = String(req.id || ''), r = String(req.reply || ''), memo = clip(String(req.memo || '').replace(/[\r\n]+/g, ' ').trim(), 100);
+      if (REPLIES.indexOf(r) < 0) return { ok: false, error: '참여 또는 불참을 골라 주세요' };
+      const ask = boardAsks(a.v[3]).find(x => x.id === id);
+      if (!ask) return { ok: false, error: '회신할 수 없는 공지입니다' };
+      if (!ask.open) return { ok: false, error: '회신 마감이 지났어요. 감독님께 직접 연락해 주세요' };
+      const t = tabRows(REPLY_TAB), x = t.list.find(z => z.v[0] === id && z.v[1] === a.v[3]);
+      const row = [id, a.v[3], r, memo, a.v[0], a.v[4], nowStr()];
+      t.sh.getRange(x ? x.row : t.sh.getLastRow() + 1, 1, 1, row.length).setNumberFormat('@').setValues([row]);
+      return { ok: true, ask: Object.assign(ask, { reply: r, memo: memo, at: row[6], by: a.v[4] }) };
+    }
     if (act === 'acctToken') { const tk = String(req.push || ''); a.sh.getRange(a.row, 10).setValue(TOKEN_RE.test(tk) ? tk : ''); return { ok: true }; }
     if (act === 'ack') {
       if (a.v[2] !== '승인') return { ok: true, skipped: true };
@@ -884,15 +955,17 @@ function acctAdmin(req, who) {
 /* ===================== 공지사항 게시판 =====================
  * 비공개 시트 '공지사항' 탭. 보호자 앱은 GET ?action=board 로 게시 중인 글만 받습니다. */
 function boardPosts(all) {
-  const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+  const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), files = boardFiles();
   return tabRows(BOARD_TAB).list.filter(r => r.v[0] && r.v[8] !== '삭제').map(r => {
     const v = r.v, live = v[8] === '게시' && (!v[5] || v[5] <= today) && (!v[6] || today <= v[6]);
-    return { id: v[0], at: v[1], title: v[2], body: v[3], pin: v[4] === 'Y', start: v[5], end: v[6], who: all ? v[7] : undefined, state: v[8], edited: v[9], live: live };
+    return { id: v[0], at: v[1], title: v[2], body: v[3], pin: v[4] === 'Y', start: v[5], end: v[6], who: all ? v[7] : undefined, state: v[8], edited: v[9], live: live, files: files[v[0]] || [] };
   }).filter(p => all || p.live).sort((a, b) => (b.pin - a.pin) || (a.at < b.at ? 1 : a.at > b.at ? -1 : +b.id - +a.id)).slice(0, all ? 300 : 50);
 }
 function boardAdmin(req, who) {
   const act = req.action;
-  if (act === 'boardList') return { ok: true, posts: boardPosts(true), reads: boardReads(), forms: boardForms() };
+  if (act === 'boardList') return { ok: true, posts: boardPosts(true), reads: boardReads(), forms: boardForms(), replies: boardReplies() };
+  if (act === 'fileStart') return fileStart(req, who);
+  if (act === 'fileChunk') return fileChunk(req, who);
   if (act === 'noticeCfg') {
     const P = PropertiesService.getScriptProperties();
     if (req.set) {
@@ -937,6 +1010,7 @@ function boardAdmin(req, who) {
     }
     writeLog(who, [{ tab: '공지사항', action: x ? '수정' : '작성', target: title, detail: clip((pin ? '[고정] ' : '') + (state !== '게시' ? '[' + state + '] ' : '') + (start || end ? start + '~' + end + ' ' : '') + body, 300) }]);
     if (req.form) saveForm(no, req);
+    if (Array.isArray(req.files)) saveFiles(no, req.files);
     let push = null;
     if (req.push && state === '게시') {
       const pr = { title: '[공지] ' + title, body: clip(body.replace(/\s+/g, ' '), 120), url: './?view=board&id=' + no };
@@ -1010,6 +1084,25 @@ function saveForm(no, req) {
 }
 function boardForms() {
   const out = {}; tabRows(FORM_TAB).list.forEach(r => { let f = null; try { f = JSON.parse(r.v[2] || 'null'); } catch (e) {} out[r.v[0]] = { kind: r.v[1], form: f, label: r.v[3], kids: r.v[4] ? r.v[4].split(',') : [], evKey: r.v[5], at: r.v[6] }; });
+  return out;
+}
+/** 회신: 공지번호 → 아이 → {r, memo, at, by} */
+function boardReplies() {
+  const out = {}; tabRows(REPLY_TAB).list.forEach(z => { (out[z.v[0]] = out[z.v[0]] || {})[z.v[1]] = { r: z.v[2], memo: z.v[3], by: z.v[5], at: z.v[6] }; });
+  return out;
+}
+/** 이 아이가 대상인 게시 중 경기 공지 (회신 받기 켠 것) */
+function boardAsks(kid) {
+  const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'), live = {};
+  boardPosts(false).forEach(p => { live[p.id] = p; });
+  const F = boardForms(), R = boardReplies(), out = [];
+  Object.keys(F).forEach(no => {
+    const fm = F[no], f = fm.form || {}, rp = f.reply || {};
+    if (fm.kind !== '경기' || !live[no] || rp.on === false || fm.kids.indexOf(kid) < 0) return;
+    const until = /^\d{4}-\d{2}-\d{2}$/.test(rp.by || '') ? rp.by : (/^\d{4}-\d{2}-\d{2}$/.test(f.d1 || '') ? f.d1 : '');
+    const m = (R[no] || {})[kid] || {};
+    out.push({ id: no, title: live[no].title, until: until, open: !until || today <= until, reply: m.r || '', memo: m.memo || '', at: m.at || '', by: m.by || '' });
+  });
   return out;
 }
 function boardReads() {
