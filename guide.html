@@ -196,7 +196,7 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
       <tr><td rowspan="2"><b>스케줄</b></td><td>월간 스케줄 관리</td><td>휴강·대회·행사·훈련 일정</td><td>월간 스케줄, 휴강일 노선</td></tr>
       <tr><td>대회</td><td>참가 명단, 공지문 복사(템플릿)</td><td>월간 스케줄 ‘참가’ 표시</td></tr>
       <tr><td rowspan="4"><b>소통</b></td><td>보호자 요청</td><td>앱 [감독님께 알리기]로 온 결석·지각·개인픽업·참여·불참 처리</td><td>처리 완료 알림</td></tr>
-      <tr><td>공지사항</td><td><b>두고두고 볼 안내</b> 작성 (고정·게시 기간·숨김·알림도 보내기), <b>읽음 확인·다시 알림</b></td><td>메뉴 [공지사항], 상단 노란 공지 띠</td></tr>
+      <tr><td>공지사항</td><td><b>두고두고 볼 안내</b> 작성 (고정·게시 기간·숨김·알림도 보내기), <b>경기 공지 양식·이전 글 불러오기·발송 대기</b>, <b>읽음 확인·다시 알림</b></td><td>메뉴 [공지사항], 상단 노란 공지 띠</td></tr>
       <tr><td>알림 발송</td><td><b>지금 바로 알릴 소식</b> 발송 (전체 / 회원별), 확인 현황·리마인드</td><td>휴대폰 알림, 🔔 알림함</td></tr>
       <tr><td>시스템 자동알림</td><td>자동 알림 항목별 On/Off</td><td>요청 처리·가입 승인·픽업 10분 전 알림 등</td></tr>
       <tr><td><b>기록</b></td><td>관리자 변경기록</td><td>누가 언제 무엇을 바꿨는지</td><td>-</td></tr>
@@ -286,7 +286,7 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
 <section id="board">
   <h2>공지사항</h2>
   <ol class="steps card">
-    <li>소통 → 공지사항 → <span class="ui dark">공지 쓰기</span> → 제목·내용</li>
+    <li>소통 → 공지사항 → <span class="ui">일반 공지</span> → 제목·내용 (대회·연습경기 안내는 아래 <b>경기 공지</b>)</li>
     <li>필요하면 <b>맨 위 고정</b>, <b>게시 시작·종료</b>(비우면 바로·계속), <b>숨김</b>(임시 저장)</li>
     <li>바로 알려야 하면 <b>보호자 전체에게 알림도 보내기</b> 체크 → 알림을 누르면 그 공지가 열림</li>
     <li>목록에서 <span class="ui">고정</span> <span class="ui">수정</span> 삭제. 삭제해도 시트에는 ‘삭제’ 상태로 남음</li>
@@ -294,6 +294,19 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
   </ol>
   <div class="callout">읽음 = 보호자 앱 [공지사항]에서 그 글을 <b>펼쳐 본 것</b>. 이름은 <b>회원 로그인한 보호자</b>만 보이고, 로그인 안 한 기기는 ‘읽은 기기’ 수에만 들어갑니다. 알림만 받고 글을 안 열면 ‘안 읽음’입니다.</div>
   <div class="callout warn">공지는 보호자 전체에게 보입니다. 개인정보(연락처·계좌 외 개인 사정)는 쓰지 마세요.</div>
+</section>
+<section id="mnotice">
+  <h2>경기 공지 (대회·리그·연습경기)</h2>
+  <ol class="steps card">
+    <li>공지사항 → <span class="ui dark">경기 공지 쓰기</span> (또는 대회 카드의 <span class="ui">공지 만들기</span>)</li>
+    <li><span class="ui">이전 공지 불러오기</span>로 지난 글을 골라 시작 → 날짜·입금 기한·참가 여부만 새로 정하기</li>
+    <li>칸 채우기: 기본(종류·제목·날짜) → 일정·장소 → 참가비 → 준비물(유니폼·장비 칩) → 대상·참가 선수 → 픽업 → 추가 안내</li>
+    <li>대상: <b>반</b>·<b>출생연도</b>를 고르면 해당 아이 전원 → 이름을 눌러 <b>참가 → 선택(괄호) → 불참 → 일부</b>, ×로 빼기, 개별 추가</li>
+    <li>오른쪽 <b>미리보기</b> 그대로 게시 (직접 고칠 수도 있음) · <span class="ui">카톡용 복사</span></li>
+    <li><span class="ui">발송 대기로 저장</span>(보호자에게 안 보임) 또는 <span class="ui dark">게시하기</span> → 대상 보호자에게만 알림</li>
+  </ol>
+  <div class="callout"><b>월간 스케줄과 연결</b>: ‘월간 스케줄에도 등록·반영’을 켜면 날짜·장소·참가 명단이 일정에 들어갑니다. 반대로 월간 스케줄에서 <b>대회·연습경기</b>를 등록하면 공지 초안이 <b>공지사항 › 발송 대기</b>에 자동으로 생깁니다.</div>
+  <div class="callout warn">참가비 계좌는 <span class="ui">기본값(계좌)</span>에 한 번만 입력합니다 (비공개 서버 설정). 공지 본문에 들어가 보호자 앱에 보이므로 법인 계좌를 쓰세요. 대외로 나가는 공지는 담당자가 확인한 뒤 게시합니다.</div>
 </section>
 <section id="push">
   <h2>알림 발송</h2>

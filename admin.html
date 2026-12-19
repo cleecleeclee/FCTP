@@ -80,6 +80,19 @@ body:has(#layer .ov) .ft-launch{display:none !important}
 .bell-li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:inherit}.bell-li.new{background:#eff6ff;border-color:#bfdbfe}.bell-li p{font-size:13px;color:var(--ink2);margin-top:2px}
 .notify-chk{padding:10px 12px;border:1px dashed #f9a8d4;border-radius:10px;background:#fdf2f8;width:100%}
 .diag-g{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:10px 0;font-size:13px}.diag-g span{color:var(--mut)}.diag-g b.ok{color:#15803d}.diag-g b.no{color:#b91c1c}
+.mn-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}.mn-form{display:grid;gap:12px}
+.mn-s{display:grid;gap:12px}.mn-s h3{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}.mn-s h3 i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#eff6ff;color:#1d4ed8;font-size:12px}
+.mn-s .row{gap:6px;flex-wrap:wrap}.mn-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--ink2,#334155)}.mn-s h3 .mn-sw{margin-left:auto;color:var(--mut)}
+.mn-side{position:sticky;top:76px;display:grid;gap:12px}textarea.mn-txt{width:100%;min-height:460px;font-size:14px;line-height:1.65;white-space:pre-wrap;resize:vertical}
+.mn-opt{display:grid;gap:8px}.mn-acc{display:flex;align-items:center;gap:6px;min-height:38px;font-size:13px;color:#15803d}
+.mn-kl{display:flex;flex-wrap:wrap;gap:6px}.kst-w{display:inline-flex;align-items:center}.kst{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font:500 13px inherit;background:#fff;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+.kst small{font-size:11px}.kst.in{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}.kst.maybe{background:#fffbeb;border-color:#fde68a;color:#92400e}.kst.out{background:#fef2f2;border-color:#fecaca;color:#991b1b;text-decoration:line-through}.kst.part{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.mn-leg .kst{padding:1px 7px;font-size:12px;cursor:default}.mn-leg{font-size:12.5px;color:var(--mut);margin-bottom:8px}.kx{border:0;background:none;color:var(--mut);cursor:pointer;padding:0 4px;font-size:15px}
+.mn-pk{display:grid;gap:8px}.mn-pr{display:grid;grid-template-columns:112px 132px 1fr 1fr 36px;gap:6px;align-items:center}
+.mn-prev{display:grid;gap:2px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;cursor:pointer;font:inherit}.mn-prev:hover{border-color:#93c5fd;background:#f8fafc}.mn-prev span{font-size:13px;color:var(--mut)}.mn-prev small{font-size:12px;color:var(--mut)}
+.mn-drafts{border-color:#fde68a;margin-bottom:12px}.mn-dh{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#fffbeb;border-bottom:1px solid #fde68a;border-radius:12px 12px 0 0;flex-wrap:wrap}
+@media (max-width:1100px){.mn-grid{grid-template-columns:1fr}.mn-side{position:static}textarea.mn-txt{min-height:300px}}
+@media (max-width:640px){.mn-pr{grid-template-columns:1fr 1fr;}.mn-pr input:nth-of-type(2),.mn-pr input:nth-of-type(3){grid-column:1/-1}}
 .vs{border:1px solid var(--line);border-radius:10px;padding:12px}.vs>span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}.vs b{display:block;font-size:24px;margin:4px 0 2px}.vs b small{font-size:13px;color:var(--mut);font-weight:600}.vs>small{font-size:12px;color:var(--mut)}
 .vchart{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;height:120px;margin-top:14px;align-items:end}.vc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.vc i{display:block;width:100%;max-width:28px;min-height:2px;background:#93c5fd;border-radius:4px 4px 0 0}.vc em{font-style:normal;font-size:11px;color:var(--mut)}.vc small{font-size:11px;color:var(--mut)}
 .bd-rd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--mut)}.bd-rd b{color:var(--fg,#0f172a)}.bd-rd-bar{display:inline-block;width:80px;height:6px;border-radius:9px;background:#e2e8f0;overflow:hidden}.bd-rd-bar i{display:block;height:100%;background:#22c55e}
@@ -430,7 +443,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
-const P={chart:'<path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/>',grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',plus:'<path d="M5 12h14M12 5v14"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',bus:'<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cl:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',swap:'<path d="M17 3v18M17 21l4-4M17 21l-4-4M7 21V3M7 3 3 7M7 3l4 4"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',spark:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
+const P={check:'<path d="M20 6 9 17l-5-5"/>',chart:'<path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/>',grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',plus:'<path d="M5 12h14M12 5v14"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',bus:'<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',edit:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',cl:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',swap:'<path d="M17 3v18M17 21l4-4M17 21l-4-4M7 21V3M7 3 3 7M7 3l4 4"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',spark:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'};
 const ic = (n,s=18) => `<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px" aria-hidden="true">${P[n]}</svg>`;
 function parseTime(s){ if(!s) return null; const m=String(s).match(/(\d{1,2})\s*[:시]\s*(\d{2})?/); if(!m) return null; let h=+m[1],mi=+(m[2]||0); if(/오전|AM/i.test(s)){ if(h===12) h=0; } else if(h<9) h+=12; return h*60+mi; }
 const fmtT = m => m==null?"":`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
@@ -710,7 +723,7 @@ const NAVG=[["",[["dash","dash","대시보드"]]],
   ["스케줄",[["schedule","cal","월간 스케줄 관리"],["matches","trophy","대회"]]],
   ["소통",[["requests","inbox","보호자 요청"],["board","mega","공지사항"],["push","bell","알림 발송"],["auto","refresh","시스템 자동알림"]]],
   ["기록",[["log","hist","관리자 변경기록"]]]];
-const NAV=NAVG.flatMap(g=>g[1]), NAV2=[["usage","chart","보호자 사용현황"]];
+const NAV=NAVG.flatMap(g=>g[1]), NAV2=[["usage","chart","보호자 사용현황"]], NAV3=[["mnotice","mega","경기 공지"]];
 function render(){
   if(!A.d) return renderLogin();
   if(!$("#amain")){
@@ -742,7 +755,7 @@ function renderNav(){
 const MTAB=[["dash","dash","대시보드"],["members","users","회원"],["routes","bus","픽업"],["schedule","cal","일정"],["requests","inbox","요청"]];
 function renderMobileNav(waitN, errs){
   const t=$("#mtop"), b=$("#mtab"); if(!t||!b) return;
-  const cur=[...NAV,...NAV2].find(x=>x[0]===A.view), title=cur?cur[2]:A.view==="changes"?"일자별 변경":"태풍콘솔";
+  const cur=[...NAV,...NAV2,...NAV3].find(x=>x[0]===A.view), title=cur?cur[2]:A.view==="changes"?"일자별 변경":"태풍콘솔";
   t.innerHTML=`<button class="mb" data-a="navOpen" aria-label="전체 메뉴 열기">${ic("menu",22)}<span class="upd-dot" data-upd-dot hidden></span></button><div class="mt">${logo(26)}<span>${esc(title)}</span></div>
    <button class="mb" data-a="bell" aria-label="알림함${waitN?` · 확인할 요청 ${waitN}건`:""}">${ic("bell",21)}${waitN?`<i>${waitN>9?"9+":waitN}</i>`:""}</button>`;
   b.innerHTML=MTAB.map(([v,i,n])=>`<a href="#${v}" class="${A.view===v?"on":""}" ${A.view===v?'aria-current="page"':""}>${ic(i,21)}<span>${n}</span>${v==="requests"&&waitN?`<i>${waitN>9?"9+":waitN}</i>`:v==="dash"&&errs?`<i>${errs}</i>`:""}</a>`).join("");
@@ -1019,7 +1032,8 @@ function evDlg(i, date, type, from){
        <div class="row" style="gap:6px"><button type="button" class="btn sm sec" data-a="repWd" data-v="1,2,3,4,5">평일(월~금)</button><button type="button" class="btn sm sec" data-a="repWd" data-v="0,6">주말</button><button type="button" class="btn sm sec" data-a="repWd" data-v="">요일 비우기</button></div></div>
      <div class="rep-multi" hidden><div class="row"><input class="inp" type="date" id="repAddD" style="max-width:190px"><button type="button" class="btn sm" data-a="repAdd">날짜 추가</button><button type="button" class="btn sm sec" data-a="repAddWeek">+1주 뒤 추가</button></div><div class="row" id="repChips" style="gap:6px;margin-top:8px"></div></div>
      <p class="hint" id="repN" aria-live="polite">일정 1개가 만들어집니다</p></fieldset>
-   <label class="chk"><input type="checkbox" name="game"> 보호자 픽업 안내에도 ‘경기’ 알림 표시 (변경 탭에 추가)</label>`:""}
+   <label class="chk"><input type="checkbox" name="game"> 보호자 픽업 안내에도 ‘경기’ 알림 표시 (변경 탭에 추가)</label>
+   <label class="chk"><input type="checkbox" name="mkDraft" checked> 대회·연습경기면 <b>경기 공지 초안</b>도 만들기 <small class="muted">공지사항 › 발송 대기에서 고쳐서 게시</small></label>`:""}
    ${notifyBox(isNew?"일정 등록":"일정 변경")}
   </form>
   <div class="of">${isNew?"":`<button class="btn ghost" style="color:var(--r600);margin-right:auto" data-a="evDel" data-i="${i}">${ic("trash",16)}삭제</button><button class="btn out" data-a="evCopy" data-i="${i}">복제해서 다른 날짜에</button>`}<button class="btn out" data-a="close">취소</button><button class="btn" data-a="evSave" data-i="${isNew?"":i}">저장</button></div>`,"dlg");
@@ -1042,6 +1056,7 @@ function evSave(iStr){
     setRows("일정",list);
     const d=parseDate(f["날짜"]); A.pick=ymd(d); A.y=d.getFullYear(); A.m=d.getMonth();
   });
+  if(isNew&&f.mkDraft&&["대회","연습경기"].includes(f["유형"])) DATES.slice(0,5).forEach(d=>{ const o={...f,"날짜":ymd(d),"종료일":nNew>1?"":(f["종료일"]||""),"참가":""}; mnDraftFromEvent(o); });
   if(f.notify){ const d=parseDate(f["날짜"]); queuePush(`[${isNew?f["유형"]:"일정 변경"}] ${mdw(d)}${nNew>1?` 외 ${nNew-1}일`:""} ${f["제목"]}`.slice(0,60), [f["시작"]?hhmm(f["시작"]):"",f["장소"],isNew?"일정이 등록됐어요.":"일정이 바뀌었어요. 앱에서 확인해 주세요."].filter(Boolean).join(" · "), "./?view=schedule"); }
   closeLayer();
 }
@@ -1110,14 +1125,14 @@ function vMatches(){
   const all=M.events.filter(e=>e["유형"]==="대회").sort((a,b)=>nd(a["날짜"])<nd(b["날짜"])?-1:1);
   const list=all.filter(e=>A.trnF==="all"||(A.trnF==="up"?(nd(e["종료일"]||e["날짜"])>=t):(nd(e["종료일"]||e["날짜"])<t)));
   if(A.trnF==="past") list.reverse();
-  return `<div class="mh"><div><h2>대회</h2><p>참가 명단을 정하고 보호자 공지문을 복사합니다 (보호자 직접 응답은 2단계)</p></div><button class="btn pink" data-a="evNew" data-type="대회">${ic("plus",16)}대회 등록</button></div>
+  return `<div class="mh"><div><h2>대회</h2><p>참가 명단을 정하고 [공지 만들기]로 경기 공지를 씁니다 (공지사항에 게시·카톡용 복사)</p></div><button class="btn pink" data-a="evNew" data-type="대회">${ic("plus",16)}대회 등록</button></div>
   <div class="row">${[["up","예정"],["past","지난 대회"],["all","전체"]].map(([k,l])=>`<button class="chip ${A.trnF===k?"on":""}" data-a="trnF" data-v="${k}">${l}</button>`).join("")}</div>
   ${list.length?list.map(e=>{ const d=parseDate(e["날짜"]), past=nd(e["종료일"]||e["날짜"])<t, ns=splitNames(e["참가"]);
     return `<div class="card trn ${past?"past":""}"><div class="dt"><b>${d?d.getDate():"?"}</b><span>${d?(d.getMonth()+1)+"월 "+WEEK[d.getDay()]:""}</span></div>
      <div><b style="font-size:16px">${esc(e["제목"])}</b>${e["대상"]?` <span class="bd blue">${esc(e["대상"])}</span>`:""}
       <dl class="kv"><dt>장소</dt><dd>${esc(e["장소"]||"-")}</dd><dt>집합</dt><dd>${esc(e["집합"]||"-")}${e["시작"]?` · 경기 ${esc(e["시작"])}`:""}</dd><dt>준비물</dt><dd>${uniTag(e)}${esc(e["준비물"]||"-")}</dd></dl>
       <div class="names">${ns.length?ns.map(n=>`<span class="bd ${M.members.some(m=>m["이름"]===n)?"":"red"}">${esc(n)}</span>`).join(""):`<span class="hint">참가 명단 미정</span>`}</div></div>
-     <div class="row"><span class="bd psolid">참가 ${ns.length}명</span><button class="btn sm out" data-a="rsvp" data-i="${e._i}">참가 명단</button><button class="btn sm out" data-a="notice" data-i="${e._i}">${ic("copy",14)}공지문</button><button class="btn sm ghost" data-a="evEdit" data-i="${e._i}">수정</button></div></div>`; }).join(""):`<div class="card empty">${A.trnF==="up"?"예정된 대회가 없습니다":"대회가 없습니다"}<div style="margin-top:8px"><button class="btn sm pink" data-a="evNew" data-type="대회">대회 등록</button></div></div>`}`;
+     <div class="row"><span class="bd psolid">참가 ${ns.length}명</span><button class="btn sm out" data-a="rsvp" data-i="${e._i}">참가 명단</button><button class="btn sm out" data-a="mnFromMatch" data-i="${e._i}">${ic("mega",14)}공지 만들기</button><button class="btn sm ghost" data-a="evEdit" data-i="${e._i}">수정</button></div></div>`; }).join(""):`<div class="card empty">${A.trnF==="up"?"예정된 대회가 없습니다":"대회가 없습니다"}<div style="margin-top:8px"><button class="btn sm pink" data-a="evNew" data-type="대회">대회 등록</button></div></div>`}`;
 }
 function rsvpDlg(i){
   const e=M.events.find(x=>x._i===i); if(!e) return;
@@ -1135,6 +1150,196 @@ function noticeText(e){
   const lines=[`· 일시: ${d?`${d.getMonth()+1}월 ${d.getDate()}일 (${WEEK[d.getDay()]})`:e["날짜"]}${e["시작"]?" "+e["시작"]:""}`,e["장소"]&&`· 장소: ${e["장소"]}`,e["집합"]&&`· 집합: ${e["집합"]}`,e["준비물"]&&`· 준비물: ${e["준비물"]}`,ns.length&&`· 참가(${ns.length}명): ${ns.join(", ")}`,e["메모"]&&`· 참고: ${e["메모"]}`].filter(Boolean);
   return [`[태풍FC] ${e["제목"]} 안내`,"",...lines,"","참석이 어려우면 코치에게 미리 알려주세요."].join("\n");
 }
+
+/* ================= 경기 공지 (대회·리그·연습경기) =================
+ * 양식(템플릿)으로 공지문을 만들고, 이전 공지를 불러와 고쳐 쓰고, 월간 스케줄과 이어 줍니다.
+ * 저장: 공지사항 글 + '공지양식' 탭(양식 JSON·대상·일정 키). 계좌 등 기본값은 서버 설정(NOTICE_CFG). */
+const MN_TYPES=["대회","리그","연습경기","기타"];
+const MN_UNI=["파랑유니폼, 하양스타킹","핑크유니폼, 핑크스타킹"];
+const MN_GEAR=["태클팬티","정강이 보호대"], MN_ETC=["개인 수건","음료수 지참","외투·장갑"], MN_INCL=["식비","대회참가비","픽업비"];
+const MN_ST=[["","참가"],["maybe","선택"],["out","불참"],["part","일부"]];
+function mnBlank(){ return {type:"대회",title:"",d1:"",d2:"",target:"",time:"",place:"",
+  fee:{on:true,amount:"",incl:"식비",tag:"",deadline:""},
+  kit:{main:MN_UNI[0],sub:MN_UNI[1],gk:"노랑 / 노랑스타킹 (보조: 파랑/하양스타킹, 핑크/핑크스타킹)",track:false,rental:false,gear:MN_GEAR.join(", "),etc:"개인 수건, 음료수 지참"},
+  tgt:{cls:[],years:[],add:[],ex:[]}, st:{}, partNote:"오후 운동만 참석", replyBy:"내일까지",
+  pick:{mode:"later",rows:[],self:"",note:""}, extra:""}; }
+const mnClone=o=>JSON.parse(JSON.stringify(o));
+function mnSet(path,v){ const f=A.mn.f, ks=path.split("."); let o=f; ks.slice(0,-1).forEach(k=>o=o[k]=o[k]||{}); o[ks[ks.length-1]]=v; }
+function mnGet(path){ return path.split(".").reduce((o,k)=>o==null?o:o[k],A.mn.f); }
+const mnList=s=>String(s||"").split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+function mnToggleList(path,item){ const l=mnList(mnGet(path)); const i=l.indexOf(item); i>=0?l.splice(i,1):l.push(item); mnSet(path,l.join(", ")); }
+function mnYear(m){ const p=m.p||{}; return String(p["생년"]||(p["생년월일"]||"").slice(0,4)||""); }
+function mnActive(){ return M.members.filter(m=>!inactive(m["상태"])); }
+function mnKids(f){ f=f||A.mn.f; const T=f.tgt||{}, cls=T.cls||[], ys=T.years||[], ex=T.ex||[], add=T.add||[];
+  const base=(cls.length||ys.length)?mnActive().filter(m=>(!cls.length||cls.includes((m.p&&m.p["반"])||""))&&(!ys.length||ys.includes(mnYear(m)))).map(m=>m["이름"]):[];
+  return [...base.filter(n=>!ex.includes(n)),...add.filter(n=>!base.includes(n)||ex.includes(n))].filter((n,i,a)=>a.indexOf(n)===i); }
+function mnTgtLabel(f){ f=f||A.mn.f; const T=f.tgt||{}, p=[...(T.cls||[]),...(T.years||[]).map(y=>y+"년생")].join("·"); const n=mnKids(f).length; return (p||"개별 선택")+` ${n}명`; }
+function mnMD(s){ const d=parseDate(s); return d?`${d.getMonth()+1}/${d.getDate()}`:""; }
+function mnDateStr(f){ if(!f.d1) return ""; const a=parseDate(f.d1), b=f.d2&&f.d2!==f.d1?parseDate(f.d2):null; if(!b) return mnMD(f.d1); return a.getMonth()===b.getMonth()?`${mnMD(f.d1)}~${b.getDate()}`:`${mnMD(f.d1)}~${mnMD(f.d2)}`; }
+function mnTitle(f){ f=f||A.mn.f; return `${mnDateStr(f)} ${f.title||"(제목)"} 안내${f.target?" "+f.target:""}`.trim(); }
+function mnPeople(f){ f=f||A.mn.f; const st=f.st||{}, ks=mnKids(f), by=k=>ks.filter(n=>(st[n]||"")===k); return {all:ks,in:by(""),maybe:by("maybe"),out:by("out"),part:by("part")}; }
+function mnLines(names){ const yr={}; names.forEach(n=>{ const m=M.members.find(x=>x["이름"]===n), y=m?mnYear(m):""; (yr[y]=yr[y]||[]).push(n); });
+  return Object.keys(yr).sort().map(y=>yr[y].join(" ")); }
+function mnText(f,cfg){ f=f||A.mn.f; cfg=cfg||A.ncfg||{};
+  const S=[], P=mnPeople(f), dl=s=>{ const d=parseDate(s); return d?`${d.getMonth()+1}월 ${d.getDate()}일(${WEEK[d.getDay()]})`:""; };
+  const sec=(t,lines)=>{ lines=lines.filter(x=>x!==false&&x!=null&&x!==""); if(lines.length) S.push([t,lines]); };
+  sec("일정 및 장소",[f.time&&`- 시간: ${f.time}`,f.place&&`- 장소: ${f.place}`]);
+  if(f.fee&&f.fee.on){ const a=String(f.fee.amount||"").replace(/[^\d]/g,""), incl=mnList(f.fee.incl), d1=parseDate(f.d1);
+    const tag=f.fee.tag||(d1?String(d1.getMonth()+1).padStart(2,"0")+String(d1.getDate()).padStart(2,"0"):"");
+    sec("참가비 안내",[a&&`- 참가비: ${(+a).toLocaleString()}원${incl.length?` (${incl.join(", ")} 포함)`:""}`,`- 입금 계좌: ${cfg.account||"(계좌 미설정 · 기본값에서 입력)"}`,
+      `- 입금 방법: ${cfg.payHow||"경기 날짜를 아이 이름 뒤에 써주세요."}${tag?` (예: 홍길동 ${tag})`:""}`,f.fee.deadline&&`- 입금 기한: ${dl(f.fee.deadline)}까지`]); }
+  const k=f.kit||{};
+  sec("선수 준비물",[k.main&&`- 유니폼: ${k.main}${k.sub?` (보조: ${k.sub})`:""}${k.rental?" (아직 유니폼이 나오지 않은 아이들은 경기 당일 대여해드리겠습니다.)":""}`,k.gk&&`- G.K 주 유니폼: ${k.gk}`,k.track&&"- 단체 츄리닝 필수",
+    mnList(k.gear).length&&`- 장비: ${mnList(k.gear).join(", ")}`,mnList(k.etc).length&&`- 기타: ${mnList(k.etc).join(", ")}`]);
+  if(P.all.length){ const L=[...mnLines(P.in)]; if(P.maybe.length) L.push(`(${P.maybe.join(" ")})`);
+    if(P.out.length) L.push("","불참",P.out.join(", ")); if(P.part.length) L.push("",f.partNote||"일부 참석",P.part.join(", "));
+    L.push(""); if(P.maybe.length) L.push("*괄호 안 선수는 참가 여부 선택 사항입니다.");
+    L.push(`*불참일 경우 저에게 ${f.replyBy||"미리"} 개인 톡 부탁드립니다.`); sec("참가 선수 안내",L); }
+  const pk=f.pick||{};
+  if(pk.mode==="later") sec("픽업 안내",["픽업 장소 및 시간은 경기 전날 공지드리겠습니다.",`개인 픽업이 가능하신 분은 ${f.replyBy||"미리"} 저에게 개인톡 주시면 픽업 동선에 참고하겠습니다.`]);
+  if(pk.mode==="table"){ const L=[]; let car=null;
+    (pk.rows||[]).filter(r=>r.time||r.place).forEach(r=>{ if((r.car||"")!==car){ car=r.car||""; if(car){ if(L.length) L.push(""); L.push(`[${car}]`); } } L.push(`${r.time||""} ${r.place||""}${r.kids?` (${r.kids})`:""}`.trim()); });
+    if(mnList(pk.self).length) L.push("","개인픽업",mnList(pk.self).join(", "));
+    if(pk.note) L.push("",pk.note); sec("픽업 안내",L); }
+  if(f.extra) sec("추가 안내",[f.extra]);
+  return [`📢 ${mnTitle(f)}`,"",...S.flatMap(([t,l],i)=>[`${i+1}. ${t}`,...l,""]),"감사합니다."].join("\n"); }
+const mnBody=t=>t.replace(/^📢[^\n]*\n\n?/,"");
+
+/* ---- 일정 탭과 연결 ---- */
+function mnEvKey(f){ return f.d1&&f.title?`${f.d1}|${f.title}`:""; }
+function mnTimes(s){ const m=String(s||"").match(/\d{1,2}:\d{2}/g)||[]; return m.map(x=>x.padStart(5,"0")); }
+function mnSched(f,oldKey){
+  const key=mnEvKey(f); if(!key) return "";
+  mut("월간 스케줄에도 반영했습니다",()=>{ const list=rows("일정"), P=mnPeople(f), t=mnTimes(f.time);
+    let o=list.find(r=>`${nd(r["날짜"])}|${r["제목"]}`===oldKey)||list.find(r=>`${nd(r["날짜"])}|${r["제목"]}`===key);
+    if(!o){ o=Object.fromEntries(COLS.일정.map(k=>[k,""])); list.push(o); }
+    Object.assign(o,{"날짜":f.d1,"종료일":f.d2&&f.d2!==f.d1?f.d2:"","유형":f.type==="연습경기"?"연습경기":"대회","제목":f.title,"시작":t[0]||o["시작"]||"","종료":t[1]||o["종료"]||"","장소":f.place||"","대상":f.target||"",
+      "준비물":[f.kit&&f.kit.main,f.kit&&f.kit.track&&"단체 츄리닝",...mnList(f.kit&&f.kit.gear)].filter(Boolean).join(", "),"참가":[...P.in,...P.maybe,...P.part].join(", ")});
+    list.sort((a,b)=>(nd(a["날짜"])||"9")<(nd(b["날짜"])||"9")?-1:1); setRows("일정",list); });
+  return key; }
+function mnFromEvent(e){ const f=mnBlank(), ns=splitNames(e["참가"]);
+  Object.assign(f,{type:e["유형"]==="연습경기"?"연습경기":"대회",title:e["제목"]||"",d1:nd(e["날짜"])||"",d2:nd(e["종료일"])||"",target:e["대상"]||"",place:e["장소"]||"",
+    time:[hhmm(e["시작"]),hhmm(e["종료"])].filter(Boolean).join(" - ")});
+  const cls=clsList().filter(c=>splitNames(e["대상"]).includes(c)); if(cls.length) f.tgt.cls=cls; else f.tgt.add=ns;
+  if(e["준비물"]&&!MN_UNI.some(u=>e["준비물"].includes(u))) f.extra="준비물: "+e["준비물"];
+  return f; }
+function mnFormOf(evKey){ const F=A.bdForms||{}; const id=Object.keys(F).find(k=>F[k].evKey===evKey&&(A.board||[]).some(p=>p.id===k)); return id; }
+
+/* ---- 화면 ---- */
+async function mnCfgLoad(){ try{ const j=await api({action:"noticeCfg"}); A.ncfg=j.cfg||{}; }catch(e){ A.ncfg=A.ncfg||{}; A.ncfgErr=/알 수 없는 요청/.test(e.message)?"old":e.message; } if(A.view==="mnotice") render(); }
+function mnInit(id,opt){ opt=opt||{};
+  const F=(A.bdForms||{})[id], p=id&&(A.board||[]).find(x=>x.id===id);
+  A.mn={id:id||null,f:F&&F.form?mnClone(F.form):(opt.form||mnBlank()),evKey:F?F.evKey:(opt.evKey||""),state:p?p.state:"",pin:p?!!p.pin:false,sched:true,push:true,manual:null,from:opt.from||""};
+  if(A.board===undefined) loadBoard(); if(!A.ncfg) mnCfgLoad(); }
+function mnOpen(id,opt){ mnInit(id,opt); if(location.hash==="#mnotice"){ render(); window.scrollTo(0,0); } else location.hash="mnotice"; }
+function mnCopyFrom(id){ const F=(A.bdForms||{})[id]; if(!F||!F.form) return; const f=mnClone(F.form);
+  f.d1="";f.d2="";if(f.fee){f.fee.deadline="";f.fee.tag="";} f.st={};
+  A.mn={...A.mn,id:null,f,evKey:"",state:"",manual:null,from:(A.board||[]).find(p=>p.id===id)?.title||""}; closeLayer(); render(); toast("불러왔습니다 · 날짜·입금 기한·참가 여부를 새로 정해 주세요"); }
+function mnPrevDlg(){ const F=A.bdForms||{}, L=(A.board||[]).filter(p=>F[p.id]&&F[p.id].form).sort((a,b)=>a.at<b.at?1:-1);
+  openLayer(`${head("이전 공지 불러오기","고르면 양식이 채워집니다. 날짜·입금 기한·참가 여부는 비워 둡니다")}<div class="ob">${L.length?L.map(p=>{ const f=F[p.id].form;
+    return `<button type="button" class="mn-prev" data-a="mnCopy" data-v="${esc(p.id)}"><b>${esc(p.title)}</b><span>${esc([f.type,f.place,f.fee&&f.fee.on&&f.fee.amount?(+String(f.fee.amount).replace(/\D/g,"")).toLocaleString()+"원":"",F[p.id].label].filter(Boolean).join(" · "))}</span><small>${esc((p.at||"").slice(0,10))}${p.state==="대기"?" · 발송 대기":""}</small></button>`; }).join("")
+    :`<div class="empty">아직 저장된 경기 공지가 없습니다. 이번에 쓰는 공지부터 저장되어 다음에 불러올 수 있어요.</div>`}</div><div class="of"><button class="btn out" data-a="close">닫기</button></div>`,"dlg"); }
+const mnIn=(k,v)=>`data-k="${k}" value="${esc(v==null?"":v)}" oninput="mnInput(this)"`;
+function mnInput(el){ const k=el.dataset.k; mnSet(k,el.type==="checkbox"?el.checked:el.value); if(A.mn.manual==null) mnPreview(); else mnDirty(); if(el.dataset.re) render(); }
+function mnPreview(){ const t=document.getElementById("mnText"); if(t&&A.mn.manual==null) t.value=mnText(); const h=document.getElementById("mnHead"); if(h) h.textContent=mnTitle(); }
+function mnDirty(){ const b=document.getElementById("mnManual"); if(b) b.hidden=false; }
+function vMatchNotice(){
+  if(!A.mn) mnInit(null);
+  const S=A.mn, f=S.f, cfg=A.ncfg||{}, P=mnPeople(f), kids=P.all, yrs={};
+  mnActive().forEach(m=>{ const y=mnYear(m); if(y) yrs[y]=(yrs[y]||0)+1; });
+  const chip=(on,a,v,t,extra="")=>`<button type="button" class="chip ${on?"on":""}" data-a="${a}" data-v="${esc(v)}" ${extra}>${t}</button>`;
+  const stOf=n=>(f.st||{})[n]||"", stCls={"":"in",maybe:"maybe",out:"out",part:"part"};
+  const sw=(k,on,t)=>`<label class="mn-sw"><input type="checkbox" data-k="${k}" ${on?"checked":""} oninput="mnInput(this)" data-re="1"> ${t}</label>`;
+  const stops=[...new Set(rows("정류장").map(r=>r["정류장"]).filter(Boolean))];
+  const pk=f.pick||{mode:"later",rows:[]};
+  return `<div class="mh"><div><a href="#board" class="btn sm ghost" style="margin:-6px 0 4px -8px">${ic("cl",14)}공지사항</a><h2>${S.id?(S.state==="대기"?"발송 대기 공지 이어 쓰기":"경기 공지 수정"):"경기 공지 쓰기"}</h2><p>대회·리그·연습경기 안내를 양식으로 만듭니다. ${S.from?`<b>‘${esc(S.from)}’</b>에서 불러옴 · `:""}오른쪽 미리보기 그대로 게시됩니다.</p></div>
+   <div class="row"><button class="btn out" data-a="mnPrev">${ic("copy",15)}이전 공지 불러오기</button><button class="btn out" data-a="mnCfg">${ic("edit",15)}기본값(계좌)</button></div></div>
+  ${A.ncfgErr==="old"?`<div class="banner amber">${ic("alert",16)}<span>경기 공지 저장은 Apps Script 새 버전 배포 후 쓸 수 있습니다.</span></div>`:""}
+  <div class="mn-grid"><div class="mn-form">
+   <section class="card pad mn-s"><h3>기본</h3>
+    <div class="row" role="radiogroup" aria-label="종류">${MN_TYPES.map(t=>chip(f.type===t,"mnType",t,t)).join("")}</div>
+    <label class="f">제목 * <small>날짜는 자동으로 앞에 붙어요</small><input class="inp" ${mnIn("title",f.title)} placeholder="예: 서울특별시 왕중왕 풋살 대회"></label>
+    <div class="two"><label class="f">날짜 *<input class="inp" type="date" ${mnIn("d1",f.d1)}></label><label class="f">마지막 날 <small>여러 날일 때</small><input class="inp" type="date" ${mnIn("d2",f.d2)}></label></div>
+    <label class="f">제목 뒤 대상 표기 <small>선택</small><input class="inp" ${mnIn("target",f.target)} placeholder="예: U11&U10"></label></section>
+   <section class="card pad mn-s"><h3><i>1</i>일정 및 장소</h3>
+    <div class="two"><label class="f">시간<input class="inp" ${mnIn("time",f.time)} placeholder="예: 9:30 - 14:00 / 금 16:20, 토·일 19:40"></label><label class="f">장소<input class="inp" list="dlVenues" ${mnIn("place",f.place)} placeholder="예: 잠실종합운동장"></label></div></section>
+   <section class="card pad mn-s"><h3><i>2</i>참가비 ${sw("fee.on",f.fee&&f.fee.on,"넣기")}</h3>
+    ${f.fee&&f.fee.on?`<div class="two"><label class="f">참가비 (원)<input class="inp" inputmode="numeric" ${mnIn("fee.amount",f.fee.amount)} placeholder="35000"></label><label class="f">입금 기한<input class="inp" type="date" ${mnIn("fee.deadline",f.fee.deadline)}></label></div>
+    <div class="f">포함 내역<div class="row">${MN_INCL.map(x=>chip(mnList(f.fee.incl).includes(x),"mnTog","fee.incl|"+x,x)).join("")}</div><input class="inp" ${mnIn("fee.incl",f.fee.incl)} placeholder="쉼표로 구분"></div>
+    <div class="two"><label class="f">입금 표기 예 <small>비우면 경기 날짜(예: 1114)</small><input class="inp" ${mnIn("fee.tag",f.fee.tag)} placeholder="예: 후반기"></label>
+     <div class="f">입금 계좌 <small>기본값</small><div class="mn-acc">${cfg.account?`${ic("check",14)}저장됨 · 공지에 자동으로 들어갑니다`:`<span style="color:var(--r600)">미설정</span>`}<button type="button" class="btn sm ghost" data-a="mnCfg">설정</button></div></div></div>`:""}</section>
+   <section class="card pad mn-s"><h3><i>3</i>선수 준비물</h3>
+    <div class="f">유니폼<div class="row">${MN_UNI.map(u=>chip(f.kit.main===u,"mnKit","main|"+u,u)).join("")}</div><input class="inp" ${mnIn("kit.main",f.kit.main)}></div>
+    <div class="f">보조 유니폼<div class="row">${MN_UNI.map(u=>chip(f.kit.sub===u,"mnKit","sub|"+u,u)).join("")}${chip(!f.kit.sub,"mnKit","sub|","없음")}</div><input class="inp" ${mnIn("kit.sub",f.kit.sub)}></div>
+    <label class="f">G.K 유니폼<input class="inp" ${mnIn("kit.gk",f.kit.gk)}></label>
+    <div class="row">${sw("kit.track",f.kit.track,"단체 츄리닝 필수")}${sw("kit.rental",f.kit.rental,"유니폼 없는 아이 당일 대여")}</div>
+    <div class="f">장비<div class="row">${MN_GEAR.map(x=>chip(mnList(f.kit.gear).includes(x),"mnTog","kit.gear|"+x,x)).join("")}</div><input class="inp" ${mnIn("kit.gear",f.kit.gear)}></div>
+    <div class="f">기타<div class="row">${MN_ETC.map(x=>chip(mnList(f.kit.etc).includes(x),"mnTog","kit.etc|"+x,x)).join("")}</div><input class="inp" ${mnIn("kit.etc",f.kit.etc)}></div></section>
+   <section class="card pad mn-s"><h3><i>4</i>대상 · 참가 선수</h3>
+    <p class="hint" style="margin:0">반·출생연도를 고르면 해당 아이가 모두 들어갑니다 (둘 다 고르면 둘 다 맞는 아이). 알림도 이 대상에게만 갑니다.</p>
+    <div class="f">반<div class="row">${clsList().map(c=>chip((f.tgt.cls||[]).includes(c),"mnCls",c,c)).join("")}</div></div>
+    <div class="f">출생연도<div class="row">${Object.keys(yrs).length?Object.keys(yrs).sort().map(y=>chip((f.tgt.years||[]).includes(y),"mnYr",y,`${y}년생 <small>${yrs[y]}</small>`)).join(""):`<span class="hint">${A.priv?"회원정보에 생년이 없습니다":"비공개 회원정보 시트가 있어야 고를 수 있어요"}</span>`}</div></div>
+    <div class="f">개별 추가<div class="row"><input class="inp" id="mnAddQ" list="dlNames" placeholder="이름 입력 후 추가" style="max-width:220px"><button type="button" class="btn sm sec" data-a="mnAdd">추가</button></div></div>
+    <div class="mn-kids">${kids.length?`<div class="mn-leg"><b>${kids.length}명</b> · 이름을 누르면 <span class="kst in">참가</span>→<span class="kst maybe">선택(괄호)</span>→<span class="kst out">불참</span>→<span class="kst part">일부</span> 순서로 바뀝니다 · <button type="button" class="link" data-a="mnStAll">모두 참가로</button></div>
+     <div class="mn-kl">${kids.map(n=>`<span class="kst-w"><button type="button" class="kst ${stCls[stOf(n)]}" data-a="mnSt" data-v="${esc(n)}" title="${esc(MN_ST.find(x=>x[0]===stOf(n))[1])}">${esc(n)}<small>${stOf(n)?MN_ST.find(x=>x[0]===stOf(n))[1]:""}</small></button><button type="button" class="kx" data-a="mnEx" data-v="${esc(n)}" aria-label="${esc(n)} 대상에서 빼기">×</button></span>`).join("")}</div>
+     <div class="row" style="gap:6px;font-size:12.5px;color:var(--mut)">참가 ${P.in.length} · 선택 ${P.maybe.length} · 불참 ${P.out.length}${P.part.length?` · 일부 ${P.part.length}`:""}${(f.tgt.ex||[]).length?` · 뺀 아이 ${(f.tgt.ex||[]).length} <button type="button" class="link" data-a="mnExReset">되돌리기</button>`:""}</div>`
+     :`<div class="empty">반·출생연도를 고르거나 이름을 추가하세요</div>`}</div>
+    ${P.part.length?`<label class="f">‘일부’ 설명<input class="inp" ${mnIn("partNote",f.partNote)}></label>`:""}
+    <label class="f">불참 연락 기한<input class="inp" ${mnIn("replyBy",f.replyBy)} placeholder="예: 내일 오후 4시까지"></label></section>
+   <section class="card pad mn-s"><h3><i>5</i>픽업 안내</h3>
+    <div class="row">${[["later","전날 공지 예정"],["table","픽업표 넣기"],["none","넣지 않음"]].map(([v,t])=>chip(pk.mode===v,"mnPick",v,t)).join("")}</div>
+    ${pk.mode==="table"?`<div class="mn-pk">${(pk.rows||[]).map((r,i)=>`<div class="mn-pr"><input class="inp" list="dlCarMn" ${mnIn(`pick.rows.${i}.car`,r.car)} placeholder="묶음(선택)" aria-label="차량·요일 묶음"><input class="inp" type="time" ${mnIn(`pick.rows.${i}.time`,r.time)} aria-label="시간"><input class="inp" list="dlStopsMn" ${mnIn(`pick.rows.${i}.place`,r.place)} placeholder="장소" aria-label="장소"><input class="inp" ${mnIn(`pick.rows.${i}.kids`,r.kids)} placeholder="아이 (쉼표)" aria-label="아이"><button type="button" class="btn sm ghost" data-a="mnPrDel" data-v="${i}" aria-label="줄 삭제">${ic("trash",14)}</button></div>`).join("")}
+      <button type="button" class="btn sm sec" data-a="mnPrAdd">${ic("plus",14)}줄 추가</button>
+      <p class="hint" style="margin:0">묶음에 ‘1호차’·‘금요일 픽업’처럼 적으면 공지에 [1호차] 제목으로 나뉩니다.</p><label class="f">개인 픽업 <small>쉼표로 구분</small><input class="inp" ${mnIn("pick.self",pk.self)}></label><label class="f">덧붙일 말<input class="inp" ${mnIn("pick.note",pk.note)} placeholder="예: 오후 운동 픽업은 내일 점심에 안내드리겠습니다."></label></div>
+      <datalist id="dlCarMn"><option value="1호차 🟨"><option value="2호차 ⬛️"><option value="금요일 픽업"><option value="토·일 픽업"></datalist><datalist id="dlStopsMn">${stops.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>`:""}</section>
+   <section class="card pad mn-s"><h3><i>6</i>추가 안내 <small class="muted">선택</small></h3><textarea class="inp" rows="3" data-k="extra" oninput="mnInput(this)" placeholder="예: 주말 오후 수업 있는 아이들은 점심 식사 후 수업 진행하겠습니다.">${esc(f.extra||"")}</textarea></section>
+  </div>
+  <aside class="mn-side"><div class="card pad mn-pv"><div class="row" style="justify-content:space-between"><b>미리보기</b><button type="button" class="btn sm out" data-a="mnCopyTxt">${ic("copy",14)}카톡용 복사</button></div>
+    <p class="hint" style="margin:2px 0 8px">게시판 제목: <b id="mnHead">${esc(mnTitle())}</b></p>
+    <div class="banner amber" id="mnManual" ${S.manual!=null?"":"hidden"} style="margin:0 0 8px">${ic("edit",15)}<span>직접 고친 내용으로 게시됩니다. 왼쪽 입력을 바꿔도 미리보기는 안 바뀝니다. <button type="button" class="link" data-a="mnAuto">입력대로 다시 만들기</button></span></div>
+    <textarea id="mnText" class="inp mn-txt" oninput="A_mnManual(this)" aria-label="공지 본문">${esc(S.manual!=null?S.manual:mnText())}</textarea>
+    <p class="hint" style="margin:6px 0 0">미리보기를 직접 고칠 수도 있어요 (예: 문장 다듬기).</p></div>
+   <div class="card pad mn-opt">
+    <label class="chk"><input type="checkbox" ${S.sched?"checked":""} onchange="A_mnOpt('sched',this.checked)"> 월간 스케줄에도 등록·반영 <small class="muted">날짜·장소·참가 명단</small></label>
+    <label class="chk"><input type="checkbox" ${S.push?"checked":""} onchange="A_mnOpt('push',this.checked)"> 게시할 때 대상 보호자에게 알림 <small class="muted">${esc(mnTgtLabel())}</small></label>
+    <label class="chk"><input type="checkbox" ${S.pin?"checked":""} onchange="A_mnOpt('pin',this.checked)"> 공지사항 맨 위에 고정</label>
+    <p class="hint" style="margin:0">게시 기간: 오늘 ~ ${esc(f.d2||f.d1||"경기 날")} (경기가 끝나면 목록에서 내려감)</p>
+    <div class="row" style="justify-content:flex-end;margin-top:4px"><button class="btn out" data-a="mnSave" data-v="draft">발송 대기로 저장</button><button class="btn" data-a="mnSave" data-v="post">${ic("send",15)}게시하기</button></div></div></aside></div>`;
+}
+function A_mnManual(t){ A.mn.manual=t.value; mnDirty(); }
+function A_mnOpt(k,v){ A.mn[k]=v; }
+function mnCfgDlg(){ const c=A.ncfg||{};
+  openLayer(`${head("경기 공지 기본값","모든 경기 공지에 자동으로 들어갑니다 · 비공개 서버 설정에만 저장")}<form class="ob" id="mnCfgF" onsubmit="return false">
+   <label class="f">참가비 입금 계좌<input class="inp" name="account" maxlength="80" value="${esc(c.account||"")}" placeholder="예: 은행 000-0000-0000 (예금주)" autocomplete="off"></label>
+   <label class="f">입금 방법 문구<input class="inp" name="payHow" maxlength="120" value="${esc(c.payHow||"")}" placeholder="경기 날짜를 아이 이름 뒤에 써주세요."></label>
+   <p class="hint" style="margin:0">계좌는 공지 본문에 들어가 보호자 앱 공지사항에 보입니다(카톡 단톡방 공지와 같음). 개인 계좌 대신 법인 계좌를 쓰세요.</p></form>
+   <div class="of"><button class="btn out" data-a="close">취소</button><button class="btn" data-a="mnCfgSave">저장</button></div>`,"dlg"); }
+async function mnCfgSave(){ const f=fd("mnCfgF"); try{ const j=await api({action:"noticeCfg",set:{account:f.account||"",payHow:f.payHow||""}}); A.ncfg=j.cfg||{}; closeLayer(); toast("기본값을 저장했습니다"); render(); }catch(e){ toast(e.message,false,true); } }
+async function mnSave(draft){
+  const S=A.mn, f=S.f; if(!f.title) return toast("제목을 입력하세요",false,true); if(!f.d1) return toast("날짜를 고르세요",false,true);
+  if(f.d2&&f.d2<f.d1) return toast("마지막 날이 날짜보다 빠릅니다",false,true);
+  const txt=S.manual!=null?S.manual:mnText(), kids=mnKids(), push=!draft&&S.push;
+  if(push&&!kids.length) return toast("알림 대상이 없습니다. 대상을 고르거나 알림을 끄세요",false,true);
+  if(f.fee&&f.fee.on&&!(A.ncfg||{}).account&&!draft) return toast("입금 계좌가 비어 있습니다. [기본값(계좌)]에서 입력하세요",false,true);
+  const go=async()=>{
+    const evKey=S.sched?mnEvKey(f):S.evKey;
+    try{ const j=await api({action:"boardSave",id:S.id||"",title:mnTitle(),body:mnBody(txt),start:"",end:f.d2||f.d1,pin:!!S.pin,draft:!!draft,push,kids,label:mnTgtLabel(),form:f,kind:"경기",evKey});
+      if(S.sched) mnSched(f,S.evKey);
+      const pr=j.push; toast((draft?"발송 대기에 저장했습니다":"게시했습니다")+(pr?(pr.ok?` · 알림 ${pr.sent}대`:` · 알림 실패: ${pr.error}`):"")+(S.sched?" · 월간 스케줄 반영":""),false,!!(pr&&!pr.ok));
+      A.mn=null; A.board=undefined; location.hash="board"; }
+    catch(e){ toast(/알 수 없는 요청|양식/.test(e.message)?"Apps Script 새 버전 배포 후 저장할 수 있습니다":e.message,false,true); } };
+  if(push) return confirmDlg(`대상 보호자에게 알림을 보낼까요?`,`‘[공지] ${mnTitle()}’\n${mnTgtLabel()}의 보호자 기기로 바로 발송됩니다.`,"게시하고 알림 보내기",go);
+  go(); }
+/* 월간 스케줄에서 대회·연습경기를 등록하면 공지 초안을 발송 대기에 만든다 */
+async function mnDraftFromEvent(e){
+  if(!A.ncfg) await mnCfgLoad();
+  const f=mnFromEvent(e);
+  try{ await api({action:"boardSave",title:mnTitle(f),body:mnBody(mnText(f)),start:"",end:f.d2||f.d1,draft:true,label:mnTgtLabel(f),kids:mnKids(f),form:f,kind:"경기",evKey:mnEvKey(f)});
+    A.board=undefined; toast("공지사항 > 발송 대기에 공지 초안을 만들었습니다"); }
+  catch(e){ if(!/알 수 없는 요청/.test(e.message)) toast("공지 초안을 만들지 못했습니다: "+e.message,false,true); } }
+function mnFromMatch(i){ const e=M.events.find(x=>x._i===i); if(!e) return; const key=`${nd(e["날짜"])}|${e["제목"]}`;
+  const go=()=>{ const id=mnFormOf(key); if(id) mnOpen(id); else mnOpen(null,{form:mnFromEvent(e),evKey:key}); };
+  if(A.board===undefined){ api({action:"boardList"}).then(j=>{ A.board=j.posts||[]; A.bdReads=j.reads||null; A.bdForms=j.forms||{}; go(); }).catch(()=>go()); } else go(); }
 
 /* ================= 일자별 변경 ================= */
 function vChanges(){
@@ -1995,27 +2200,29 @@ const AUTO_DEF=[
  {k:"acct_ok",g:"회원가입",t:"가입 승인 완료",when:"관리자가 회원가입 및 관리에서 [승인]을 눌렀을 때",to:"가입한 보호자",ex:["가입이 승인됐어요","○○○ 보호자 계정을 이제 쓸 수 있어요."]},
  {k:"pick_soon",g:"픽업",t:"픽업 10분 전",when:"그날 버스 탑승 시간(기본 시간표 + 결석·장소/시간변경·휴강 반영) 10분 전 (5분마다 확인 · 아이별 한 번)",to:"그 아이 보호자 (로그인했거나 앱에서 아이를 고르고 알림 켠 기기)",ex:["[픽업 10분 전] ○○○ 15:10","수암초 정문 · 오후 픽업 · 늦으면 [감독님께 알리기]로 알려 주세요"]}];
 /* ================= 화면: 공지사항 (게시판) ================= */
-async function loadBoard(){ try{ const j=await api({action:"boardList"}); A.board=j.posts||[]; A.bdReads=j.reads||null; A.bdErr=""; }catch(e){ A.board=null; A.bdErr=/알 수 없는 요청/.test(e.message)?"old":e.message; } if(A.view==="board") render(); }
+async function loadBoard(){ try{ const j=await api({action:"boardList"}); A.board=j.posts||[]; A.bdReads=j.reads||null; A.bdForms=j.forms||{}; A.bdErr=""; }catch(e){ A.board=null; A.bdErr=/알 수 없는 요청/.test(e.message)?"old":e.message; } if(A.view==="board") render(); }
 function bdState(p){ const t=ymd(today());
+  if(p.state==="대기") return ["발송 대기","amber"];
   if(p.state==="숨김") return ["숨김",""];
   if(p.start&&t<p.start) return ["예약 · "+p.start.slice(5).replace("-","/")+"부터","amber"];
   if(p.end&&p.end<t) return ["게시 종료",""];
   return ["게시 중","green"]; }
 function vBoard(){
-  const H=`<div class="mh"><div><h2>공지사항</h2><p><b>두고두고 볼 안내용</b>입니다 (방학 시간표, 회비·유니폼, 휴강 기준 등). 보호자 앱 [공지사항] 메뉴에 게시 기간 동안 남고, 고정한 글이 맨 위에 옵니다. 바로 알려야 하면 저장할 때 ‘알림도 보내기’를 켜세요.</p></div><div class="row"><button class="btn out" data-a="bdReload">${ic("refresh",16)}새로고침</button><button class="btn" data-a="bdNew">${ic("plus",16)}공지 쓰기</button></div></div>`;
+  const H=`<div class="mh"><div><h2>공지사항</h2><p><b>두고두고 볼 안내용</b>입니다 (방학 시간표, 회비·유니폼, 휴강 기준 등). 보호자 앱 [공지사항] 메뉴에 게시 기간 동안 남고, 고정한 글이 맨 위에 옵니다. 바로 알려야 하면 저장할 때 ‘알림도 보내기’를 켜세요.</p></div><div class="row"><button class="btn out" data-a="bdReload">${ic("refresh",16)}새로고침</button><button class="btn out" data-a="bdNew">${ic("plus",16)}일반 공지</button><button class="btn" data-a="mnNew">${ic("mega",16)}경기 공지 쓰기</button></div></div>`;
   if(A.board===undefined&&!A.bdErr){ loadBoard(); return H+`<div class="card pad"><div class="empty">불러오는 중…</div></div>`; }
   if(A.bdErr) return H+(A.bdErr==="old"?`<div class="card pad notice-old"><b>Apps Script 업데이트가 필요합니다</b><p>새 코드를 붙여넣고 [배포 → 배포 관리 → 새 버전]으로 다시 배포하면 이 기능이 켜집니다.</p></div>`:`<div class="card pad"><div class="empty">${esc(A.bdErr)}</div></div>`);
-  const L=A.board||[], live=L.filter(p=>bdState(p)[0]==="게시 중");
-  return H+`<div class="grid g4">
+  const F=A.bdForms||{}, drafts=(A.board||[]).filter(p=>p.state==="대기"), L=(A.board||[]).filter(p=>p.state!=="대기"), live=L.filter(p=>bdState(p)[0]==="게시 중");
+  const dsec=drafts.length?`<div class="card mn-drafts"><div class="mn-dh">${ic("send",15)}<b>발송 대기 ${drafts.length}건</b><span class="hint">보호자에게 아직 안 보입니다 · 고쳐서 게시하세요</span></div>${drafts.map(p=>`<div class="bd-i"><div class="bd-b"><div class="row" style="gap:6px"><span class="bd amber">발송 대기</span>${F[p.id]?`<span class="bd blue">경기 공지</span>`:""}<b class="bd-t">${esc(p.title)}</b></div><p class="hint" style="margin:4px 0 0">${esc((p.at||"").slice(0,16))} · ${esc(p.who||"")}${F[p.id]&&F[p.id].evKey?" · 월간 스케줄에서 만든 초안":""}</p></div><div class="row" style="gap:6px;flex:none"><button class="btn sm" data-a="bdEdit" data-v="${esc(p.id)}">${ic("edit",14)}이어 쓰기</button><button class="btn sm ghost" style="color:var(--r600)" data-a="bdDel" data-v="${esc(p.id)}" aria-label="삭제">${ic("trash",14)}</button></div></div>`).join("")}</div>`:"";
+  return H+dsec+`<div class="grid g4">
    <div class="card pad kpi"><span class="muted">보호자에게 보이는 글</span><b>${live.length}<small> 건</small></b><span class="muted" style="font-size:12px">고정 ${live.filter(p=>p.pin).length}건</span></div>
    <div class="card pad kpi"><span class="muted">전체 글</span><b>${L.length}<small> 건</small></b><span class="muted" style="font-size:12px">예약·종료·숨김 포함</span></div>
   </div>
   <div class="card">${L.length?L.map(p=>{ const [st,c]=bdState(p);
     return `<div class="bd-i${st==="게시 중"?"":" off"}"><div class="bd-b">
-      <div class="row" style="gap:6px;flex-wrap:wrap">${p.pin?`<span class="bd psolid">고정</span>`:""}<span class="bd ${c}">${esc(st)}</span><b class="bd-t">${esc(p.title)}</b></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap">${p.pin?`<span class="bd psolid">고정</span>`:""}<span class="bd ${c}">${esc(st)}</span>${F[p.id]?`<span class="bd blue">경기 공지</span>`:""}<b class="bd-t">${esc(p.title)}</b></div>
       <p class="bd-x">${esc(p.body)}</p>
       <p class="hint" style="margin:4px 0 0">${esc((p.at||"").slice(0,16))} · ${esc(p.who||"")}${p.edited?` · 수정 ${esc(p.edited.slice(5,16))}`:""}${p.start||p.end?` · 기간 ${esc(p.start||"처음")} ~ ${esc(p.end||"계속")}`:""}</p>${bdReadLine(p)}</div>
-      <div class="row" style="gap:6px;flex:none"><button class="btn sm out" data-a="bdPin" data-v="${esc(p.id)}">${p.pin?"고정 해제":"고정"}</button><button class="btn sm out" data-a="bdEdit" data-v="${esc(p.id)}">${ic("edit",14)}수정</button><button class="btn sm ghost" style="color:var(--r600)" data-a="bdDel" data-v="${esc(p.id)}" aria-label="삭제">${ic("trash",14)}</button></div></div>`; }).join("")
+      <div class="row" style="gap:6px;flex:none"><button class="btn sm out" data-a="bdPin" data-v="${esc(p.id)}">${p.pin?"고정 해제":"고정"}</button>${F[p.id]&&F[p.id].form?`<button class="btn sm out" data-a="mnReuse" data-v="${esc(p.id)}" title="이 공지 양식을 불러와 새 공지로">${ic("copy",14)}불러와 새로 쓰기</button>`:""}<button class="btn sm out" data-a="bdEdit" data-v="${esc(p.id)}">${ic("edit",14)}수정</button><button class="btn sm ghost" style="color:var(--r600)" data-a="bdDel" data-v="${esc(p.id)}" aria-label="삭제">${ic("trash",14)}</button></div></div>`; }).join("")
    :`<div class="empty" style="padding:40px 16px">아직 공지가 없습니다. [공지 쓰기]로 첫 글을 올려 보세요.<br><span class="hint">예: 겨울방학 수업 안내, 유니폼 주문 안내, 우천 시 운영 기준</span></div>`}</div>`;
 }
 /* 공지 읽음: 회원 로그인한 보호자는 이름으로, 그 외는 읽은 기기 수로 */
@@ -2057,7 +2264,7 @@ async function bdSave(id){
 function bdDel(id){ const p=(A.board||[]).find(x=>x.id===id); if(!p) return;
   confirmDlg("공지를 삭제할까요?",`‘${p.title}’\n보호자 앱에서 바로 사라집니다. (시트에는 ‘삭제’ 상태로 남습니다)`,"삭제",async()=>{ try{ await api({action:"boardDel",id}); toast("삭제했습니다"); A.board=undefined; render(); }catch(e){ toast(e.message,false,true); } },true); }
 async function bdPin(id){ const p=(A.board||[]).find(x=>x.id===id); if(!p) return;
-  try{ await api({action:"boardSave",id,title:p.title,body:p.body,start:p.start,end:p.end,pin:!p.pin,hidden:p.state==="숨김"}); toast(p.pin?"고정을 해제했습니다":"맨 위에 고정했습니다"); A.board=undefined; render(); }catch(e){ toast(e.message,false,true); } }
+  try{ await api({action:"boardSave",id,title:p.title,body:p.body,start:p.start,end:p.end,pin:!p.pin,hidden:p.state==="숨김",draft:p.state==="대기"}); toast(p.pin?"고정을 해제했습니다":"맨 위에 고정했습니다"); A.board=undefined; render(); }catch(e){ toast(e.message,false,true); } }
 async function loadAuto(){ try{ const j=await api({action:"autoGet"}); A.auto=j; A.autoErr=""; }catch(e){ A.auto=null; A.autoErr=/알 수 없는 요청/.test(e.message)?"old":e.message; } if(A.view==="auto") render(); }
 function vAuto(){
   const H=`<div class="mh"><div><h2>시스템 자동알림</h2><p>정해진 상황이 생기면 시스템이 자동으로 보내는 알림입니다. 항목별로 켜고 끌 수 있고, 설정은 모든 회원에게 똑같이 적용됩니다(전체).</p></div><div class="row"><button class="btn out" data-a="autoReload">${ic("refresh",16)}새로고침</button></div></div>`;
@@ -2119,7 +2326,7 @@ function vLog(){
    :`<tr><td colspan="6"><div class="empty">조건에 맞는 기록이 없습니다</div></td></tr>`}</tbody></table></div></div>`;
 }
 
-const VIEWS={usage:vUsage,dash:vDash,requests:vRequests,members:vMembers,schedule:vSchedule,matches:vMatches,changes:vChanges,routes:vPickup,stops:vStops,push:vPush,log:vLog,accounts:vAccounts,auto:vAuto,board:vBoard};
+const VIEWS={mnotice:vMatchNotice,usage:vUsage,dash:vDash,requests:vRequests,members:vMembers,schedule:vSchedule,matches:vMatches,changes:vChanges,routes:vPickup,stops:vStops,push:vPush,log:vLog,accounts:vAccounts,auto:vAuto,board:vBoard};
 
 /* ================= 이벤트 ================= */
 function go(target){
@@ -2181,7 +2388,29 @@ document.addEventListener("click",e=>{
     case "autoReload": A.auto=undefined; render(); break;
     case "bdReload": A.board=undefined; A.bdErr=""; render(); break;
     case "bdNew": bdDlg(null); break;
-    case "bdEdit": bdDlg(d.v); break;
+    case "bdEdit": if((A.bdForms||{})[d.v]&&(A.bdForms||{})[d.v].form) mnOpen(d.v); else bdDlg(d.v); break;
+    case "mnNew": mnOpen(null); break;
+    case "mnReuse": mnOpen(null); mnCopyFrom(d.v); break;
+    case "mnFromMatch": mnFromMatch(i); break;
+    case "mnPrev": mnPrevDlg(); break;
+    case "mnCopy": mnCopyFrom(d.v); break;
+    case "mnCfg": mnCfgDlg(); break;
+    case "mnCfgSave": mnCfgSave(); break;
+    case "mnType": A.mn.f.type=d.v; render(); break;
+    case "mnTog": { const [k,v]=d.v.split("|"); mnToggleList(k,v); render(); break; }
+    case "mnKit": { const [k,v]=d.v.split("|"); A.mn.f.kit[k]=v; render(); break; }
+    case "mnCls": case "mnYr": { const T=A.mn.f.tgt, k=d.a==="mnCls"?"cls":"years", l=T[k]=T[k]||[]; const j=l.indexOf(d.v); j>=0?l.splice(j,1):l.push(d.v); render(); break; }
+    case "mnAdd": { const q=($("#mnAddQ")||{}).value||""; const n=q.trim(); if(!n) break; if(!M.members.some(m=>m["이름"]===n)) { toast("명단에 없는 이름입니다",false,true); break; } const T=A.mn.f.tgt; T.add=[...new Set([...(T.add||[]),n])]; T.ex=(T.ex||[]).filter(x=>x!==n); render(); break; }
+    case "mnSt": { const st=A.mn.f.st=A.mn.f.st||{}, order=MN_ST.map(x=>x[0]), cur=st[d.v]||""; const nx=order[(order.indexOf(cur)+1)%order.length]; if(nx) st[d.v]=nx; else delete st[d.v]; render(); break; }
+    case "mnStAll": A.mn.f.st={}; render(); break;
+    case "mnEx": { const T=A.mn.f.tgt; T.add=(T.add||[]).filter(x=>x!==d.v); if(mnKids().includes(d.v)) T.ex=[...new Set([...(T.ex||[]),d.v])]; render(); break; }
+    case "mnExReset": A.mn.f.tgt.ex=[]; render(); break;
+    case "mnPick": A.mn.f.pick=A.mn.f.pick||{rows:[]}; A.mn.f.pick.mode=d.v; if(d.v==="table"&&!(A.mn.f.pick.rows||[]).length) A.mn.f.pick.rows=[{car:"",time:"",place:"",kids:""}]; render(); break;
+    case "mnPrAdd": { const r=A.mn.f.pick.rows=A.mn.f.pick.rows||[]; const last=r[r.length-1]||{}; r.push({car:last.car||"",time:"",place:"",kids:""}); render(); break; }
+    case "mnPrDel": A.mn.f.pick.rows.splice(+d.v,1); render(); break;
+    case "mnAuto": A.mn.manual=null; render(); break;
+    case "mnCopyTxt": { const t=($("#mnText")||{}).value||""; navigator.clipboard.writeText(t).then(()=>toast("공지문을 복사했습니다 · 카톡에 붙여넣기 전에 내용 확인"),()=>toast("복사하지 못했습니다. 미리보기를 길게 눌러 복사하세요",false,true)); break; }
+    case "mnSave": mnSave(d.v==="draft"); break;
     case "bdSave": bdSave(d.v); break;
     case "bdDel": bdDel(d.v); break;
     case "bdPin": bdPin(d.v); break;
@@ -2381,19 +2610,22 @@ function demoApi(req){
     if(["accounts","joinCode","acctSet","acctPhoto","reads","remind","reqRemind","autoGet","autoSet"].includes(req.action)) return res(demoAcct(req));
     if(req.action==="visitStats"){ const daily=[]; for(let k=13;k>=0;k--){ const d=ymd(addDays(today(),-k)), v=k>9?0:[0,0,0,0,9,12,8,14,11,15][9-k]||0; daily.push({date:d,dev:v,visits:Math.round(v*1.6),inst:Math.round(v*.6)}); } return res({ok:true,stats:{devices:31,installed:18,push:12,members:3,visits:214,today:15,d7:27,d30:31,byOs:{iOS:14,Android:15,PC:2},instByOs:{iOS:8,Android:10},daily,since:ymd(addDays(today(),-9))+" 18:20"}}); }
     if(req.action==="boardRemind") return res({ok:true,sent:1,failed:0});
+    if(req.action==="noticeCfg"){ if(req.set) DEMO_NCFG={...req.set}; return res({ok:true,cfg:clone(DEMO_NCFG)}); }
     if(["boardList","boardSave","boardDel"].includes(req.action)){
-      DEMO_BOARD=DEMO_BOARD||[{id:"1",at:"2026-12-10 09:00",title:"겨울방학 수업 시간 안내",body:"12/29(월)부터 겨울방학 시간표로 운영합니다.\n오후 픽업은 30분씩 당겨집니다. 자세한 시간은 [픽업시간표 보기]에서 확인해 주세요.",pin:true,start:"",end:"",who:"김감독",state:"게시",edited:""},{id:"2",at:"2026-12-15 18:20",title:"동계 유니폼 주문 안내",body:"12/24까지 사이즈를 회원정보에 남겨 주세요.",pin:false,start:"",end:"2026-12-24",who:"코치A",state:"게시",edited:""},{id:"3",at:"2026-12-17 21:00",title:"설 연휴 휴강 안내",body:"2/16~2/18 휴강합니다.",pin:false,start:"2027-02-01",end:"2027-02-18",who:"김감독",state:"게시",edited:""}];
-      if(req.action==="boardList") return res({ok:true,posts:clone(DEMO_BOARD).sort((a,b)=>(b.pin-a.pin)||(a.at<b.at?1:-1)),reads:{posts:{"1":{devs:21,acc:{A1:"2026-12-10 09:14",A2:"2026-12-10 12:40"}}},accounts:[{id:"A1",kid:"이하준",parent:"어머니",push:true},{id:"A2",kid:"강도윤",parent:"아버지",push:true},{id:"A3",kid:"박서준",parent:"어머니",push:true}]}});
+      DEMO_FORMS=DEMO_FORMS||{"5":{kind:"경기",label:"선수반 8명",kids:[],evKey:"",at:"2026-11-10 20:00",form:{...mnBlank(),type:"대회",title:"(예시) 구청장배 유소년 풋살 대회",d1:"2026-11-14",target:"U10",time:"9:30 - 14:00",place:"(예시) 구민체육센터",fee:{on:true,amount:"35000",incl:"대회참가비, 식비",tag:"",deadline:"2026-11-13"},tgt:{cls:["선수반"],years:[],add:[],ex:[]}}}};
+      DEMO_BOARD=DEMO_BOARD||[{id:"1",at:"2026-12-10 09:00",title:"겨울방학 수업 시간 안내",body:"12/29(월)부터 겨울방학 시간표로 운영합니다.\n오후 픽업은 30분씩 당겨집니다. 자세한 시간은 [픽업시간표 보기]에서 확인해 주세요.",pin:true,start:"",end:"",who:"김감독",state:"게시",edited:""},{id:"5",at:"2026-11-10 20:00",title:"11/14 (예시) 구청장배 유소년 풋살 대회 안내 U10",body:"(예시 공지)",pin:false,start:"",end:"2026-11-14",who:"김감독",state:"게시",edited:""},{id:"2",at:"2026-12-15 18:20",title:"동계 유니폼 주문 안내",body:"12/24까지 사이즈를 회원정보에 남겨 주세요.",pin:false,start:"",end:"2026-12-24",who:"코치A",state:"게시",edited:""},{id:"3",at:"2026-12-17 21:00",title:"설 연휴 휴강 안내",body:"2/16~2/18 휴강합니다.",pin:false,start:"2027-02-01",end:"2027-02-18",who:"김감독",state:"게시",edited:""}];
+      if(req.action==="boardList") return res({ok:true,posts:clone(DEMO_BOARD).sort((a,b)=>(b.pin-a.pin)||(a.at<b.at?1:-1)),forms:clone(DEMO_FORMS),reads:{posts:{"1":{devs:21,acc:{A1:"2026-12-10 09:14",A2:"2026-12-10 12:40"}}},accounts:[{id:"A1",kid:"이하준",parent:"어머니",push:true},{id:"A2",kid:"강도윤",parent:"아버지",push:true},{id:"A3",kid:"박서준",parent:"어머니",push:true}]}});
       if(req.action==="boardDel"){ DEMO_BOARD=DEMO_BOARD.filter(p=>p.id!==req.id); return res({ok:true}); }
-      const o={title:req.title,body:req.body,pin:!!req.pin,start:req.start||"",end:req.end||"",state:req.hidden?"숨김":"게시"};
-      if(req.id) Object.assign(DEMO_BOARD.find(p=>p.id===req.id),o,{edited:nowStr()}); else DEMO_BOARD.push({id:String(DEMO_BOARD.length+10),at:nowStr(),who:A.who,edited:"",...o});
-      return res({ok:true,push:req.push&&!req.hidden?{ok:true,sent:12}:null}); }
+      const o={title:req.title,body:req.body,pin:!!req.pin,start:req.start||"",end:req.end||"",state:req.draft?"대기":req.hidden?"숨김":"게시"};
+      let id=req.id; if(id) Object.assign(DEMO_BOARD.find(p=>p.id===id),o,{edited:nowStr()}); else { id=String(DEMO_BOARD.length+10); DEMO_BOARD.push({id,at:nowStr(),who:A.who,edited:"",...o}); }
+      if(req.form) DEMO_FORMS[id]={kind:req.kind||"경기",form:clone(req.form),label:req.label||"",kids:req.kids||[],evKey:req.evKey||"",at:nowStr()};
+      return res({ok:true,id,push:req.push&&!req.hidden&&!req.draft?{ok:true,sent:(req.kids||[]).length||12}:null}); }
     if(req.action==="save"){ for(const c of req.changes){ if(JSON.stringify(DEMO_DB[c.tab])!==JSON.stringify(c.base)){ const e=new Error(`‘${c.tab}’ 탭이 그사이 수정되었습니다`); e.res={ok:false,conflict:c.tab}; return rej(e); } }
       req.changes.forEach(c=>DEMO_DB[c.tab]=clone(c.rows)); return res({ok:true,data:clone(DEMO_DB)}); }
   },250));
 }
 let DEMO_ACC=null, DEMO_JOIN="TP2027", DEMO_RR=false;
-let DEMO_AUTO=null, DEMO_BOARD=null;
+let DEMO_AUTO=null, DEMO_BOARD=null, DEMO_FORMS=null, DEMO_NCFG={account:"(예시) 은행 000-0000-0000 (예금주 태풍FC)",payHow:""};
 function demoAcct(req){
   if(req.action==="autoGet"||req.action==="autoSet"){ DEMO_AUTO=DEMO_AUTO||{req_new:{on:true,n30:12,last:"2026-12-18 08:40"},req_remind:{on:false,n30:0,last:""},req_done:{on:true,n30:9,last:"2026-12-18 09:10"},acct_wait:{on:true,n30:2,last:"2026-12-17 20:05"},acct_ok:{on:true,n30:5,last:"2026-12-18 09:12"},pick_soon:{on:false,n30:0,last:""}};
     if(req.action==="autoSet"){ DEMO_AUTO[req.item].on=!!req.on; return {ok:true,on:!!req.on}; } return {ok:true,items:JSON.parse(JSON.stringify(DEMO_AUTO)),admins:1}; }
@@ -2494,9 +2726,9 @@ function demoData(){
       {ch:"일정",sel:"#amain .mh [data-a='evNew']",title:"⑪ + 일정",
        body:"대회·행사·훈련을 고르고 집합 시간·장소·준비물을 적습니다. <b>매주 같은 요일 반복</b>, 보호자 앱에 <b>‘경기’ 알림 표시</b>도 여기서 켭니다."},
       {ch:"대회",sel:function(){ var b=q("#amain [data-a='rsvp']"); return b&&b.closest(".card"); },pre:nav("matches"),title:"⑫ 대회 카드",
-       body:"<span class='k'>참가 명단</span>에서 반(U8·U10·U12)별로 체크하고, <span class='k'>공지문</span>을 누르면 날짜·집합·준비물·참가자가 정리된 문구가 <b>복사</b>됩니다."},
-      {ch:"대회",sel:"#amain [data-a='notice']",title:"⑬ 공지문 복사 → 카톡에 붙여넣기",
-       body:"복사한 문구는 보내기 전에 <b>날짜·장소를 한 번 더 확인</b>하세요. 보호자 단톡 발송은 담당 코치가 확인한 뒤 보냅니다."},
+       body:"<span class='k'>참가 명단</span>에서 반(U8·U10·U12)별로 체크하고, <span class='k'>공지 만들기</span>를 누르면 날짜·장소·참가자가 채워진 <b>경기 공지 양식</b>이 열립니다."},
+      {ch:"대회",sel:"#amain [data-a='mnFromMatch']",title:"⑬ 경기 공지 — 양식으로 빠르게",
+       body:"참가비·준비물·참가 선수·픽업을 칸에서 고르면 공지문이 완성됩니다. <b>이전 공지 불러오기</b>로 지난 글을 고쳐 쓰고, 게시하면 대상 보호자에게만 알림이 갑니다. <span class='k'>카톡용 복사</span>도 있어요. 보내기 전에 <b>날짜·장소를 한 번 더 확인</b>하세요."},
             {ch:"노선",sel:function(){ var b=q("#amain [data-a='routeDay']"); return b&&b.closest(".row"); },pre:nav("routes"),title:"⑭ 픽업관리 — 일자 고르기",
        body:"일자를 고르면 요일이 자동으로 나오고 그날의 시간·위치·탑승 아이가 표로 보입니다. <b>매주 반복</b>(기본)은 매주 같은 요일에, <b>이 날만</b>은 그 하루에만 적용됩니다."},
       {ch:"노선",sel:"#amain .pk-t",title:"⑮ 시간대 표",
