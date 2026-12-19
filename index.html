@@ -526,6 +526,23 @@ body.sk .bd-pin { background: #0f172a; color: #fff; }
 body.sk .bd-new { background: #ffe4e6; color: #be123c; }
 body.sk .bd-body { padding: 0 16px 16px; white-space: pre-line; font-size: 14.5px; line-height: 1.7; color: #334155; border-top: 1px dashed var(--color-rule); padding-top: 12px; margin: 0 16px; padding-left: 0; padding-right: 0; }
 body.sk .bd-end { margin: 10px 0 0; font-size: 12.5px; color: var(--color-muted); }
+body.sk .bd-rp { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 20px; }
+body.sk .bd-rp.need { background: #fef3c7; color: #92400e; } body.sk .bd-rp.in { background: #dcfce7; color: #166534; } body.sk .bd-rp.out { background: #f1f5f9; color: #475569; }
+body.sk .bd-files { display: grid; gap: 6px; margin: 0 16px 14px; } body.sk .bd-files > b { font-size: 13px; color: var(--color-muted); }
+body.sk .bd-file { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-rule); border-radius: 10px; background: #fff; color: #1d4ed8; text-decoration: none; font-size: 14px; }
+body.sk .bd-file span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } body.sk .bd-file small { color: var(--color-muted); }
+body.sk .bd-ask { margin: 0 16px 16px; padding: 14px; border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb; }
+body.sk .bd-ask.done { border-color: #bbf7d0; background: #f0fdf4; } body.sk .bd-ask.closed { border-color: var(--color-rule); background: var(--color-paper-2); }
+body.sk .bd-ask-h { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+body.sk .bd-ask-h b { font-size: 15px; } body.sk .bd-ask-h small { color: var(--color-muted); font-size: 12.5px; }
+body.sk .bd-ask-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 8px; }
+body.sk .bd-ask-btns button { min-height: 48px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font: inherit; font-size: 16px; font-weight: 700; color: #0f172a; cursor: pointer; }
+body.sk .bd-ask-btns button.on.in { background: #16a34a; border-color: #16a34a; color: #fff; } body.sk .bd-ask-btns button.on.out { background: #475569; border-color: #475569; color: #fff; }
+body.sk .bd-ask-btns button:disabled { opacity: .55; cursor: default; }
+body.sk .bd-ask input { width: 100%; box-sizing: border-box; min-height: 42px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: 14.5px; background: #fff; }
+body.sk .bd-ask p { margin: 8px 0 0; font-size: 13px; color: #475569; line-height: 1.5; }
+body.sk .bd-login { margin-top: 12px; padding: 12px 14px; border: 1px dashed #cbd5e1; border-radius: 12px; font-size: 13.5px; color: #475569; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+body.sk .bd-login button { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid #0f172a; border-radius: 999px; background: #0f172a; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 body.sk .bd-empty { padding: 40px 16px; text-align: center; color: var(--color-muted); border: 1px dashed var(--color-rule); border-radius: 12px; }
 body.sk .bell-sub { margin: -4px 0 10px; font-size: 13px; color: var(--color-muted); }
 body.sk .bell-sub a { color: inherit; font-weight: 700; text-decoration: underline; }
@@ -2528,7 +2545,9 @@ function copyText(text, btn, label){
   }).catch(()=>prompt("아래 내용을 복사하세요",text));
 }
 function copyNotice(btn){ copyText($("noticeText").value, btn, "공지문 복사"); }
-function copyAccount(btn){ copyText("농협 351-0885-292793 태풍축구클럽", btn, "계좌 복사"); }
+/* 회비·유니폼 계좌 (관리자 경기 공지의 기본 입금 계좌로도 씀) */
+const CLUB_ACCOUNT="농협 351-0885-292793 태풍축구클럽";
+function copyAccount(btn){ copyText(CLUB_ACCOUNT, btn, "계좌 복사"); }
 async function reloadData(){ await loadData(); renderStatus(); renderAll(); }
 
 /* ===== 렌더 ===== */
@@ -2813,14 +2832,15 @@ function bellGo(u){
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ bellLoad(); boardLoad(); } });
 
 /* ===== 공지사항 게시판 (#업데이트 3차): 관리자 콘솔 [소통 → 공지사항]에서 쓴 글 ===== */
-const BOARD={posts:null, open:"", busy:false, err:false};
+const BOARD={posts:null, open:"", busy:false, err:false, asks:{}};
+try{ BOARD.asks=JSON.parse(localStorage.getItem("fctp-asks")||"{}")||{}; }catch(e){}
 try{ BOARD.posts=JSON.parse(localStorage.getItem("fctp-board")||"null"); }catch(e){}
 const boardKey=p=>p.id+"|"+(p.edited||p.at);
 function boardRead(){ try{ return JSON.parse(localStorage.getItem("fctp-board-read")||"[]"); }catch(e){ return []; } }
 function boardMark(p){ const r=boardRead(), k=boardKey(p); if(r.includes(k)) return; r.push(k); try{ localStorage.setItem("fctp-board-read",JSON.stringify(r.slice(-200))); }catch(e){} boardBadge(); }
 function boardUnread(){ const r=boardRead(); return (BOARD.posts||[]).filter(p=>!r.includes(boardKey(p))); }
 function boardBadge(){
-  const n=boardUnread().length, b=$("boardN"); if(b){ b.hidden=!n; b.textContent=n>9?"9+":n; }
+  const n=new Set([...boardUnread().map(p=>p.id),...askNeed().map(q=>q.id)]).size, b=$("boardN"); if(b){ b.hidden=!n; b.textContent=n>9?"9+":n; }
   renderBoardStrip();
 }
 async function boardLoad(){
@@ -2832,7 +2852,32 @@ async function boardLoad(){
       if(ch&&currentView==="board") renderBoard(); }
     else if(!BOARD.posts) BOARD.err=true;
   }catch(e){ if(!BOARD.posts) BOARD.err=true; }
-  BOARD.busy=false; boardBadge();
+  BOARD.busy=false; boardBadge(); boardAskLoad();
+}
+/* 참여/불참 회신 (회원 로그인 보호자, 공지 대상 아이만) */
+async function boardAskLoad(){
+  const a=acct(); if(!a||IS_DEMO||!WRITE_URL){ if(Object.keys(BOARD.asks).length){ BOARD.asks={}; boardAskSave(); } return; }
+  try{ const j=await acctApi({action:"boardAsk",token:a.token}); const m={}; (j.asks||[]).forEach(x=>m[x.id]=x);
+    const ch=JSON.stringify(m)!==JSON.stringify(BOARD.asks); BOARD.asks=m; boardAskSave(); if(ch){ if(currentView==="board") renderBoard(); boardBadge(); } }catch(e){}
+}
+function boardAskSave(){ try{ localStorage.setItem("fctp-asks",JSON.stringify(BOARD.asks)); }catch(e){} }
+function askNeed(){ return Object.values(BOARD.asks||{}).filter(x=>x.open&&!x.reply&&(BOARD.posts||[]).some(p=>p.id===x.id)); }
+function boardFilesHtml(p){ const L=(p.files||[]).filter(f=>/^https:\/\/drive\.google\.com\//.test(f.url||"")); if(!L.length) return "";
+  const sz=n=>n>=1048576?(n/1048576).toFixed(1)+"MB":Math.max(1,Math.round((n||0)/1024))+"KB";
+  return `<div class="bd-files"><b>첨부파일 ${L.length}개</b>${L.map(f=>`<a class="bd-file" href="${esc(f.url)}" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span>${esc(f.name)}</span><small>${sz(f.size)}</small></a>`).join("")}</div>`; }
+function askTag(q){ return !q?"":q.reply==="참여"?`<span class="bd-rp in">참여 회신</span>`:q.reply==="불참"?`<span class="bd-rp out">불참 회신</span>`:q.open?`<span class="bd-rp need">회신 필요</span>`:""; }
+function askBox(q){ if(!q) return ""; const kid=esc((acct()||{account:{}}).account.kid||""), id=esc(q.id), r=q.reply;
+  const until=q.until?`${boardDate(q.until)}(${"일월화수목금토"[new Date(q.until+"T00:00:00").getDay()]})까지`:"";
+  if(!q.open) return `<div class="bd-ask closed"><div class="bd-ask-h"><b>${r?`${kid} · ${esc(r)}로 회신했어요`:"회신이 마감됐어요"}</b><small>${until?until+" 마감":""}</small></div><p>바꿔야 하면 감독님께 직접 연락해 주세요.</p></div>`;
+  return `<div class="bd-ask${r?" done":""}"><div class="bd-ask-h"><b>${kid} 참여 여부를 알려 주세요</b><small>${until}</small></div>
+    <div class="bd-ask-btns" role="group" aria-label="참여 여부"><button type="button" class="in${r==="참여"?" on":""}" aria-pressed="${r==="참여"}" onclick="boardReply('${id}','참여',this)">참여</button><button type="button" class="out${r==="불참"?" on":""}" aria-pressed="${r==="불참"}" onclick="boardReply('${id}','불참',this)">불참</button></div>
+    <input id="bdMemo${id}" maxlength="100" value="${esc(q.memo||"")}" placeholder="감독님께 한마디 (선택) 예: 늦게 도착" aria-label="메모">
+    <p>${r?`✓ <b>${esc(r)}</b>로 회신했어요 · ${esc(String(q.at||"").slice(5).replace("-","/"))}${q.by?" ("+esc(q.by)+")":""}<br>바꾸거나 메모를 고치려면 다시 눌러 주세요.`:"누르면 감독님께 바로 전달돼요. 마감 전까지 바꿀 수 있어요."}</p></div>`; }
+async function boardReply(id,r,btn){
+  const a=acct(); if(!a) return acctAuth("login"); const m=$("bdMemo"+id), memo=m?m.value.trim():"";
+  const bs=btn?btn.parentNode.querySelectorAll("button"):[]; bs.forEach(b=>b.disabled=true);
+  try{ const j=await acctApi({action:"boardReply",token:a.token,id,reply:r,memo}); BOARD.asks[id]=j.ask; boardAskSave(); renderBoard(); boardBadge(); toast(r==="참여"?"참여로 회신했어요":"불참으로 회신했어요"); }
+  catch(e){ bs.forEach(b=>b.disabled=false); toast(e.message,"err"); boardAskLoad(); }
 }
 const boardDate=s=>{ const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m?`${+m[2]}/${+m[3]}`:""; };
 function renderBoard(){
@@ -2842,10 +2887,11 @@ function renderBoard(){
   if(!L.length){ el.innerHTML=`<div class="bd-empty">아직 올라온 공지가 없어요.</div>`; return; }
   el.innerHTML=L.map(p=>{ const nw=!r.includes(boardKey(p)), op=BOARD.open===p.id;
     return `<article class="bd-post${op?" open":""}" data-bid="${esc(p.id)}"><button type="button" class="bd-h" aria-expanded="${op}" onclick="boardToggle('${esc(p.id)}')">
-      <span class="bd-tags">${p.pin?`<span class="bd-pin">고정</span>`:""}${nw?`<span class="bd-new">새 글</span>`:""}</span>
+      <span class="bd-tags">${p.pin?`<span class="bd-pin">고정</span>`:""}${nw?`<span class="bd-new">새 글</span>`:""}${askTag(BOARD.asks[p.id])}</span>
       <b>${esc(p.title)}</b><small>${boardDate(p.at)}${p.edited?" · 수정됨":""}</small>
       <svg class="bd-chev" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="bd-body"${op?"":" hidden"}>${esc(p.body)}${p.end?`<p class="bd-end">${boardDate(p.end)}까지 게시</p>`:""}</div></article>`; }).join("");
+      <div class="bd-body"${op?"":" hidden"}>${esc(p.body)}${p.end?`<p class="bd-end">${boardDate(p.end)}까지 게시</p>`:""}</div>${op?boardFilesHtml(p):""}${op?askBox(BOARD.asks[p.id]):""}</article>`; }).join("")
+    +(!acct()&&!IS_DEMO?`<div class="bd-login"><span>회원 로그인하면 대회·연습경기 공지에 <b>참여/불참</b>을 앱에서 바로 회신할 수 있어요.</span><button type="button" onclick="acctOpen('login')">로그인·가입</button></div>`:"");
   const o=L.find(p=>p.id===BOARD.open); if(o){ boardMark(o); boardSeenSend(o); const a=el.querySelector(`[data-bid="${CSS.escape(o.id)}"]`); if(a&&BOARD.scroll){ BOARD.scroll=false; setTimeout(()=>a.scrollIntoView({block:"start",behavior:"smooth"}),60); } }
 }
 function boardToggle(id){ BOARD.open=BOARD.open===id?"":id; renderBoard(); }
@@ -2859,6 +2905,8 @@ function renderBoardStrip(){
   const el=$("boardStrip"); if(!el) return;
   /* 같은 공지가 새 알림 배너에 이미 떠 있으면 그 글은 빼고 표시 */
   const bb=$("bellBanner"), bt=bb&&!bb.hidden?bb.textContent:"";
+  const nd=currentView==="board"?[]:askNeed();
+  if(nd.length){ const q=nd[0]; el.innerHTML=`<button type="button" class="bd-strip" onclick="BOARD.open='${esc(q.id)}';BOARD.scroll=true;showView('board')"><span class="bd-strip-k">회신</span><b>${esc(q.title)}</b><small>${nd.length>1?`외 ${nd.length-1}건 · `:""}참여/불참 알려 주세요</small><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>`; return; }
   const u=boardUnread().filter(x=>!(bt&&bt.includes(x.title))), p=currentView==="board"?null:(u.find(x=>x.pin)||u[0]);
   el.innerHTML=p?`<button type="button" class="bd-strip" onclick="BOARD.open='${esc(p.id)}';BOARD.scroll=true;showView('board')">`+
     `<span class="bd-strip-k">공지</span><b>${esc(p.title)}</b>${u.length>1?`<small>외 ${u.length-1}건</small>`:""}<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button>`:"";
@@ -2982,7 +3030,7 @@ async function acctLogin(){
   try{ const j=await acctApi({action:"login",kid:v("kid"),pin:v("pin")}); acctSet({token:j.token,account:j.account}); closeModal(); toast(`${j.account.kid} ${j.account.parent}님, 로그인했어요`); acctAfterLogin(); }
   catch(e){ $("acMsg").textContent=e.message; b.disabled=false; b.textContent="로그인"; }
 }
-function acctAfterLogin(){ const a=acct(); if(!a) return; if(S.kidNames.includes(a.account.kid)) selectKid(a.account.kid); acctSync(); }
+function acctAfterLogin(){ const a=acct(); if(!a) return; if(S.kidNames.includes(a.account.kid)) selectKid(a.account.kid); acctSync(); boardAskLoad(); }
 /* 서버와 맞추기: 다른 기기에서 확인한 알림 반영, 이 기기 알림 토큰 등록, 밀린 확인 보내기 */
 async function acctSync(){
   const a=acct(); if(!a||IS_DEMO) return;
@@ -3018,7 +3066,7 @@ async function acctSaveProfile(first){
   try{ const j=await acctApi({action:"profileSave",token:a.token,profile:acctProfile(F),photo:acPhoto}); acPhoto=""; acctSet({...acct(),profile:j.profile}); toast("아이 정보를 저장했어요"); first?closeModal():acctMe(); }
   catch(e){ $("acMsg").textContent=e.message; b.disabled=false; b.textContent="저장"; }
 }
-function acctLogout(){ const a=acct(); if(a) acctApi({action:"logout",token:a.token}).catch(()=>{}); acctSet(null); closeModal(); toast("로그아웃했어요"); }
+function acctLogout(){ const a=acct(); if(a) acctApi({action:"logout",token:a.token}).catch(()=>{}); acctSet(null); BOARD.asks={}; boardAskSave(); if(currentView==="board") renderBoard(); boardBadge(); closeModal(); toast("로그아웃했어요"); }
 
 /* ===== 감독님께 알리기 (보호자 → 관리자) ===== */
 const RPT_TYPES=[["결석","그날 수업·버스 모두 빠져요"],["지각","늦게 도착해요"],["개인픽업","버스 대신 직접 데려가요"],["참여","대회·행사에 참가해요"],["불참","대회·행사에 빠져요"]];
