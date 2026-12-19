@@ -1137,7 +1137,29 @@ body.sk .ev-kv dd .uni-chip{margin:-2px 0}
       <img class="logo-mark logo-img" src="icons/logo-256.png" alt="" width="44" height="44">
       <h1>태풍축구클럽<span>스케줄 및 픽업 안내</span></h1>
     </div>
-    <div class="nav-label">보기</div>
+    <button class="nav-btn" id="acctNav" onclick="acctOpen();document.getElementById('sidebar').classList.remove('open')">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <span id="acctNavT">회원 로그인</span>
+    </button>
+    <div class="nav-label" style="margin-top:10px">소식</div>
+    <button class="nav-btn" data-view="board" id="boardNav">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+      <span>공지사항</span><i class="bell-n" id="boardN" hidden></i>
+    </button>
+    <button class="nav-btn" id="bellNav" onclick="bellOpen();document.getElementById('sidebar').classList.remove('open')"><svg aria-hidden="true" viewBox="0 0 24 24"  fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>알림함</span><i class="bell-n" hidden></i></button>
+    <button class="nav-btn" id="pushNav" onclick="pushToggle();document.getElementById('sidebar').classList.remove('open')" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      <span id="pushNavT">알림 받기 · 꺼짐</span>
+    </button>
+    <button class="nav-btn" id="reportNav" onclick="reportDlg();document.getElementById('sidebar').classList.remove('open')">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+      감독님께 알리기
+    </button>
+    <button class="nav-btn" data-view="info">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      유니폼과 회비
+    </button>
+    <div class="nav-label" style="margin-top:10px">일정 및 픽업</div>
     <button class="nav-btn active" data-view="calendar">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       캘린더
@@ -1149,10 +1171,6 @@ body.sk .ev-kv dd .uni-chip{margin:-2px 0}
     <button class="nav-btn" data-view="map">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
       노선별 보기
-    </button>
-    <button class="nav-btn" data-view="info">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-      유니폼과 회비
     </button>
     <div id="adminNav" style="display:none">
       <div class="nav-label" style="margin-top:10px">관리</div>
@@ -1169,24 +1187,6 @@ body.sk .ev-kv dd .uni-chip{margin:-2px 0}
       정류장별 정리
     </button>
     </div>
-    <div class="nav-label" style="margin-top:10px">소식</div>
-    <button class="nav-btn" data-view="board" id="boardNav">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-      <span>공지사항</span><i class="bell-n" id="boardN" hidden></i>
-    </button>
-    <button class="nav-btn" id="acctNav" onclick="acctOpen();document.getElementById('sidebar').classList.remove('open')">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-      <span id="acctNavT">회원 로그인</span>
-    </button>
-    <button class="nav-btn" id="reportNav" onclick="reportDlg();document.getElementById('sidebar').classList.remove('open')">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
-      감독님께 알리기
-    </button>
-    <button class="nav-btn" id="bellNav" onclick="bellOpen();document.getElementById('sidebar').classList.remove('open')"><svg aria-hidden="true" viewBox="0 0 24 24"  fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>알림함</span><i class="bell-n" hidden></i></button>
-    <button class="nav-btn" id="pushNav" onclick="pushToggle();document.getElementById('sidebar').classList.remove('open')" hidden>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-      <span id="pushNavT">알림 받기</span>
-    </button>
     <button class="nav-btn nav-upd" id="updNav" data-upd-open onclick="document.getElementById('sidebar').classList.remove('open')">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
       <span>업데이트 내역</span><i class="upd-n" data-upd-n hidden></i>
@@ -2587,7 +2587,7 @@ function pushSend(token,platform){
 }
 function pushRender(){
   const P=window.FCTPPush; if(!P||!pushCfg) return;
-  const on=P.isOn(PUSH_KEY); if(!$("pushNav").classList.contains("busy")) $("pushNavT").textContent=on?"알림 켜짐 ✓":"알림 받기"; $("pushNav").classList.toggle("push-on",on);
+  const on=P.isOn(PUSH_KEY); if(!$("pushNav").classList.contains("busy")) $("pushNavT").textContent=on?"알림 받기 · 켜짐 ✓":"알림 받기 · 꺼짐"; $("pushNav").classList.toggle("push-on",on);
   let closed=0; try{ closed=+localStorage.getItem("fctp-pushbar-x")||0; }catch(e){}
   $("pushBar").hidden=on||!P.supported()||P.needsInstall()||P.permission()!=="default"||Date.now()-closed<14*864e5;
 }
@@ -4029,7 +4029,7 @@ function guideCardClose(later){ try{ localStorage.setItem("fctp-guidecard-x",Str
       {ch:"소식",sel:function(){ var b=q("#acctNav"); return b&&b.offsetParent?b:q(".mtop .menu-toggle"); },title:"⑯ 회원 로그인 (선택)",
        body:"메뉴 → <span class='k'>회원 로그인</span> → 회원가입에서 <b>아이 이름·관계·휴대폰 끝 4자리·PIN 4자리</b>만 넣으면 됩니다. 로그인하면 <b>우리 아이 대상 알림</b>을 모아 받고, 감독님은 알림을 확인했는지 알 수 있어요."},
       {ch:"앱처럼",sel:[".mtop .menu-toggle","#sidebar"],pre:view("days"),title:"⑰ 메뉴",
-       body:"캘린더(픽업 시간표·월간 스케줄)·아이별·노선별 보기, 유니폼과 회비, 공지사항·회원 로그인·알림 받기, 그리고 이 <b>사용법 따라하기</b>를 다시 열 수 있습니다."},
+       body:"맨 위 <b>회원 로그인</b>, 그 아래 <b>소식</b>(공지사항·알림함·알림 받기 켜짐/꺼짐·감독님께 알리기·유니폼과 회비)과 <b>일정 및 픽업</b>(캘린더·아이별 스케줄·노선별 보기) 순서예요. 이 <b>사용법 따라하기</b>도 메뉴 아래 도움말에서 다시 열 수 있습니다."},
       {ch:"마무리",sel:null,title:"끝! 매일은 이렇게만 보세요",
        body:"① 앱 아이콘 누르기 → 우리 아이 <b>오늘 카드</b> 확인, 대회·행사는 <b>월간 스케줄</b><br>② 결석·지각·개인픽업은 <b>[알리기]</b>로 보내기 (출발 30분 전 이후는 전화도)<br>③ 급한 소식은 <b>🔔 알림</b>, 다시 볼 안내는 <b>📢 공지사항</b><br><br>다시 보려면 메뉴의 <b>사용법 따라하기</b>를 누르세요."}
     ]

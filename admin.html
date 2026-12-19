@@ -306,6 +306,19 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .kc small{font-size:10px;font-weight:700;padding:0 5px;border-radius:999px;background:#fff;color:var(--p700)}
 .kc.chg{background:var(--p50);border-color:var(--p100);color:var(--p700)}
 .kc.self{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.kc.selfout{background:#fff;border-color:#fde68a;color:#92400e;text-decoration:line-through;text-decoration-color:#d97706}
+.kc.selfout small{background:#fef3c7;color:#92400e;text-decoration:none}
+.kc-add.self-add{border-color:#fcd34d;color:#92400e;background:#fffbeb}.kc-add.self-add:hover{border-color:#f59e0b;background:#fef3c7;color:#78350f}
+.pk-ml{display:none}
+.pk-today{display:inline-flex;align-items:center;gap:6px}.pk-today.on{background:var(--b50);border-color:var(--b200);color:var(--b700)}
+.pk-help{display:flex;flex-wrap:wrap;gap:8px}
+.qh{position:relative;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink2);font:inherit;font-size:12.5px;font-weight:600;cursor:help}
+.qh i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:var(--b50);color:var(--b700);font-style:normal;font-size:11px;font-weight:800}
+.qh:hover,.qh:focus-visible{border-color:var(--b300);color:var(--b700)}
+.qh .tipb{display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:30;width:min(340px,80vw);padding:12px 14px;border-radius:12px;background:#0f172a;color:#fff;font-size:12.5px;font-weight:500;line-height:1.6;text-align:left;box-shadow:0 12px 28px -10px rgba(15,23,42,.45);white-space:normal;cursor:default}
+.qh .tipb b{color:#fde68a}.qh .tipb em{display:block;margin-top:6px;font-style:normal;color:#cbd5e1}
+.qh:hover .tipb,.qh:focus .tipb,.qh:focus-within .tipb{display:block}
+th .qh{height:22px;padding:0 6px;margin-left:4px;vertical-align:middle;border:0;background:transparent}th .qh .tipb{left:auto;right:0}
 .tgt{display:grid;gap:10px;padding:12px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:#f8fafc}
 .tgt-r{display:grid;grid-template-columns:72px 1fr;gap:8px;align-items:center}.tgt-r>span{font-size:12.5px;font-weight:600;color:#475569}
 .auto-g{padding:12px 16px;font-size:12.5px;font-weight:700;color:#475569;border-bottom:1px solid #e2e8f0;background:#f8fafc;border-radius:12px 12px 0 0}
@@ -362,7 +375,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 a.bd{text-decoration:none}
 @media(max-width:640px){.pk-t{min-width:0!important;width:100%}.pk-t thead{display:none}.pk-t tbody{display:block}
   .pk-t tr{display:grid;grid-template-columns:36px 112px minmax(0,1fr) 36px;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
-  .pk-t td{padding:0!important;border:0!important}.pk-t td:nth-child(1){display:none}.pk-t td:nth-child(5){grid-column:1/-1;grid-row:2}.pk-t td:nth-child(6){grid-column:4;grid-row:1}
+  .pk-t td{padding:0!important;border:0!important}.pk-t td:nth-child(1){display:none}.pk-t td:nth-child(5){grid-column:1/-1;grid-row:2}.pk-t td:nth-child(6){grid-column:1/-1;grid-row:3;padding-top:8px!important;border-top:1px dashed var(--line)!important}.pk-t td:nth-child(7){grid-column:4;grid-row:1}
+  .pk-ml{display:inline-flex;font-size:12px;font-weight:700;color:#92400e;margin-right:4px}
   .pk-t td[colspan]{grid-column:1/-1}.pk-top .pk-date .inp{width:150px}}
 
 /* 정류장 지도 검색 */
@@ -439,9 +453,9 @@ let undoStack = [];
 
 /* 표 ↔ 객체 */
 function rows(tab){ const t=A.d[tab]; if(!t) return []; const [h,...r]=t; return r.map((x,i)=>{ const o={_i:i}; h.forEach((k,j)=>o[k]=String(x[j]??"").trim()); return o; }); }
-function setRows(tab,list){ const h=A.d[tab][0]; A.d[tab]=[h,...list.map(o=>h.map(k=>o[k]??""))]; if(A.view==="routes"&&["노선","명단","변경"].includes(tab)) rchgMark(); }
+function setRows(tab,list){ const h=A.d[tab][0]; A.d[tab]=[h,...list.map(o=>h.map(k=>o[k]??""))]; if(A.view==="routes"&&["노선","명단","변경"].includes(tab)) rchgMark(tab); }
 /* #업데이트 1차: 픽업관리에서 노선을 고치면 '보호자에게 알리기'를 띄운다 */
-function rchgMark(){ try{ const dt=pkDateObj(), sc=A.pScope||"week", lab=sc==="week"?`매주 ${WEEK[dt.getDay()]}요일`:mdw(dt);
+function rchgMark(tab){ try{ const dt=pkDateObj(), sc=tab==="변경"?"day":(A.pScope||"week"), lab=sc==="week"?`매주 ${WEEK[dt.getDay()]}요일`:mdw(dt);
   const c=A.rchg||(A.rchg={labels:[],dates:[]}); if(!c.labels.includes(lab)) c.labels.push(lab); if(sc==="day"&&!c.dates.includes(ymd(dt))) c.dates.push(ymd(dt)); }catch(e){} }
 function ensureCols(t,tab){ if(!t.length) t.push([]); COLS[tab].forEach(c=>{ if(!t[0].includes(c)){ t[0].push(c); t.slice(1).forEach(r=>r.push("")); } }); t.slice(1).forEach(r=>{ while(r.length<t[0].length) r.push(""); }); return t; }
 const liveTabs = () => TABS.filter(t=>t!=="회원정보"||A.priv);
@@ -1195,7 +1209,9 @@ function vPickup(){
   const matched=new Set(); R.forEach(r=>kidsOf(r).forEach(e=>matched.add(e)));
   const stray=scope==="day"?dr.rides.filter(e=>!matched.has(e)):[];
   const total=new Set(R.flatMap(r=>kidsOf(r).map(e=>e.name))).size;
-  const chip=(e,r)=>{ const lab=e.tag?`<small>${esc(e.tag==="추가탑승"?"추가":e.tag.replace("변경",""))}</small>`:"";
+  const selfN=new Set(scope==="week"?dr.self.map(c=>c["이름"]+"|"+(c["회차"]||"")):[]);
+  const chip=(e,r)=>{ if(selfN.has(e.name+"|"+r.session)||selfN.has(e.name+"|")) return `<span class="kc selfout" title="${esc(e.name)} · ${esc(mdw(dt))}은 개인 픽업 (버스 안 탐)">${esc(e.name)}<small>개인</small><button type="button" data-a="pkKidDel" data-i="${r._i}" data-n="${esc(e.name)}" aria-label="${esc(e.name)} 빼기">${ic("x",12)}</button></span>`;
+    const lab=e.tag?`<small>${esc(e.tag==="추가탑승"?"추가":e.tag.replace("변경",""))}</small>`:"";
     return `<span class="kc ${e.tag?"chg":""} ${e.tent?"tent":""}" title="${esc(e.name+(e.tent?" · 확인 필요":"")+(e.tag?" · 이 날만 "+e.tag:""))}">${esc(e.name)}${e.tent?"?":""}${lab}<button type="button" data-a="pkKidDel" data-i="${r._i}" data-n="${esc(e.name)}" aria-label="${esc(e.name)} 빼기">${ic("x",12)}</button></span>`; };
   const dayChs=dr.chs.filter(c=>!GLOBAL.includes(c["유형"]));
   // 개인 픽업: 이 날짜 기준. 평소 이 행(회차·위치)에 타는 아이만 이 행에 보인다
@@ -1205,13 +1221,14 @@ function vPickup(){
    <div class="row"><button class="btn icon out" data-a="pkMove" data-v="-1" aria-label="전날">${ic("cl")}</button>
     <label class="f pk-date">일자<input class="inp" type="date" id="pkDate" value="${k}"></label>
     <div class="f">요일<span class="pk-wd ${dt.getDay()===0?"sun":dt.getDay()===6?"sat":""}" id="pkWd">${day}요일</span></div>
-    <button class="btn icon out" data-a="pkMove" data-v="1" aria-label="다음날">${ic("cr")}</button><button class="btn sm ghost" data-a="pkToday">오늘</button>
+    <button class="btn icon out" data-a="pkMove" data-v="1" aria-label="다음날">${ic("cr")}</button><button class="btn sm out pk-today ${k===ymd(today())?"on":""}" data-a="pkToday" title="오늘 날짜로 이동">${ic("cal",14)}${k===ymd(today())?"오늘 보는 중":"오늘로 이동"}</button>
     <span class="sp"></span>
     <div class="seg" role="group" aria-label="수정 범위"><button class="${scope==="week"?"on":""}" data-a="pkScope" data-v="week" aria-pressed="${scope==="week"}">매주 반복</button><button class="${scope==="day"?"on":""}" data-a="pkScope" data-v="day" aria-pressed="${scope==="day"}">이 날만</button></div></div>
    <div class="row pk-week">${Array.from({length:7},(_,i)=>{ const x=addDays(ws,i), w=WEEK[x.getDay()], n=M.route.filter(r=>r.day===w).length; return `<button class="chip ${ymd(x)===k?"on":""}" data-a="routeDay" data-day="${w}" data-date="${ymd(x)}">${x.getMonth()+1}/${x.getDate()} ${w}${n?` <span class="n">${n}</span>`:""}</button>`; }).join("")}</div>
    <p class="hint pk-scope">${scope==="week"
      ?`<b>매주 반복</b> · 매주 ${day}요일에 똑같이 적용됩니다 (노선·명단 탭 수정)${dayChs.length?` · 이 날짜에 따로 등록된 변경 ${dayChs.length}건은 <a href="#" data-a="pkScope" data-v="day">이 날만</a>에서 보입니다`:""}`
      :`<b>이 날만</b> · ${mdw(dt)} 하루에만 적용되고 다음 주는 원래대로 돌아갑니다 (변경 탭에 기록) · 시간대 추가·삭제는 ‘매주 반복’에서`}</p>
+   <div class="pk-help"><button type="button" class="qh" aria-label="매주 반복은 언제 쓰나요? 설명"><i>?</i>매주 반복은 언제 쓰나요?<span class="tipb" role="tooltip"><b>매주 반복</b> = 기본 노선·명단을 고칩니다. 고른 요일에 <b>매주 똑같이</b> 적용돼요.<em>예) 새 학기부터 매주 화요일 3:10 수암초 정문에 지우 추가 · 시간대(행) 추가·삭제</em></span></button><button type="button" class="qh" aria-label="이 날만은 언제 쓰나요? 설명"><i>?</i>이 날만은 언제 쓰나요?<span class="tipb" role="tooltip"><b>이 날만</b> = 고른 날짜 <b>하루만</b> 바뀌고, 다음 주는 원래대로 돌아가요. 변경 탭에 기록됩니다.<em>예) 12/21만 민준이 다른 정류장에서 탑승 · 하루 결석 · 하루 추가 탑승</em></span></button><button type="button" class="qh" aria-label="개인 픽업은 어떻게 지정하나요? 설명"><i>?</i>개인 픽업은 어떻게 지정하나요?<span class="tipb" role="tooltip">표 오른쪽 <b>개인 픽업</b> 칸의 <b>[+ 개인 픽업]</b>을 누르고 아이를 고르세요. 고른 날짜 하루만 버스 명단에서 빠지고 보호자 앱에도 개인 픽업으로 보여요.<em>또는 [이 날만]에서 아이 이름의 × → 개인픽업 · 여러 날은 [일자별 변경]에서 기간으로 등록</em></span></button></div>
   </div>
   ${A.rchg&&A.rchg.labels.length?`<div class="card pad rchg-bar" role="status">${ic("bell",18)}<div><b>노선을 바꿨습니다 · ${esc(A.rchg.labels.join(", "))}</b><p>보호자에게는 아직 알리지 않았어요. 저장 후 바로 알림을 보낼 수 있습니다.</p></div><span class="sp"></span><button class="btn sm out" data-a="rchgSkip">알리지 않음</button><button class="btn sm pink" data-a="rchgDlg">${ic("send",14)}변경 알림 발송</button></div>`:""}
   ${dr.off&&scope==="day"?`<div class="card pad pk-note">${ic("x",15)} <b>${mdw(dt)} 전체 휴강</b>${dr.off["메모"]?" · "+esc(dr.off["메모"]):""}</div>`:""}
@@ -1220,13 +1237,13 @@ function vPickup(){
      dr.absent.length?`<b>결석</b> ${dr.absent.map(c=>`<span class="kc out">${esc(c["이름"])}${c["회차"]?`<small>${esc(c["회차"])}</small>`:""}<button type="button" data-a="pkChDel" data-i="${c._i}" aria-label="${esc(c["이름"])} 결석 취소" title="결석 취소">${ic("x",12)}</button></span>`).join("")}`:"",
      dr.self.length?`<b>개인픽업</b> ${dr.self.map(c=>`<span class="kc out">${esc(c["이름"])}${c["회차"]?`<small>${esc(c["회차"])}</small>`:""}<button type="button" data-a="pkChDel" data-i="${c._i}" aria-label="${esc(c["이름"])} 개인픽업 취소" title="개인픽업 취소">${ic("x",12)}</button></span>`).join("")}`:""
    ].filter(Boolean).join(" <span class='muted'>·</span> ")}</div>`:""}
-  <div class="card"><div class="scroll"><table class="t pk-t"><thead><tr><th style="width:118px">일자</th><th style="width:64px">요일</th><th style="width:130px">시간</th><th style="width:230px">위치</th><th>탑승 아이들</th><th style="width:170px">개인 픽업 <small class="muted" style="font-weight:500">${mdw(dt).replace(/\(.\)/,"")}</small></th><th style="width:52px"></th></tr></thead><tbody>
+  <div class="card"><div class="scroll"><table class="t pk-t"><thead><tr><th style="width:118px">일자</th><th style="width:64px">요일</th><th style="width:130px">시간</th><th style="width:230px">위치</th><th>탑승 아이들</th><th style="width:190px">개인 픽업 <small class="muted" style="font-weight:500">${mdw(dt).replace(/\(.\)/,"")} 하루만</small><button type="button" class="qh" aria-label="개인 픽업 설명"><i>?</i><span class="tipb" role="tooltip"><b>개인 픽업</b> = 보호자가 직접 데려가는 아이. 이 날짜 하루만 버스 명단에서 빠집니다. 여러 날은 [일자별 변경]에서 기간으로 등록하세요.</span></button></th><th style="width:52px"></th></tr></thead><tbody>
   ${R.length||drafts.length?R.map(r=>{ const ks=kidsOf(r), bad=r.time==null;
     return `<tr data-r="${r._i}"><td class="pk-d">${mdw(dt).replace(/\(.\)/,"")}</td><td><span class="pk-wd sm">${day}</span></td>
      <td><input class="inp sm ${bad?"err":""}" type="time" id="pkT${r._i}" data-pk="시간" data-i="${r._i}" value="${esc(fmtT(r.time))}" aria-label="시간"></td>
      <td><input class="inp sm" id="pkP${r._i}" data-pk="정류장" data-i="${r._i}" list="dlStops" value="${esc(r.place)}" aria-label="위치">${r.place&&!M.stops[r.place]?`<small class="pk-warn">정류장 탭에 없음</small>`:""}</td>
      <td><div class="kids-c">${ks.map(e=>chip(e,r)).join("")}${dr.off&&scope==="day"?"":`<button type="button" class="kc-add" data-a="pkKidAdd" data-i="${r._i}">${ic("plus",13)}추가</button>`}${!ks.length?`<span class="hint">탑승 없음</span>`:""}</div></td>
-     <td><div class="kids-c">${selfOf(r).map(c=>`<span class="kc self" title="${esc(c["이름"])} · ${esc(mdw(dt))} 개인픽업">${esc(c["이름"])}<button type="button" data-a="pkChDel" data-i="${c._i}" aria-label="${esc(c["이름"])} 개인픽업 취소" title="개인픽업 취소">${ic("x",12)}</button></span>`).join("")}${dr.off?"":`<button type="button" class="kc-add" data-a="pkSelf" data-i="${r._i}">${ic("plus",13)}지정</button>`}</div></td>
+     <td><div class="kids-c"><span class="pk-ml">개인 픽업 · ${esc(mdw(dt))}</span>${selfOf(r).map(c=>`<span class="kc self" title="${esc(c["이름"])} · ${esc(mdw(dt))} 개인픽업">${esc(c["이름"])}<button type="button" data-a="pkChDel" data-i="${c._i}" aria-label="${esc(c["이름"])} 개인픽업 취소" title="개인픽업 취소">${ic("x",12)}</button></span>`).join("")}${dr.off?"":`<button type="button" class="kc-add self-add" data-a="pkSelf" data-i="${r._i}" title="${esc(mdw(dt))} 하루 개인 픽업 지정">${ic("plus",13)}개인 픽업</button>`}</div></td>
      <td>${scope==="week"?`<button class="btn icon ghost" style="color:var(--r600)" data-a="pkRowDel" data-i="${r._i}" aria-label="행 삭제" title="행 삭제">${ic("trash",16)}</button>`:""}</td></tr>`; }).join("")
    +drafts.map(x=>{ const j=(A.pDraft||[]).indexOf(x); return `<tr class="pk-draft"><td class="pk-d">${mdw(dt).replace(/\(.\)/,"")}</td><td><span class="pk-wd sm">${day}</span></td>
      <td><input class="inp sm" type="time" id="pkDT${j}" data-pkd="time" data-k="${j}" value="${esc(x.time)}" aria-label="새 시간"></td>
