@@ -2846,9 +2846,15 @@ function renderBoard(){
       <b>${esc(p.title)}</b><small>${boardDate(p.at)}${p.edited?" · 수정됨":""}</small>
       <svg class="bd-chev" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="bd-body"${op?"":" hidden"}>${esc(p.body)}${p.end?`<p class="bd-end">${boardDate(p.end)}까지 게시</p>`:""}</div></article>`; }).join("");
-  const o=L.find(p=>p.id===BOARD.open); if(o){ boardMark(o); const a=el.querySelector(`[data-bid="${CSS.escape(o.id)}"]`); if(a&&BOARD.scroll){ BOARD.scroll=false; setTimeout(()=>a.scrollIntoView({block:"start",behavior:"smooth"}),60); } }
+  const o=L.find(p=>p.id===BOARD.open); if(o){ boardMark(o); boardSeenSend(o); const a=el.querySelector(`[data-bid="${CSS.escape(o.id)}"]`); if(a&&BOARD.scroll){ BOARD.scroll=false; setTimeout(()=>a.scrollIntoView({block:"start",behavior:"smooth"}),60); } }
 }
 function boardToggle(id){ BOARD.open=BOARD.open===id?"":id; renderBoard(); }
+/* 공지 읽음 기록: 펼쳐 본 공지를 서버에 알림 (기기당 1번, 로그인하면 회원 이름으로 한 번 더) */
+function boardSeenSend(p){
+  if(IS_DEMO||IS_ADMIN||!WRITE_URL||!p) return; const a=acct(), k="fctp-bd-sent", tag=p.id+(a?"|"+a.account.id:"");
+  let sent=[]; try{ sent=JSON.parse(localStorage.getItem(k)||"[]"); }catch(e){} if(sent.includes(tag)) return;
+  fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"boardRead",no:p.id,dev:devId(),token:a?a.token:""})}).then(r=>r.json()).then(j=>{ if(j.ok){ sent.push(tag); try{ localStorage.setItem(k,JSON.stringify(sent.slice(-300))); }catch(e){} } }).catch(()=>{});
+}
 function renderBoardStrip(){
   const el=$("boardStrip"); if(!el) return;
   /* 같은 공지가 새 알림 배너에 이미 떠 있으면 그 글은 빼고 표시 */
@@ -2860,9 +2866,19 @@ function renderBoardStrip(){
 if(navigator.serviceWorker) navigator.serviceWorker.addEventListener("message",e=>{ if(e.data&&e.data.type==="fctp-push") setTimeout(()=>bellLoad(true),1500); });
 
 /* ===== 보호자 계정 (#업데이트 2차): 가입코드 + 아이 이름 + 휴대폰 끝 4자리 + PIN ===== */
+/* ===== 앱 설치·방문 기록: 익명 기기ID만 보냄 (이름·전화 없음). 같은 기기는 30분에 한 번 ===== */
+function devId(){ let d=""; try{ d=localStorage.getItem("fctp-dev")||""; }catch(e){} if(!/^D[0-9a-f]{20,32}$/.test(d)){ const b=new Uint8Array(16); crypto.getRandomValues(b); d="D"+[...b].map(x=>x.toString(16).padStart(2,"0")).join(""); try{ localStorage.setItem("fctp-dev",d); }catch(e){} } return d; }
+function visitPing(){
+  if(IS_DEMO||IS_ADMIN||!WRITE_URL) return;
+  try{ if(Date.now()-(+localStorage.getItem("fctp-visit-at")||0)<30*60e3) return; localStorage.setItem("fctp-visit-at",String(Date.now())); }catch(e){}
+  let inst=PWA.standalone(); try{ inst=inst||localStorage.getItem("fctp-inst")==="1"; }catch(e){}
+  const a=acct(), push=!!(window.FCTPPush&&FCTPPush.token(PUSH_KEY));
+  fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"visit",dev:devId(),inst,os:PWA.isIOS?"iOS":PWA.isAndroid?"Android":"PC",push,token:a?a.token:""})}).catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") visitPing(); });
 const ACCT_KEY="fctp-acct", ACK_Q="fctp-ack-q";
 const CONSENT_HTML=`<b>개인정보 수집·이용 동의 (필수)</b><ul>
- <li>수집 항목: 아이 이름·생년월일·학년, 보호자 관계·이름·연락처·주소, 유니폼 사이즈·키·몸무게, 희망 수업 요일·시간, 프로필 사진(선택), 알림 확인 기록</li>
+ <li>수집 항목: 아이 이름·생년월일·학년, 보호자 관계·이름·연락처·주소, 유니폼 사이즈·키·몸무게, 희망 수업 요일·시간, 프로필 사진(선택), 알림·공지 확인 기록</li>
  <li>이용 목적: 픽업·수업 운영, 유니폼 준비, 공지·알림 전달과 확인 여부 관리</li>
  <li>보관: 태풍FC 비공개 구글시트에 저장하며 관리자만 열람합니다. 회원 탈퇴 또는 퇴원 후 1년이 지나면 삭제합니다.</li>
  <li>동의하지 않을 수 있으며, 이 경우 회원 기능(알림 확인 기록 등)을 쓸 수 없습니다. 삭제·수정은 앱에서 하거나 감독님께 요청해 주세요.</li></ul>`;
@@ -3913,12 +3929,12 @@ const PWA = (()=>{
   }
 
   window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferred=e; render(); });
-  window.addEventListener("appinstalled",()=>{ deferred=null; render(); toast("홈 화면에 태풍FC 앱을 추가했어요","ok"); setTimeout(()=>{ if(typeof pushAsk==="function") pushAsk(); },900); });
+  window.addEventListener("appinstalled",()=>{ deferred=null; try{ localStorage.setItem("fctp-inst","1"); localStorage.removeItem("fctp-visit-at"); }catch(e){} if(typeof visitPing==="function") visitPing(); render(); toast("홈 화면에 태풍FC 앱을 추가했어요","ok"); setTimeout(()=>{ if(typeof pushAsk==="function") pushAsk(); },900); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
   if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
     window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
   }
-  return {render, help, install, installAsk, external, dismiss, close, launched, standalone, auto};
+  return {render, help, install, installAsk, external, dismiss, close, launched, standalone, auto, isIOS, isAndroid};
 })();
 
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("#ptab [data-tab]"); if(!b) return;
@@ -3943,7 +3959,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(kid && S.kidNames.includes(kid)){ currentKid=kid; $("kidSearch").value=kid; { const v=params.get("view"); showView(["kids","schedule","map"].includes(v)?v:"days"); } }
   else { if(params.get("view")==="board"){ BOARD.open=params.get("id")||""; BOARD.scroll=true; } showView(params.get("view")||"days"); }
   boardBadge(); boardLoad();
-  pushInit(); acctNav(); bellLoad(true).then(()=>{ if(params.get("notice")) bellOpen(); acctSync(); pushKidSync(); });
+  pushInit(); acctNav(); setTimeout(visitPing,1500); bellLoad(true).then(()=>{ if(params.get("notice")) bellOpen(); acctSync(); pushKidSync(); });
   if(savedKey){ ED.key=savedKey; try{ const j=await api({action:"read"}); edLoad(j.data); }catch(e){ ED.key=""; sessionStorage.removeItem("fctp-admin-key"); localStorage.removeItem("fctp-admin-key"); renderAdmin(); } }
 })();
 

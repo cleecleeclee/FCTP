@@ -80,6 +80,9 @@ body:has(#layer .ov) .ft-launch{display:none !important}
 .bell-li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-decoration:none;color:inherit}.bell-li.new{background:#eff6ff;border-color:#bfdbfe}.bell-li p{font-size:13px;color:var(--ink2);margin-top:2px}
 .notify-chk{padding:10px 12px;border:1px dashed #f9a8d4;border-radius:10px;background:#fdf2f8;width:100%}
 .diag-g{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:10px 0;font-size:13px}.diag-g span{color:var(--mut)}.diag-g b.ok{color:#15803d}.diag-g b.no{color:#b91c1c}
+.vs{border:1px solid var(--line);border-radius:10px;padding:12px}.vs>span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}.vs b{display:block;font-size:24px;margin:4px 0 2px}.vs b small{font-size:13px;color:var(--mut);font-weight:600}.vs>small{font-size:12px;color:var(--mut)}
+.vchart{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;height:120px;margin-top:14px;align-items:end}.vc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.vc i{display:block;width:100%;max-width:28px;min-height:2px;background:#93c5fd;border-radius:4px 4px 0 0}.vc em{font-style:normal;font-size:11px;color:var(--mut)}.vc small{font-size:11px;color:var(--mut)}
+.bd-rd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--mut)}.bd-rd b{color:var(--fg,#0f172a)}.bd-rd-bar{display:inline-block;width:80px;height:6px;border-radius:9px;background:#e2e8f0;overflow:hidden}.bd-rd-bar i{display:block;height:100%;background:#22c55e}
 .kpi b{display:block;font-size:26px;margin:4px 0 2px}.kpi b small{font-size:13px;font-weight:600;color:var(--mut)}
 .notice-old{background:var(--a50);border-color:#fde68a}.notice-old p{font-size:13px;color:var(--ink2);margin-top:4px}
 .nprev{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:16px;background:#f1f5f9;border:1px solid var(--line)}
@@ -796,6 +799,7 @@ function vDash(){
    <div class="card stat"><span>${ic("swap",15)}앞으로 2주 변경</span><b>${soon.filter(s=>s.kind==="chg"||s.kind==="off").length}<small> 건</small></b><small>결석·장소변경·휴강</small></div>
    <div class="card stat"><span>${ic("alert",15)}확인 필요</span><b style="color:${errs.length?"var(--r600)":"inherit"}">${errs.length}<small> 건</small></b><small>참고 ${warns.length}건</small></div>
   </div>
+  ${visitCard()}
   <div class="grid g2">
    <div class="card pad"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b>앞으로 2주</b><a class="btn sm ghost" href="#schedule">달력 보기 ${ic("cr",14)}</a></div>
     ${soon.length?soon.map(s=>`<div class="li"><div><b>${mdw(s.d)} · ${esc(s.title)}</b>${s.sub?`<p>${esc(s.sub)}</p>`:""}</div><div class="row"><span class="ev ${s.kind}" style="font-size:12px">${esc(s.lab||{match:"대회",event:"행사",train:"훈련",off:"휴강",chg:"변경"}[s.kind])}</span><button class="btn icon ghost" ${s.go} aria-label="수정">${ic("edit",15)}</button></div></div>`).join(""):`<div class="empty">2주 안에 등록된 일정·변경이 없습니다</div>`}</div>
@@ -803,6 +807,24 @@ function vDash(){
     ${M.issues.length?M.issues.slice(0,12).map(i=>`<div class="issue"><span class="bd ${i.lv==="err"?"red":"amber"}">${i.tab}</span><span>${esc(i.msg)}</span><button class="btn sm out" data-a="go" data-go="${esc(JSON.stringify(i.go))}">${i.go[0]==="addstop"?"정류장 추가":"고치기"}</button></div>`).join("")+(M.issues.length>12?`<p class="hint" style="padding-top:8px">외 ${M.issues.length-12}건</p>`:""):`<div class="empty">시트 데이터에 문제가 없습니다</div>`}</div>
   </div>
   <div class="card pad"><b>오늘 운행</b>${(()=>{ const wd=WEEK[t.getDay()]; const ss=sessionsOf(wd); return ss.length?`<div class="grid g3" style="margin-top:10px">${ss.map(s=>{ const st=routeOf(wd).filter(r=>r.session===s); const n=st.reduce((a,r)=>a+ridersOf(wd,s,r.place).length,0); return `<div class="card pad" style="box-shadow:none"><div class="row" style="justify-content:space-between"><b>${esc(s)}</b><span class="bd blue">${n}명</span></div><p class="muted" style="font-size:13px">${esc(st[0]&&st[0]["차량"]||"")} ${fmtT(st[0]&&st[0].time)} 출발 · ${st.length}개 정류장 → ${esc(st[0]&&st[0]["훈련장소"]||"")}</p><a class="btn sm ghost" style="margin-top:6px" href="#routes" data-a="routeDay" data-day="${wd}">노선 보기</a></div>`; }).join("")}</div>`:`<div class="empty">오늘(${wd})은 노선이 없습니다</div>`; })()}</div>`;
+}
+
+/* ---- 앱 설치·방문 현황 (보호자 앱, 익명 기기 기준) ---- */
+async function loadVisit(){ try{ const j=await api({action:"visitStats"}); A.visit=j.stats; A.visitErr=""; }catch(e){ A.visit=null; A.visitErr=/알 수 없는 요청/.test(e.message)?"old":e.message; } if(A.view==="dash") render(); }
+function visitCard(){
+  const T=`<div class="row" style="justify-content:space-between"><div><b>보호자 앱 사용 현황</b><p class="hint" style="margin:2px 0 0">이름 없이 기기 단위로 셉니다 · 같은 기기는 30분에 1번만 방문으로 셈</p></div><button class="btn sm ghost" data-a="visitReload" aria-label="새로고침">${ic("refresh",14)}</button></div>`;
+  if(A.visit===undefined&&!A.visitErr){ loadVisit(); return `<div class="card pad">${T}<div class="empty">불러오는 중…</div></div>`; }
+  if(A.visitErr) return `<div class="card pad">${T}<div class="empty">${A.visitErr==="old"?"Apps Script 새 버전 배포 후 기록이 쌓이기 시작합니다":esc(A.visitErr)}</div></div>`;
+  const V=A.visit, os=o=>["iOS","Android","PC"].filter(k=>o&&o[k]).map(k=>`${k} ${o[k]}`).join(" · ")||"-", mx=Math.max(1,...V.daily.map(d=>d.dev));
+  return `<div class="card pad">${T}
+   <div class="grid g4" style="margin-top:12px">
+    <div class="vs"><span>앱 설치 기기 <button type="button" class="qh" aria-label="설명"><i>?</i><span class="tipb">홈 화면에 추가한 태풍FC 앱으로 한 번이라도 연 기기 수입니다. 앱을 지운 것은 알 수 없어 그대로 남습니다.</span></button></span><b>${V.installed}<small> 대</small></b><small>${esc(os(V.instByOs))}</small></div>
+    <div class="vs"><span>앱을 연 전체 기기</span><b>${V.devices}<small> 대</small></b><small>${esc(os(V.byOs))} · 회원 로그인 ${V.members}</small></div>
+    <div class="vs"><span>최근 7일 방문 기기</span><b>${V.d7}<small> 대</small></b><small>오늘 ${V.today}대 · 30일 ${V.d30}대</small></div>
+    <div class="vs"><span>누적 방문 수</span><b>${V.visits}<small> 회</small></b><small>알림 켠 기기 ${V.push}대</small></div>
+   </div>
+   <div class="vchart" role="img" aria-label="최근 14일 방문 기기 수">${V.daily.map(d=>`<div class="vc" title="${esc(d.date)} · 방문 기기 ${d.dev}대 · 방문 ${d.visits}회 · 설치 앱 ${d.inst}대"><em>${d.dev||""}</em><i style="height:${Math.round(d.dev/mx*100)}%"></i><small>${+d.date.slice(8)}</small></div>`).join("")}</div>
+   <p class="hint" style="margin:6px 0 0">최근 14일 하루 방문 기기 수${V.since?` · 기록 시작 ${esc(V.since.slice(0,10))} (그 전 설치·방문은 셀 수 없음, 기존 설치 기기는 앱을 한 번 열면 잡힘)`:""}</p></div>`;
 }
 
 /* ================= 회원 ================= */
@@ -1971,7 +1993,7 @@ const AUTO_DEF=[
  {k:"acct_ok",g:"회원가입",t:"가입 승인 완료",when:"관리자가 회원가입 및 관리에서 [승인]을 눌렀을 때",to:"가입한 보호자",ex:["가입이 승인됐어요","○○○ 보호자 계정을 이제 쓸 수 있어요."]},
  {k:"pick_soon",g:"픽업",t:"픽업 10분 전",when:"그날 버스 탑승 시간(기본 시간표 + 결석·장소/시간변경·휴강 반영) 10분 전 (5분마다 확인 · 아이별 한 번)",to:"그 아이 보호자 (로그인했거나 앱에서 아이를 고르고 알림 켠 기기)",ex:["[픽업 10분 전] ○○○ 15:10","수암초 정문 · 오후 픽업 · 늦으면 [감독님께 알리기]로 알려 주세요"]}];
 /* ================= 화면: 공지사항 (게시판) ================= */
-async function loadBoard(){ try{ const j=await api({action:"boardList"}); A.board=j.posts||[]; A.bdErr=""; }catch(e){ A.board=null; A.bdErr=/알 수 없는 요청/.test(e.message)?"old":e.message; } if(A.view==="board") render(); }
+async function loadBoard(){ try{ const j=await api({action:"boardList"}); A.board=j.posts||[]; A.bdReads=j.reads||null; A.bdErr=""; }catch(e){ A.board=null; A.bdErr=/알 수 없는 요청/.test(e.message)?"old":e.message; } if(A.view==="board") render(); }
 function bdState(p){ const t=ymd(today());
   if(p.state==="숨김") return ["숨김",""];
   if(p.start&&t<p.start) return ["예약 · "+p.start.slice(5).replace("-","/")+"부터","amber"];
@@ -1990,10 +2012,27 @@ function vBoard(){
     return `<div class="bd-i${st==="게시 중"?"":" off"}"><div class="bd-b">
       <div class="row" style="gap:6px;flex-wrap:wrap">${p.pin?`<span class="bd psolid">고정</span>`:""}<span class="bd ${c}">${esc(st)}</span><b class="bd-t">${esc(p.title)}</b></div>
       <p class="bd-x">${esc(p.body)}</p>
-      <p class="hint" style="margin:4px 0 0">${esc((p.at||"").slice(0,16))} · ${esc(p.who||"")}${p.edited?` · 수정 ${esc(p.edited.slice(5,16))}`:""}${p.start||p.end?` · 기간 ${esc(p.start||"처음")} ~ ${esc(p.end||"계속")}`:""}</p></div>
+      <p class="hint" style="margin:4px 0 0">${esc((p.at||"").slice(0,16))} · ${esc(p.who||"")}${p.edited?` · 수정 ${esc(p.edited.slice(5,16))}`:""}${p.start||p.end?` · 기간 ${esc(p.start||"처음")} ~ ${esc(p.end||"계속")}`:""}</p>${bdReadLine(p)}</div>
       <div class="row" style="gap:6px;flex:none"><button class="btn sm out" data-a="bdPin" data-v="${esc(p.id)}">${p.pin?"고정 해제":"고정"}</button><button class="btn sm out" data-a="bdEdit" data-v="${esc(p.id)}">${ic("edit",14)}수정</button><button class="btn sm ghost" style="color:var(--r600)" data-a="bdDel" data-v="${esc(p.id)}" aria-label="삭제">${ic("trash",14)}</button></div></div>`; }).join("")
    :`<div class="empty" style="padding:40px 16px">아직 공지가 없습니다. [공지 쓰기]로 첫 글을 올려 보세요.<br><span class="hint">예: 겨울방학 수업 안내, 유니폼 주문 안내, 우천 시 운영 기준</span></div>`}</div>`;
 }
+/* 공지 읽음: 회원 로그인한 보호자는 이름으로, 그 외는 읽은 기기 수로 */
+function bdReadOf(p){ const R=A.bdReads; if(!R) return null; const r=(R.posts||{})[p.id]||{devs:0,acc:{}}, acc=R.accounts||[];
+  return {devs:r.devs||0, read:acc.filter(a=>r.acc&&r.acc[a.id]), unread:acc.filter(a=>!(r.acc&&r.acc[a.id])), acc, at:r.acc||{}}; }
+function bdReadLine(p){ if(/예약|숨김/.test(bdState(p)[0])) return ""; const r=bdReadOf(p); if(!r) return A.bdReads===null?`<p class="hint bd-rd">읽음 표시는 Apps Script 새 버전 배포 후 보입니다</p>`:"";
+  const pct=r.acc.length?Math.round(r.read.length/r.acc.length*100):0;
+  return `<div class="bd-rd"><span class="bd-rd-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span><b>회원 ${r.read.length}</b> / ${r.acc.length}명 읽음${r.unread.length?` · <b style="color:var(--r600)">안 읽음 ${r.unread.length}</b>`:""} · 읽은 기기 ${r.devs}대</span><button class="btn sm ghost" data-a="bdReads" data-v="${esc(p.id)}">명단 보기 ${ic("cr",13)}</button></div>`; }
+function bdReadsDlg(id){ const p=(A.board||[]).find(x=>x.id===id), r=p&&bdReadOf(p); if(!r) return;
+  const nm=a=>`${esc(a.kid)}<small> ${esc(a.parent||"")}</small>`, live=bdState(p)[0]==="게시 중", k=r.unread.filter(a=>a.push).length;
+  openLayer(`${head("공지 읽음 현황",p.title)}<div class="ob">
+   <p class="hint" style="margin:0 0 10px">보호자 앱 [공지사항]에서 이 글을 <b>펼쳐 본</b> 기록입니다. 이름은 <b>회원 로그인한 보호자</b>만 보이고, 로그인하지 않은 기기는 ‘읽은 기기’ 수에만 들어갑니다.</p>
+   <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+    <div class="card pad"><b style="color:var(--g700,#15803d)">읽음 ${r.read.length}명</b>${r.read.length?r.read.map(a=>`<div class="li"><div>${nm(a)}<p>${esc(String(r.at[a.id]||"").slice(5,16))}</p></div></div>`).join(""):`<div class="empty">아직 없음</div>`}</div>
+    <div class="card pad"><b style="color:var(--r600)">안 읽음 ${r.unread.length}명</b>${r.unread.length?r.unread.map(a=>`<div class="li"><div>${nm(a)}${a.push?"":`<p>알림 꺼짐</p>`}</div></div>`).join(""):`<div class="empty">모두 읽었어요</div>`}</div>
+   </div><p class="hint" style="margin:10px 0 0">읽은 기기 ${r.devs}대 (로그인 안 한 기기 포함, 같은 사람이 여러 기기로 보면 각각 셉니다)</p></div>
+   <div class="of"><button class="btn out" data-a="close">닫기</button>${live?`<button class="btn" data-a="bdRemind" data-v="${esc(p.id)}" ${k?"":"disabled"}>${ic("bell",15)}안 읽은 회원에게 다시 알림 (${k}대)</button>`:""}</div>`,"dlg"); }
+function bdRemind(id){ const p=(A.board||[]).find(x=>x.id===id); if(!p) return;
+  confirmDlg("안 읽은 회원에게 다시 알릴까요?",`‘[공지 다시 알림] ${p.title}’\n알림을 켠, 아직 안 읽은 회원 기기로 보냅니다.`,"보내기",async()=>{ try{ const j=await api({action:"boardRemind",id}); closeLayer(); toast(`${j.sent}대에 다시 알렸습니다${j.failed?` · 실패 ${j.failed}`:""}`); }catch(e){ toast(e.message,false,true); } }); }
 function bdDlg(id){
   const p=id?(A.board||[]).find(x=>x.id===id):null; if(id&&!p) return;
   openLayer(`${head(p?"공지 수정":"공지 쓰기","보호자 앱 [공지사항]에 게시됩니다")}<form class="ob" id="bdF" onsubmit="return false">
@@ -2144,6 +2183,9 @@ document.addEventListener("click",e=>{
     case "bdSave": bdSave(d.v); break;
     case "bdDel": bdDel(d.v); break;
     case "bdPin": bdPin(d.v); break;
+    case "bdReads": bdReadsDlg(d.v); break;
+    case "bdRemind": bdRemind(d.v); break;
+    case "visitReload": A.visit=undefined; render(); break;
     case "pushTA": { pushKeep(); const v=($("#pushAddIn")||{}).value||"", T=A.pushTgt, nm=v.trim(); if(!M.members.some(m=>m["이름"]===nm)) { toast("명단에 있는 이름을 입력하세요",false,true); break; } T.ex=T.ex.filter(x=>x!==nm); if(!pushTgtKids().includes(nm)) T.add=[...T.add,nm]; render(); break; }
     case "pushTX": { pushKeep(); const T=A.pushTgt; if(T.add.includes(d.v)) T.add=T.add.filter(x=>x!==d.v); else T.ex=[...T.ex,d.v]; render(); break; }
     case "pushTDQ": { pushKeep(); const T=A.pushTgt, q=d.v==="평일"?["월","화","수","목","금"]:["토","일"], same=T.days.length===q.length&&q.every(x=>T.days.includes(x)); T.days=same?[]:q; render(); break; }
@@ -2335,9 +2377,11 @@ function demoApi(req){
     if(req.action==="notices") return res({ok:true,notices:DEMO_LOG.filter(r=>r[2]==="알림").map(r=>[r[0].slice(0,16),"보호자",r[4],r[5],"./?view=schedule",r[1],"12대 발송"])});
     if(req.action==="pushTest") return res({ok:true,sent:1,failed:0,removed:0,error:"",devices:1});
     if(["accounts","joinCode","acctSet","acctPhoto","reads","remind","reqRemind","autoGet","autoSet"].includes(req.action)) return res(demoAcct(req));
+    if(req.action==="visitStats"){ const daily=[]; for(let k=13;k>=0;k--){ const d=ymd(addDays(today(),-k)), v=k>9?0:[0,0,0,0,9,12,8,14,11,15][9-k]||0; daily.push({date:d,dev:v,visits:Math.round(v*1.6),inst:Math.round(v*.6)}); } return res({ok:true,stats:{devices:31,installed:18,push:12,members:3,visits:214,today:15,d7:27,d30:31,byOs:{iOS:14,Android:15,PC:2},instByOs:{iOS:8,Android:10},daily,since:ymd(addDays(today(),-9))+" 18:20"}}); }
+    if(req.action==="boardRemind") return res({ok:true,sent:1,failed:0});
     if(["boardList","boardSave","boardDel"].includes(req.action)){
       DEMO_BOARD=DEMO_BOARD||[{id:"1",at:"2026-12-10 09:00",title:"겨울방학 수업 시간 안내",body:"12/29(월)부터 겨울방학 시간표로 운영합니다.\n오후 픽업은 30분씩 당겨집니다. 자세한 시간은 [픽업시간표 보기]에서 확인해 주세요.",pin:true,start:"",end:"",who:"김감독",state:"게시",edited:""},{id:"2",at:"2026-12-15 18:20",title:"동계 유니폼 주문 안내",body:"12/24까지 사이즈를 회원정보에 남겨 주세요.",pin:false,start:"",end:"2026-12-24",who:"코치A",state:"게시",edited:""},{id:"3",at:"2026-12-17 21:00",title:"설 연휴 휴강 안내",body:"2/16~2/18 휴강합니다.",pin:false,start:"2027-02-01",end:"2027-02-18",who:"김감독",state:"게시",edited:""}];
-      if(req.action==="boardList") return res({ok:true,posts:clone(DEMO_BOARD).sort((a,b)=>(b.pin-a.pin)||(a.at<b.at?1:-1))});
+      if(req.action==="boardList") return res({ok:true,posts:clone(DEMO_BOARD).sort((a,b)=>(b.pin-a.pin)||(a.at<b.at?1:-1)),reads:{posts:{"1":{devs:21,acc:{A1:"2026-12-10 09:14",A2:"2026-12-10 12:40"}}},accounts:[{id:"A1",kid:"이하준",parent:"어머니",push:true},{id:"A2",kid:"강도윤",parent:"아버지",push:true},{id:"A3",kid:"박서준",parent:"어머니",push:true}]}});
       if(req.action==="boardDel"){ DEMO_BOARD=DEMO_BOARD.filter(p=>p.id!==req.id); return res({ok:true}); }
       const o={title:req.title,body:req.body,pin:!!req.pin,start:req.start||"",end:req.end||"",state:req.hidden?"숨김":"게시"};
       if(req.id) Object.assign(DEMO_BOARD.find(p=>p.id===req.id),o,{edited:nowStr()}); else DEMO_BOARD.push({id:String(DEMO_BOARD.length+10),at:nowStr(),who:A.who,edited:"",...o});
@@ -2460,7 +2504,7 @@ function demoData(){
       {ch:"소통",sel:"#amain",pre:nav("requests"),wait:600,title:"⑰ 보호자 요청",
        body:"보호자가 앱 <b>[감독님께 알리기]</b>로 보낸 결석·지각·개인픽업·참여·불참이 모입니다. <span class='k'>반영</span>을 누르면 그날 시간표에 들어가고, 보호자에게 <b>처리 완료 알림</b>이 갑니다."},
       {ch:"소통",sel:"#amain",pre:nav("board"),wait:600,title:"⑱ 공지사항 — 두고두고 볼 안내",
-       body:"방학 시간표·회비·유니폼·운영 기준처럼 <b>다시 볼 안내</b>는 여기에 씁니다. 보호자 앱 [공지사항]에 남고, <b>고정</b>·<b>게시 기간</b>·<b>숨김</b>을 정할 수 있어요. 바로 알려야 하면 저장할 때 <span class='k'>알림도 보내기</span>를 켜세요."},
+       body:"방학 시간표·회비·유니폼·운영 기준처럼 <b>다시 볼 안내</b>는 여기에 씁니다. 보호자 앱 [공지사항]에 남고, <b>고정</b>·<b>게시 기간</b>·<b>숨김</b>을 정할 수 있어요. 바로 알려야 하면 저장할 때 <span class='k'>알림도 보내기</span>를 켜세요. 글마다 <b>읽은/안 읽은 회원</b>이 보이고 <span class='k'>명단 보기</span>에서 다시 알릴 수 있어요."},
       {ch:"소통",sel:"#amain",pre:nav("push"),wait:600,title:"⑲ 알림 발송 — 지금 바로 알릴 소식",
        body:"버스 지연·우천 실내 수업처럼 <b>지금 바로 알릴 소식</b>은 알림으로 보냅니다. <b>전체 알림</b> 또는 <b>회원별 알림</b>(반·요일·시간·직접 추가)으로 대상을 고르고, 보낸 뒤 <b>확인한 사람/안 한 사람</b>을 보고 리마인드할 수 있어요.<br><b>고르는 기준</b>: 내일 다시 찾아볼 내용이면 공지사항, 아니면 알림."},
       {ch:"소통",sel:"#amain",pre:nav("auto"),wait:600,title:"⑳ 시스템 자동알림",
