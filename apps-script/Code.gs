@@ -34,6 +34,8 @@
  *   보호자 요청 재알림: 관리자 콘솔 [보호자 요청]에서 켜면 15분마다 확인 안 된 요청을 관리자에게 다시 알립니다.
  *
  * 앱 설치·방문 기록: 보호자 앱이 열릴 때 익명 기기ID로 '방문기기'·'방문일별' 탭에 기록 (이름·전화·IP 없음). 관리자 콘솔 대시보드에 표시.
+ * 경기 공지: 관리자 콘솔 [공지사항 → 경기 공지 쓰기] 양식은 '공지양식' 탭에 저장해 다시 불러 씁니다. '대기' 상태 글은 보호자에게 안 보입니다.
+ *   참가비 계좌 등 기본값은 스크립트 속성(NOTICE_CFG)에만 저장합니다.
  * 공지 읽음: 보호자 앱에서 공지를 펼치면 '공지읽음' 탭에 기록. 회원 로그인한 기기는 누가 읽었는지, 나머지는 기기 수로 보여 줍니다.
  *
  * 코드 수정 후 반영: 배포 → 배포 관리 → (연필) 편집 → 버전: 새 버전 → 배포  (URL은 그대로 유지)
@@ -59,13 +61,15 @@ const PRIV_HEADERS = {
   '공지사항': ['번호', '작성 시각', '제목', '내용', '고정', '게시 시작', '게시 종료', '작성자', '상태', '수정 시각'],
   '방문기기': ['기기ID', '첫 방문', '마지막 방문', '방문 수', '설치', '기기', '알림', '계정ID', '아이'],
   '방문일별': ['날짜', '방문 기기', '방문 수', '설치 앱 방문 기기'],
-  '공지읽음': ['공지번호', '기기ID', '계정ID', '아이', '읽은 시각']
+  '공지읽음': ['공지번호', '기기ID', '계정ID', '아이', '읽은 시각'],
+  '공지양식': ['공지번호', '종류', '양식', '대상', '아이 목록', '일정 키', '수정 시각']
 };
+const FORM_TAB = '공지양식';
 const DEV_TAB = '방문기기', DAY_TAB = '방문일별', BREAD_TAB = '공지읽음';
 const DEV_RE = /^D[0-9a-f]{20,32}$/;
 const ACCT_TAB = '보호자계정', PROF_TAB = '가입정보', PHOTO_TAB = '프로필사진', READ_TAB = '알림확인';
 const NOTI_TAB = '알림기록', SUBKID_TAB = '구독아이', TGT_TAB = '알림대상', BOARD_TAB = '공지사항';
-const BOARD_ADMIN = ['boardList', 'boardSave', 'boardDel', 'boardRemind'];
+const BOARD_ADMIN = ['boardList', 'boardSave', 'boardDel', 'boardRemind', 'noticeCfg'];
 const TOKEN_RE = /^[A-Za-z0-9_:\-]{20,4096}$/;
 const REQ_TYPES = ['결석', '지각', '개인픽업', '참여', '불참'];
 /** 행을 구분하는 열 (변경 기록의 '대상') */
@@ -888,7 +892,17 @@ function boardPosts(all) {
 }
 function boardAdmin(req, who) {
   const act = req.action;
-  if (act === 'boardList') return { ok: true, posts: boardPosts(true), reads: boardReads() };
+  if (act === 'boardList') return { ok: true, posts: boardPosts(true), reads: boardReads(), forms: boardForms() };
+  if (act === 'noticeCfg') {
+    const P = PropertiesService.getScriptProperties();
+    if (req.set) {
+      const c = req.set || {}, v = { account: clip(String(c.account || '').trim(), 80), payHow: clip(String(c.payHow || '').trim(), 120) };
+      P.setProperty('NOTICE_CFG', JSON.stringify(v));
+      writeLog(who, [{ tab: '공지사항', action: '경기 공지 기본값 저장', target: '', detail: '' }]);
+    }
+    let cfg = {}; try { cfg = JSON.parse(P.getProperty('NOTICE_CFG') || '{}'); } catch (e) {}
+    return { ok: true, cfg: cfg };
+  }
   if (act === 'boardRemind') {
     const p = tabRows(BOARD_TAB).list.find(r => r.v[0] === String(req.id || '') && r.v[8] === '게시');
     if (!p) return { ok: false, error: '게시 중인 공지를 찾지 못했습니다' };
@@ -914,17 +928,20 @@ function boardAdmin(req, who) {
     if (!body) return { ok: false, error: '내용을 입력하세요' };
     if ((start && !D.test(start)) || (end && !D.test(end))) return { ok: false, error: '게시 기간 형식이 맞지 않습니다' };
     if (start && end && end < start) return { ok: false, error: '게시 종료일이 시작일보다 빠릅니다' };
-    const state = req.hidden ? '숨김' : '게시', pin = req.pin ? 'Y' : '';
+    const state = req.draft ? '대기' : req.hidden ? '숨김' : '게시', pin = req.pin ? 'Y' : '';
     let no = id;
     if (x) t.sh.getRange(x.row, 3, 1, 8).setNumberFormat('@').setValues([[title, body, pin, start, end, x.v[7], state, nowStr()]]);
     else {
       no = String(t.list.reduce((m, r) => Math.max(m, +r.v[0] || 0), 0) + 1);
       t.sh.getRange(t.sh.getLastRow() + 1, 1, 1, 10).setNumberFormat('@').setValues([[no, nowStr(), title, body, pin, start, end, who, state, '']]);
     }
-    writeLog(who, [{ tab: '공지사항', action: x ? '수정' : '작성', target: title, detail: clip((pin ? '[고정] ' : '') + (state === '숨김' ? '[숨김] ' : '') + (start || end ? start + '~' + end + ' ' : '') + body, 300) }]);
+    writeLog(who, [{ tab: '공지사항', action: x ? '수정' : '작성', target: title, detail: clip((pin ? '[고정] ' : '') + (state !== '게시' ? '[' + state + '] ' : '') + (start || end ? start + '~' + end + ' ' : '') + body, 300) }]);
+    if (req.form) saveForm(no, req);
     let push = null;
     if (req.push && state === '게시') {
-      push = sendPush({ title: '[공지] ' + title, body: clip(body.replace(/\s+/g, ' '), 120), url: './?view=board&id=' + no }, who);
+      const pr = { title: '[공지] ' + title, body: clip(body.replace(/\s+/g, ' '), 120), url: './?view=board&id=' + no };
+      if (Array.isArray(req.kids) && req.kids.length) { pr.kids = req.kids; pr.label = req.label || '공지 대상'; }
+      push = sendPush(pr, who);
     }
     return { ok: true, id: no, push: push };
   } finally { lock.releaseLock(); }
@@ -981,6 +998,19 @@ function boardRead(req) {
     if (acc || x) cache.put(ck, '1', 21600);
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+/* 경기 공지 양식: 다시 불러와 고쳐 쓰고, 월간 스케줄과 이어 주는 정보 (공지번호별 1줄) */
+function saveForm(no, req) {
+  const form = JSON.stringify(req.form || {}); if (form.length > 45000) throw new Error('공지 양식이 너무 큽니다');
+  const kind = clip(String(req.kind || '경기'), 20), label = clip(String(req.label || '').replace(/[\r\n]/g, ' '), 60);
+  const kids = (Array.isArray(req.kids) ? req.kids : []).map(k => clip(String(k || '').trim(), 20)).filter(Boolean).slice(0, 300).join(',');
+  const t = tabRows(FORM_TAB), x = t.list.find(r => r.v[0] === String(no));
+  const row = [String(no), kind, form, label, kids, clip(String(req.evKey || ''), 120), nowStr()];
+  t.sh.getRange(x ? x.row : t.sh.getLastRow() + 1, 1, 1, row.length).setNumberFormat('@').setValues([row]);
+}
+function boardForms() {
+  const out = {}; tabRows(FORM_TAB).list.forEach(r => { let f = null; try { f = JSON.parse(r.v[2] || 'null'); } catch (e) {} out[r.v[0]] = { kind: r.v[1], form: f, label: r.v[3], kids: r.v[4] ? r.v[4].split(',') : [], evKey: r.v[5], at: r.v[6] }; });
+  return out;
 }
 function boardReads() {
   const posts = {}; tabRows(BREAD_TAB).list.forEach(r => { const p = posts[r.v[0]] = posts[r.v[0]] || { devs: 0, acc: {} }; p.devs++; if (r.v[2] && !p.acc[r.v[2]]) p.acc[r.v[2]] = r.v[4]; });
