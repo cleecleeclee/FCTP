@@ -33,6 +33,9 @@
  *   받는 기기 = 회원 로그인한 보호자의 알림 기기 + 앱에서 그 아이를 고르고 알림을 켠 기기('구독아이' 탭).
  *   보호자 요청 재알림: 관리자 콘솔 [보호자 요청]에서 켜면 15분마다 확인 안 된 요청을 관리자에게 다시 알립니다.
  *
+ * 앱 설치·방문 기록: 보호자 앱이 열릴 때 익명 기기ID로 '방문기기'·'방문일별' 탭에 기록 (이름·전화·IP 없음). 관리자 콘솔 대시보드에 표시.
+ * 공지 읽음: 보호자 앱에서 공지를 펼치면 '공지읽음' 탭에 기록. 회원 로그인한 기기는 누가 읽었는지, 나머지는 기기 수로 보여 줍니다.
+ *
  * 코드 수정 후 반영: 배포 → 배포 관리 → (연필) 편집 → 버전: 새 버전 → 배포  (URL은 그대로 유지)
  */
 
@@ -53,11 +56,16 @@ const PRIV_HEADERS = {
   '알림확인': ['알림ID', '계정ID', '아이', '확인 시각'],
   '구독아이': ['토큰', '아이', '갱신 시각'],
   '알림대상': ['알림ID', '대상', '아이 목록', '시각'],
-  '공지사항': ['번호', '작성 시각', '제목', '내용', '고정', '게시 시작', '게시 종료', '작성자', '상태', '수정 시각']
+  '공지사항': ['번호', '작성 시각', '제목', '내용', '고정', '게시 시작', '게시 종료', '작성자', '상태', '수정 시각'],
+  '방문기기': ['기기ID', '첫 방문', '마지막 방문', '방문 수', '설치', '기기', '알림', '계정ID', '아이'],
+  '방문일별': ['날짜', '방문 기기', '방문 수', '설치 앱 방문 기기'],
+  '공지읽음': ['공지번호', '기기ID', '계정ID', '아이', '읽은 시각']
 };
+const DEV_TAB = '방문기기', DAY_TAB = '방문일별', BREAD_TAB = '공지읽음';
+const DEV_RE = /^D[0-9a-f]{20,32}$/;
 const ACCT_TAB = '보호자계정', PROF_TAB = '가입정보', PHOTO_TAB = '프로필사진', READ_TAB = '알림확인';
 const NOTI_TAB = '알림기록', SUBKID_TAB = '구독아이', TGT_TAB = '알림대상', BOARD_TAB = '공지사항';
-const BOARD_ADMIN = ['boardList', 'boardSave', 'boardDel'];
+const BOARD_ADMIN = ['boardList', 'boardSave', 'boardDel', 'boardRemind'];
 const TOKEN_RE = /^[A-Za-z0-9_:\-]{20,4096}$/;
 const REQ_TYPES = ['결석', '지각', '개인픽업', '참여', '불참'];
 /** 행을 구분하는 열 (변경 기록의 '대상') */
@@ -172,6 +180,8 @@ function doPost(e) {
     if (req.action === 'subKid') return out(subKid(req));
     if (req.action === 'report') return out(report(req));
     if (req.action === 'reportStatus') return out(reportStatus(req));
+    if (req.action === 'visit') return out(visit(req));
+    if (req.action === 'boardRead') return out(boardRead(req));
     // 보호자 계정 (가입코드·PIN·로그인 토큰으로 확인)
     if (ACCT_PUBLIC.indexOf(req.action) >= 0) return out(acctPublic(req));
 
@@ -187,6 +197,7 @@ function doPost(e) {
     }
     if (req.action === 'log') return out({ ok: true, log: readLog(Number(req.limit) || 1000) });
     if (req.action === 'pushStats') return out({ ok: true, stats: pushStats() });
+    if (req.action === 'visitStats') return out({ ok: true, stats: visitStats() });
     if (req.action === 'push') return out(sendPush(req, who));
     if (req.action === 'adminSubscribe') return out(subscribe(req, '관리자'));
     if (req.action === 'requests') return out({ ok: true, requests: readRequests(Number(req.limit) || 300) });
@@ -877,7 +888,17 @@ function boardPosts(all) {
 }
 function boardAdmin(req, who) {
   const act = req.action;
-  if (act === 'boardList') return { ok: true, posts: boardPosts(true) };
+  if (act === 'boardList') return { ok: true, posts: boardPosts(true), reads: boardReads() };
+  if (act === 'boardRemind') {
+    const p = tabRows(BOARD_TAB).list.find(r => r.v[0] === String(req.id || '') && r.v[8] === '게시');
+    if (!p) return { ok: false, error: '게시 중인 공지를 찾지 못했습니다' };
+    const read = new Set(tabRows(BREAD_TAB).list.filter(r => r.v[0] === p.v[0] && r.v[2]).map(r => r.v[2])), uniq = [], seen = new Set();
+    tabRows(ACCT_TAB).list.filter(r => r.v[2] === '승인' && !read.has(r.v[0]) && TOKEN_RE.test(r.v[9] || '')).forEach(r => { if (!seen.has(r.v[9])) { seen.add(r.v[9]); uniq.push({ token: r.v[9], row: 0 }); } });
+    if (!uniq.length) return { ok: false, error: '알림을 켠 안 읽은 회원이 없습니다' };
+    const r = notify('리마인드', uniq, clip('[공지 다시 알림] ' + p.v[2], 60), clip(String(p.v[3]).replace(/\s+/g, ' '), 120), './?view=board&id=' + p.v[0], who);
+    writeLog(who, [{ tab: '공지사항', action: '리마인드', target: p.v[2], detail: r.sent + '대 발송' }]);
+    return { ok: true, sent: r.sent, failed: r.failed };
+  }
   const lock = LockService.getScriptLock(); if (!lock.tryLock(8000)) return { ok: false, error: '잠시 후 다시 시도해 주세요' };
   try {
     const t = tabRows(BOARD_TAB), id = String(req.id || ''), x = id ? t.list.find(r => r.v[0] === id) : null;
@@ -907,6 +928,64 @@ function boardAdmin(req, who) {
     }
     return { ok: true, id: no, push: push };
   } finally { lock.releaseLock(); }
+}
+
+/* ===================== 앱 설치·방문 기록 =====================
+ * 보호자 앱이 열릴 때(같은 기기는 30분에 한 번) 익명 기기ID로 기록합니다. 이름·전화·IP는 남기지 않습니다.
+ * 설치 = 홈 화면에 추가한 앱으로 연 적이 있는 기기. 기록은 이 코드를 배포한 뒤부터 쌓입니다 (지우거나 앱을 삭제한 것은 알 수 없음). */
+function visit(req) {
+  const dev = String(req.dev || ''); if (!DEV_RE.test(dev)) return { ok: false, error: '기기 정보가 없습니다' };
+  const cache = CacheService.getScriptCache();
+  if (cache.get('vt_' + dev)) return { ok: true, skipped: true };
+  const n = Number(cache.get('vt_n') || 0); if (n > 600) return { ok: true, skipped: true };
+  cache.put('vt_n', String(n + 1), 60); cache.put('vt_' + dev, '1', 1500);
+  const os = ['iOS', 'Android', 'PC'].indexOf(req.os) >= 0 ? req.os : '기타', inst = !!req.inst, push = !!req.push;
+  let acc = null; if (req.token) { try { const a = acctByToken(req.token); if (a && a.v[2] === '승인') acc = a; } catch (e) {} }
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return { ok: true, skipped: true };
+  try {
+    const now = nowStr(), day = now.slice(0, 10), t = tabRows(DEV_TAB), x = t.list.find(r => r.v[0] === dev);
+    const first = !x || String(x.v[2]).slice(0, 10) !== day;
+    const instAt = x && x.v[4] ? x.v[4] : (inst ? now : '');
+    const row = [dev, x ? x.v[1] : now, now, String((x ? +x.v[3] || 0 : 0) + 1), instAt, os, push ? 'Y' : '', acc ? acc.v[0] : (x ? x.v[7] : ''), acc ? acc.v[3] : (x ? x.v[8] : '')];
+    t.sh.getRange(x ? x.row : t.sh.getLastRow() + 1, 1, 1, row.length).setNumberFormat('@').setValues([row]);
+    const d = tabRows(DAY_TAB), y = d.list.find(r => r.v[0] === day);
+    const dr = [day, String((y ? +y.v[1] || 0 : 0) + (first ? 1 : 0)), String((y ? +y.v[2] || 0 : 0) + 1), String((y ? +y.v[3] || 0 : 0) + (first && inst ? 1 : 0))];
+    d.sh.getRange(y ? y.row : d.sh.getLastRow() + 1, 1, 1, 4).setNumberFormat('@').setValues([dr]);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function visitStats() {
+  const now = new Date(), day = k => Utilities.formatDate(new Date(now.getTime() - k * 864e5), 'Asia/Seoul', 'yyyy-MM-dd');
+  const devs = tabRows(DEV_TAB).list.map(r => r.v), by = {}, ib = {};
+  devs.forEach(v => { by[v[5]] = (by[v[5]] || 0) + 1; if (v[4]) ib[v[5]] = (ib[v[5]] || 0) + 1; });
+  const since = k => devs.filter(v => String(v[2]).slice(0, 10) >= day(k)).length;
+  const days = {}; tabRows(DAY_TAB).list.forEach(r => days[r.v[0]] = { dev: +r.v[1] || 0, visits: +r.v[2] || 0, inst: +r.v[3] || 0 });
+  const daily = []; for (let k = 13; k >= 0; k--) { const d = day(k); daily.push(Object.assign({ date: d }, days[d] || { dev: 0, visits: 0, inst: 0 })); }
+  return { devices: devs.length, installed: devs.filter(v => v[4]).length, push: devs.filter(v => v[6] === 'Y').length, members: devs.filter(v => v[7]).length,
+    visits: devs.reduce((a, v) => a + (+v[3] || 0), 0), today: since(0), d7: since(6), d30: since(29), byOs: by, instByOs: ib, daily: daily,
+    since: devs.reduce((m, v) => (!m || v[1] < m) ? v[1] : m, '') };
+}
+/* 공지 읽음: 보호자 앱에서 공지를 펼쳐 본 기기를 기록. 회원 로그인한 기기는 계정(아이)으로 묶어 누가 읽었는지 보여 줍니다. */
+function boardRead(req) {
+  const no = String(req.no || ''), dev = String(req.dev || '');
+  if (!/^\d{1,6}$/.test(no) || !DEV_RE.test(dev)) return { ok: false, error: '요청이 올바르지 않습니다' };
+  const cache = CacheService.getScriptCache(), ck = 'br_' + no + '_' + dev;
+  if (cache.get(ck)) return { ok: true, skipped: true };
+  let acc = null; if (req.token) { try { const a = acctByToken(req.token); if (a && a.v[2] === '승인') acc = a; } catch (e) {} }
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return { ok: true, skipped: true };
+  try {
+    if (!tabRows(BOARD_TAB).list.some(r => r.v[0] === no)) return { ok: false, error: '없는 공지입니다' };
+    const t = tabRows(BREAD_TAB), x = t.list.find(r => r.v[0] === no && r.v[1] === dev);
+    if (x) { if (acc && !x.v[2]) t.sh.getRange(x.row, 3, 1, 2).setNumberFormat('@').setValues([[acc.v[0], acc.v[3]]]); }
+    else t.sh.getRange(t.sh.getLastRow() + 1, 1, 1, 5).setNumberFormat('@').setValues([[no, dev, acc ? acc.v[0] : '', acc ? acc.v[3] : '', nowStr()]]);
+    if (acc || x) cache.put(ck, '1', 21600);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function boardReads() {
+  const posts = {}; tabRows(BREAD_TAB).list.forEach(r => { const p = posts[r.v[0]] = posts[r.v[0]] || { devs: 0, acc: {} }; p.devs++; if (r.v[2] && !p.acc[r.v[2]]) p.acc[r.v[2]] = r.v[4]; });
+  const accounts = tabRows(ACCT_TAB).list.filter(r => r.v[2] === '승인').map(r => ({ id: r.v[0], kid: r.v[3], parent: r.v[4], push: !!r.v[9] }));
+  return { posts: posts, accounts: accounts };
 }
 
 /* ===================== 픽업 10분 전 알림 =====================
