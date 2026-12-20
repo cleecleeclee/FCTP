@@ -530,6 +530,12 @@ body.sk .bd-rp { display: inline-block; padding: 0 8px; border-radius: 999px; fo
 body.sk .bd-rp.need { background: #fef3c7; color: #92400e; } body.sk .bd-rp.in { background: #dcfce7; color: #166534; } body.sk .bd-rp.out { background: #f1f5f9; color: #475569; }
 body.sk .bd-files { display: grid; gap: 6px; margin: 0 16px 14px; } body.sk .bd-files > b { font-size: 13px; color: var(--color-muted); }
 body.sk .bd-file { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-rule); border-radius: 10px; background: #fff; color: #1d4ed8; text-decoration: none; font-size: 14px; }
+body.sk a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+body.sk .fp-sub { margin: 4px 0 10px; font-size: 13px; color: var(--color-muted); }
+body.sk .fp-wrap { position: relative; height: min(70vh, 760px); border: 1px solid var(--color-rule); border-radius: 10px; overflow: hidden; background: #f8fafc; }
+body.sk .fp-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+body.sk .fp-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-muted); font-size: 14px; }
+@media (max-width: 720px) { body.sk .fp-wrap { height: calc(100dvh - 210px); } }
 body.sk .bd-file span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } body.sk .bd-file small { color: var(--color-muted); }
 body.sk .bd-ask { margin: 0 16px 16px; padding: 14px; border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb; }
 body.sk .bd-ask.done { border-color: #bbf7d0; background: #f0fdf4; } body.sk .bd-ask.closed { border-color: var(--color-rule); background: var(--color-paper-2); }
@@ -2875,7 +2881,16 @@ function boardAskSave(){ try{ localStorage.setItem("fctp-asks",JSON.stringify(BO
 function askNeed(){ return Object.values(BOARD.asks||{}).filter(x=>x.open&&!x.reply&&(BOARD.posts||[]).some(p=>p.id===x.id)); }
 function boardFilesHtml(p){ const L=(p.files||[]).filter(f=>/^https:\/\/drive\.google\.com\//.test(f.url||"")); if(!L.length) return "";
   const sz=n=>n>=1048576?(n/1048576).toFixed(1)+"MB":Math.max(1,Math.round((n||0)/1024))+"KB";
-  return `<div class="bd-files"><b>첨부파일 ${L.length}개</b>${L.map(f=>`<a class="bd-file" href="${esc(f.url)}" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span>${esc(f.name)}</span><small>${sz(f.size)}</small></a>`).join("")}</div>`; }
+  return `<div class="bd-files"><b>첨부파일 ${L.length}개</b>${L.map(f=>`<a class="bd-file" href="${esc(f.url)}" target="_blank" rel="noopener" data-name="${esc(f.name)}" data-size="${esc(sz(f.size))}" onclick="return filePrev(this)"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg><span>${esc(f.name)}</span><small>${sz(f.size)}</small></a>`).join("")}</div>`; }
+/* 첨부파일 앱 안 미리보기: 구글 드라이브 미리보기 화면을 창 안에 띄움 */
+function filePrev(a){
+  const m=String(a.href||"").match(/\/file\/d\/([\w-]{10,200})/); if(!m) return true; const id=m[1], name=a.dataset.name||"첨부파일";
+  const hwp=/\.hwpx?$/i.test(name), open=`https://drive.google.com/file/d/${id}/view`, dl=`https://drive.google.com/uc?export=download&id=${id}`;
+  openModal(`<h3>${esc(name)}</h3><p class="fp-sub">${esc(a.dataset.size||"")}${hwp?" · 한글 파일은 미리보기가 안 될 수 있어요. 안 보이면 [내려받기]를 눌러 주세요.":" · 화면이 안 보이면 [새 탭에서 열기]를 눌러 주세요."}</p>
+    <div class="fp-wrap"><div class="fp-load">불러오는 중…</div><iframe class="fp-frame" src="https://drive.google.com/file/d/${id}/preview" title="${esc(name)} 미리보기" allow="autoplay" referrerpolicy="no-referrer" onload="this.previousElementSibling.hidden=true"></iframe></div>
+    <div class="sheet-foot"><button class="btn" onclick="closeModal()" style="margin-right:auto">닫기</button><a class="btn" href="${open}" target="_blank" rel="noopener">새 탭에서 열기</a><a class="btn primary" href="${dl}" target="_blank" rel="noopener">내려받기</a></div>`,true,true);
+  return false;
+}
 function askTag(q){ return !q?"":q.reply==="참여"?`<span class="bd-rp in">참여 회신</span>`:q.reply==="불참"?`<span class="bd-rp out">불참 회신</span>`:q.open?`<span class="bd-rp need">회신 필요</span>`:""; }
 function askBox(q){ if(!q) return ""; const kid=esc((acct()||{account:{}}).account.kid||""), id=esc(q.id), r=q.reply;
   const until=q.until?`${boardDate(q.until)}(${"일월화수목금토"[new Date(q.until+"T00:00:00").getDay()]})까지`:"";
@@ -3848,7 +3863,7 @@ function openModal(html, wide, sheet){
   m.querySelector(".modal-box").className="modal-box"+(wide?" wide":"")+(sheet?" sheet":"");
   const box=m.querySelector(".modal-box"); box.innerHTML=html; const h=box.querySelector("h3"); if(h){ h.id="modalTitle"; box.setAttribute("aria-labelledby","modalTitle"); } m.classList.add("open"); document.body.classList.add("modal-open");
 }
-function closeModal(){ const m=$("modal"); if(m) m.classList.remove("open"); document.body.classList.remove("modal-open"); if(pickMap){ pickMap.remove(); pickMap=null; pickMarker=null; } }
+function closeModal(){ const m=$("modal"); if(m){ m.classList.remove("open"); const f=m.querySelector(".fp-frame"); if(f) f.closest(".fp-wrap").remove(); } document.body.classList.remove("modal-open"); if(pickMap){ pickMap.remove(); pickMap=null; pickMarker=null; } }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
 
 /* ----- 관리자 화면 틀 ----- */
