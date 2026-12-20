@@ -39,7 +39,7 @@
  *   참여/불참 회신: 공지 대상 아이의 '승인'된 회원 보호자만 로그인 토큰으로 회신합니다 ('공지회신' 탭, 아이당 1줄·마지막 회신 기준).
  *   마감 = 양식의 회신 마감일, 없으면 경기 날짜까지. 게시판 자체는 전체 공개 그대로입니다.
  *   첨부파일: 공지당 5개까지 구글 드라이브 '태풍FC 공지 첨부' 폴더에 나눠 올리고(용량·형식 제한 없음, 드라이브 저장 공간 안에서),
- *   '링크가 있는 모든 사용자 보기'로 공유해 보호자 앱 공지에서 열 수 있게 합니다. 처음 한 번 시트 메뉴 [공지 첨부파일 권한 허용]이 필요합니다.
+ *   '링크가 있는 모든 사용자 보기'로 공유해 보호자 앱 공지에서 열 수 있게 합니다. 처음 한 번 시트 메뉴 [공지 첨부파일·자동 알림 권한 허용]이 필요합니다.
  * 공지 읽음: 보호자 앱에서 공지를 펼치면 '공지읽음' 탭에 기록. 회원 로그인한 기기는 누가 읽었는지, 나머지는 기기 수로 보여 줍니다.
  *
  * 코드 수정 후 반영: 배포 → 배포 관리 → (연필) 편집 → 버전: 새 버전 → 배포  (URL은 그대로 유지)
@@ -98,7 +98,7 @@ function onOpen() {
     .addItem('푸시 ③ 서비스 계정 키(JSON) 붙여넣기', 'setPushServiceAccount')
     .addItem('푸시 설정 상태 보기', 'showPushStatus')
     .addItem('푸시 ④ 외부 발송 권한 허용 (처음 한 번)', 'authorizePush')
-    .addItem('공지 첨부파일 권한 허용 (처음 한 번)', 'authorizeDrive')
+    .addItem('공지 첨부파일·자동 알림 권한 허용', 'authorizeDrive')
     .addToUi();
 }
 
@@ -400,7 +400,14 @@ function attachDir() {
   const f = DriveApp.createFolder('태풍FC 공지 첨부'); P.setProperty('ATTACH_DIR', f.getId()); return f;
 }
 function authorizeDrive() {
-  let msg; try { const f = attachDir(); msg = '권한 승인 완료 · 첨부파일은 드라이브 \'' + f.getName() + '\' 폴더에 저장됩니다.'; } catch (e) { msg = '오류: ' + e.message; }
+  // 빠진 권한(드라이브·트리거·외부 요청 등)이 있으면 실행을 멈추고 구글 승인 창을 다시 띄운다.
+  if (typeof ScriptApp.requireAllScopes === 'function') ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+  const done = [], fail = [];
+  try { const f = attachDir(); done.push('첨부파일 저장 폴더: 드라이브 \'' + f.getName() + '\''); } catch (e) { fail.push('드라이브: ' + e.message); }
+  try { ScriptApp.getProjectTriggers(); done.push('자동 알림(트리거) 켜기 가능'); } catch (e) { fail.push('트리거: ' + e.message); }
+  const msg = fail.length
+    ? '아직 허용되지 않은 권한이 있습니다.\n\n' + fail.join('\n') + '\n\nApps Script 편집기에서 authorizeDrive 함수를 직접 [실행]하고, 승인 창에서 \'모두 선택\'에 체크해 주세요.'
+    : '권한 승인 완료\n\n· ' + done.join('\n· ');
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
 }
 function fileStart(req, who) {
@@ -412,7 +419,7 @@ function fileStart(req, who) {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Upload-Content-Type': type, 'X-Upload-Content-Length': String(size) },
     payload: JSON.stringify({ name: name, parents: [dir.getId()] }) });
   const h = r.getAllHeaders(), loc = h.Location || h.location;
-  if (r.getResponseCode() !== 200 || !loc) return { ok: false, error: '업로드를 시작하지 못했습니다 (' + r.getResponseCode() + '). 시트 메뉴 [공지 첨부파일 권한 허용]을 먼저 해 주세요.' };
+  if (r.getResponseCode() !== 200 || !loc) return { ok: false, error: '업로드를 시작하지 못했습니다 (' + r.getResponseCode() + '). 시트 메뉴 [공지 첨부파일·자동 알림 권한 허용]을 먼저 해 주세요.' };
   const sid = Utilities.getUuid(); CacheService.getScriptCache().put('up_' + sid, JSON.stringify({ loc: loc, size: size, name: name, type: type }), 21600);
   return { ok: true, sid: sid };
 }

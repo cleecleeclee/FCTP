@@ -683,7 +683,7 @@ function toastHide(){ clearTimeout(tT); $("#toast").className="toast"; }
 $("#toast").addEventListener("click",e=>{ if(!e.target.closest("#toastU")) toastHide(); });
 /* 구글 권한 오류(영문·긴 안내)를 할 일로 바꿔 보여줌 */
 function gasErr(m){ return /호출할 수 있는 권한이 없습니다|do not have permission to call|auth\/script\.|authorization-is|Authorization is required/i.test(m)
-  ?"Apps Script 권한 승인이 필요합니다. 구글 시트 메뉴 [픽업 관리 → 공지 첨부파일 권한 허용 (처음 한 번)]을 실행해 ‘모두 허용’한 뒤 다시 눌러 주세요.":m; }
+  ?"Apps Script 권한 승인이 필요합니다. 구글 시트 메뉴 [픽업 관리 → 공지 첨부파일·자동 알림 권한 허용]을 실행해 ‘모두 허용’한 뒤 다시 눌러 주세요.":m; }
 $("#toastU").onclick=()=>{ $("#toast").className="toast"; doUndo(); };
 let lastFocus=null;
 function openLayer(html, kind){
