@@ -290,8 +290,8 @@ table.t{width:100%;border-collapse:collapse;font-size:14px}
 .pickl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px;max-height:320px;overflow:auto}
 .pickl label{display:flex;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px;cursor:pointer}
 .pickl label:has(input:checked){background:var(--b50);border-color:var(--b200)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;padding:10px 12px 10px 16px;border-radius:10px;z-index:100;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:var(--sh2);transition:transform .22s;max-width:calc(100% - 24px)}
-.toast.show{transform:translateX(-50%)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .22s,opacity .22s,visibility 0s .22s;cursor:pointer;background:var(--ink);color:#fff;padding:10px 12px 10px 16px;border-radius:10px;z-index:100;display:flex;align-items:center;gap:12px;font-size:14px;box-shadow:var(--sh2);max-width:calc(100% - 24px)}
+.toast.show{transform:translateX(-50%);opacity:1;visibility:visible;pointer-events:auto;transition:transform .22s,opacity .22s}
 .toast.err{background:var(--r700)}
 .seg{display:inline-flex;gap:4px;background:#f1f5f9;border-radius:10px;padding:4px;margin-top:4px;width:max-content}
 .seg-b{all:unset;cursor:pointer;padding:7px 14px;border-radius:7px;font-size:13.5px;font-weight:600;color:#475569}
@@ -678,7 +678,12 @@ window.addEventListener("beforeunload",e=>{ if(A.d&&(dirtyTabs().length||A.busy)
 
 /* ================= 공통 UI ================= */
 let tT;
-function toast(msg, undo, err){ $("#toastT").textContent=msg; $("#toastU").hidden=!undo; $("#toast").className="toast show"+(err?" err":""); clearTimeout(tT); tT=setTimeout(()=>$("#toast").className="toast",undo?6000:3500); }
+function toast(msg, undo, err){ msg=gasErr(String(msg)); $("#toastT").textContent=msg; $("#toastU").hidden=!undo; $("#toast").className="toast show"+(err?" err":""); $("#toast").title="눌러서 닫기"; clearTimeout(tT); tT=setTimeout(toastHide,undo?6000:err?Math.min(9000,3500+msg.length*40):3500); }
+function toastHide(){ clearTimeout(tT); $("#toast").className="toast"; }
+$("#toast").addEventListener("click",e=>{ if(!e.target.closest("#toastU")) toastHide(); });
+/* 구글 권한 오류(영문·긴 안내)를 할 일로 바꿔 보여줌 */
+function gasErr(m){ return /호출할 수 있는 권한이 없습니다|do not have permission to call|auth\/script\.|authorization-is|Authorization is required/i.test(m)
+  ?"Apps Script 권한 승인이 필요합니다. 구글 시트 메뉴 [픽업 관리 → 공지 첨부파일 권한 허용 (처음 한 번)]을 실행해 ‘모두 허용’한 뒤 다시 눌러 주세요.":m; }
 $("#toastU").onclick=()=>{ $("#toast").className="toast"; doUndo(); };
 let lastFocus=null;
 function openLayer(html, kind){
