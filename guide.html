@@ -178,7 +178,7 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
 <section id="routine">
   <h2>하루 루틴 (3줄)</h2>
   <ol class="steps card">
-    <li><b>대시보드</b>에서 확인 필요·오늘 탑승·<b>보호자 요청</b>(대기) 확인 → 요청은 <span class="ui dark">반영</span></li>
+    <li><b>대시보드</b>에서 시트 점검·오늘 탑승·<b>보호자 요청</b>(대기) 확인 → 요청은 <span class="ui dark">반영</span></li>
     <li>급한 소식은 <b>알림 발송</b>, 다시 볼 안내는 <b>공지사항</b></li>
     <li>화면 위 저장 상태가 <b>저장됨</b>인지 확인 (고치면 1.5초 뒤 자동 저장)</li>
   </ol>
@@ -188,7 +188,7 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
   <div class="table-wrap" tabindex="0" role="region" aria-label="메뉴 구조 표"><table class="sum">
     <thead><tr><th>묶음</th><th>메뉴</th><th>하는 일</th><th>보호자 앱에 어떻게</th></tr></thead>
     <tbody>
-      <tr><td><b>대시보드</b></td><td>대시보드</td><td>오늘 탑승·2주 변경·확인 필요 숫자, 자주 하는 일 버튼</td><td>-</td></tr>
+      <tr><td><b>대시보드</b></td><td>대시보드</td><td>오늘 탑승·2주 변경·시트 점검 숫자, 자주 하는 일 버튼</td><td>-</td></tr>
       <tr><td rowspan="2"><b>회원</b></td><td>회원가입 및 관리</td><td>보호자 가입 승인·중지·삭제, 가입 정보 확인·반영, <span class="ui">회원 추가</span></td><td>승인되면 회원 로그인 사용</td></tr>
       <tr><td>회원현황</td><td>명단·요일별 탑승·반·상태 관리</td><td>시간표·아이별 스케줄에 반영</td></tr>
       <tr><td rowspan="2"><b>픽업</b></td><td>픽업 관리</td><td>요일·일자별 시간대, 탑승 아이, 개인 픽업, <b>매주 반복 / 이 날만</b></td><td>픽업 시간표·이 날 변경</td></tr>
@@ -264,6 +264,8 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
       <tr><td><b>휴강</b></td><td>월간 스케줄 관리 → 날짜 → 휴강 (그날 노선이 ‘휴강’으로 바뀜)</td></tr>
       <tr><td><b>노선 바꾼 뒤 알리기</b></td><td>픽업 관리에서 저장 후 <span class="ui">변경 알림 발송</span> → 해당 보호자에게 알림</td></tr>
       <tr><td><b>새 정류장</b></td><td>정류장 → 상세위치·좌표 입력 (노선별 지도 핀)</td></tr>
+      <tr><td><b>수업 시간별 회원 보기</b></td><td>회원현황 → <b>수업</b> 체크: 평일·주말·오후·저녁. 둘을 함께 고르면 같은 날 둘 다 맞는 아이만 (예: 평일+저녁 = 평일 저녁 수업 아이)</td></tr>
+      <tr><td><b>노선 오류</b></td><td>픽업 관리 → 요일 선택 → 빨간 <b>노선 오류</b> 상자의 이름을 눌러 탑승 위치를 다시 고르기 (명단 칸 값이 노선에 없어 보호자 앱에 안 보이는 아이)</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -352,7 +354,6 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
     <tbody>
       <tr><td><code>중계역</code></td><td>그 요일 노선의 ‘중계역’ 정류장에서 탑승</td></tr>
       <tr><td><code>중계역@저녁 픽업</code></td><td>같은 정류장이 여러 회차에 있을 때 회차 지정</td></tr>
-      <tr><td><code>중계역?</code></td><td>탑승 여부 미확정 (화면에 ‘확인 필요’ 표시)</td></tr>
       <tr><td><code>개인</code> / <code>개인@오후 픽업</code></td><td>개인픽업 (보호자가 직접)</td></tr>
       <tr><td><code>저녁운동</code></td><td>저녁 운동 참여</td></tr>
       <tr><td><code>중계역 / 저녁운동</code></td><td>하루에 여러 건이면 <code>/</code>로 구분</td></tr>
@@ -469,7 +470,7 @@ footer { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top:
       <tr><td><b>보호자가 가입이 안 됨</b></td><td>“명단에 없는 이름” → 회원 추가. 승인 대기 → 회원가입 및 관리에서 승인. 잠김 → 10분(또는 6시간) 뒤 재시도.</td></tr>
       <tr><td><b>보호자 화면에 반영이 안 됨</b></td><td>저장됨 확인 → 보호자 앱 아래로 당겨 새로고침 (5분 지나면 자동 새로고침).</td></tr>
       <tr><td><b>앱을 몇 대가 설치·사용하나</b></td><td>왼쪽 아래 바로가기 → <b>보호자 사용현황</b> (가끔 확인용). 설치 = 홈 화면 앱으로 연 기기, 방문 = 앱을 연 횟수(같은 기기 30분에 1번). 이름 없이 기기 단위로 셈. 기록은 Apps Script 새 버전 배포 후부터, 기존 설치 기기는 앱을 한 번 열면 잡힘.</td></tr>
-      <tr><td><b>아이가 노선에 안 보임</b></td><td>상태(휴원·퇴원), 등록일(미래), 요일 칸 정류장 이름이 노선과 같은지 → 대시보드 확인 필요 참고.</td></tr>
+      <tr><td><b>아이가 노선에 안 보임</b></td><td>상태(휴원·퇴원), 등록일(미래), 요일 칸 정류장 이름이 노선과 같은지 → <b>픽업 관리</b>에서 그 요일을 열면 <b>노선 오류</b> 목록에 이름이 나옵니다 (대시보드 시트 점검에도 표시).</td></tr>
     </tbody>
   </table></div>
 </section>

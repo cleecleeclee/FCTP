@@ -1455,7 +1455,6 @@ body.sk .ev-kv dd .uni-chip{margin:-2px 0}
           <tbody>
             <tr><td><code>수암초등학교</code></td><td>그 요일 노선의 해당 정류장에서 탑승 (시간은 노선 탭 기준)</td></tr>
             <tr><td><code>중계역@저녁 픽업</code></td><td>같은 요일에 같은 정류장이 두 번 있을 때 회차 지정</td></tr>
-            <tr><td><code>청원초등학교?</code></td><td>조건부 · 확인 필요</td></tr>
             <tr><td><code>개인</code></td><td>개인픽업 (노선 맨 아래 표시)</td></tr>
             <tr><td><code>개인@오후 픽업</code></td><td>해당 회차 바로 아래 개인픽업으로 표시</td></tr>
             <tr><td><code>저녁운동</code></td><td>저녁운동 참여 (예: <code>어린이도서관 / 저녁운동</code>)</td></tr>
@@ -1724,7 +1723,7 @@ function ingest(raw){
   Object.keys(UNIFORM).forEach(d=>{ S.dayCfg[d]=S.dayCfg[d]||{bus:"",buses:{},origins:{},uniform:UNIFORM[d]}; });
   Object.values(S.dayCfg).forEach(c=>{ c.uniformLabel=UNIFORM_LABEL[c.uniform]||""; const b=[...new Set(Object.values(c.buses))]; c.bus=b.join(" / "); });
 
-  /* 명단: 아이 1명 = 1행. 요일 칸에 정류장명 / 개인 / 빈칸, 끝에 ? = 확인 필요 */
+  /* 명단: 아이 1명 = 1행. 요일 칸에 정류장명 / 개인 / 빈칸 (끝의 ?는 무시) */
   const findStop=(day,place,session)=>{
     const c=S.route.filter(s=>s.day===day && s.place===place && (!session||s.session===session));
     return c;
@@ -2159,7 +2158,7 @@ function renderKidToday(){
       const mates=st?st.kids.filter(k=>k.name!==n):[];
       rows+=`<div class="kt-row"><div class="kt-time">${fmtTime(it.time)}</div><div class="kt-body">
         <div class="kt-place">${esc(it.place)}</div>
-        <div class="kt-sub">${it.detail?esc(it.detail)+", ":""}${esc(it.session)}${it.e.changed?` <span class="badge blue">변경 · ${esc(it.e.memo)}</span>`:""}${IS_ADMIN&&it.e.kind==="tent"?` <span class="badge yellow">확인 필요</span>`:""}</div>
+        <div class="kt-sub">${it.detail?esc(it.detail)+", ":""}${esc(it.session)}${it.e.changed?` <span class="badge blue">변경 · ${esc(it.e.memo)}</span>`:""}</div>
         <div class="kt-with"><span class="k">같이 타는 친구</span>${mates.length?mates.map(e=>chip(e,null)).join(""):`<span class="muted">없음</span>`}</div>
       </div></div>`;
     }
@@ -2183,15 +2182,15 @@ function renderKidToday(){
 function clearKid(){ currentKid=null; kidMemory=null; try{ localStorage.removeItem("fctp-kid"); }catch(e){} $("kidSearch").value=""; try{ const u=new URL(location.href); u.searchParams.delete("kid"); history.replaceState(null,"",u); }catch(e){} renderAll(); }
 
 /* ===== 날짜별 ===== */
-/* 보호자 화면: 확인 필요(?)는 관리자 전용, 변경 메모는 선택한 아이에게만 */
+/* 변경 메모는 관리자·선택한 아이에게만 (예전 값 끝의 ?는 표시하지 않음) */
 function chip(e, hit){
   const cls=["kid-chip"]; let suffix="";
-  const tent=IS_ADMIN && e.kind==="tent", own=IS_ADMIN || (currentKid && e.name===currentKid);
+  const tent=false, own=IS_ADMIN || (currentKid && e.name===currentKid);
   if(tent){ cls.push("tentative"); suffix=" ?"; }
   if(e.changed) cls.push("changed");
   if(hit && e.name===hit) cls.push("hit");
-  const title = (e.memo && own) ? ` title="${esc(e.memo)}"` : tent ? ` title="확인 필요"` : "";
-  const sr = e.changed ? `<span class="visually-hidden"> (그날 변경)</span>` : tent ? `<span class="visually-hidden"> (확인 필요)</span>` : "";
+  const title = (e.memo && own) ? ` title="${esc(e.memo)}"` : "";
+  const sr = e.changed ? `<span class="visually-hidden"> (그날 변경)</span>` : "";
   return `<span class="${cls.join(" ")}" data-kid="${esc(e.name)}" role="button" tabindex="0"${title}>${esc(e.name)}${suffix}${sr}</span>`;
 }
 function dayAlertsHTML(r){
@@ -2262,7 +2261,7 @@ function renderDay(){
   if(r.evening.length) h+=`<div class="self-pickup eve"><span class="label">저녁 팀레슨</span><div class="stop-kids" style="margin-left:0">${r.evening.map(e=>chip(e,currentKid)).join("")}</div></div>`;
   const absentShown=IS_ADMIN?r.absent:r.absent.filter(a=>currentKid&&a.name===currentKid);
   if(absentShown.length) h+=`<div class="self-pickup" style="margin-top:8px"><span class="label">결석</span><div class="stop-kids" style="margin-left:0">${absentShown.map(a=>`<span class="kid-chip absent" data-kid="${esc(a.name)}" role="button" tabindex="0" title="${esc(a.memo)}">${esc(a.name)}<span class="visually-hidden"> (결석)</span></span>`).join("")}</div></div>`;
-  h+=IS_ADMIN?`<div class="legend-bar"><span>표시</span><span class="kid-chip">기본</span><span class="kid-chip changed">그날 변경</span><span class="kid-chip tentative">확인 필요 ?</span><span class="kid-chip absent">결석</span></div>`
+  h+=IS_ADMIN?`<div class="legend-bar"><span>표시</span><span class="kid-chip">기본</span><span class="kid-chip changed">그날 변경</span><span class="kid-chip absent">결석</span></div>`
     :"";
   $("dayContent").innerHTML=h; $("dayContent").removeAttribute("aria-busy");
 }
@@ -2316,7 +2315,7 @@ function renderKidDetail(){
       else h+=`<div class="my-line">
           <span class="my-time">${fmtTime(it.time)}</span>
           <span class="my-place">${esc(it.place)}${it.detail?`<small>${esc(it.detail)}</small>`:""}</span>
-          <span class="my-tags">${it.multi?`<span class="badge gray">${esc(it.session)}</span>`:""}${it.e.changed?`<span class="badge blue" title="${esc(it.e.memo)}">변경 · ${esc(it.e.memo)}</span>`:""}${IS_ADMIN&&it.e.kind==="tent"?`<span class="badge yellow">확인 필요</span>`:""}</span>
+          <span class="my-tags">${it.multi?`<span class="badge gray">${esc(it.session)}</span>`:""}${it.e.changed?`<span class="badge blue" title="${esc(it.e.memo)}">변경 · ${esc(it.e.memo)}</span>`:""}</span>
         </div>`;
     });
     if(!off){ const f=[]; if(r.cfg.venue) f.push(`<span>${esc(r.cfg.venue)}</span>`); if(r.cfg.uniformLabel) f.push(UNI[r.cfg.uniform]?uniChip(r.cfg.uniform):`<span>${esc(r.cfg.uniformLabel)} 유니폼</span>`); if(r.games.length) f.push(`<b class="warn">경기일, 유니폼 2벌</b>`); if(r.cfg.note) f.push(`<span class="warn">${esc(r.cfg.note)}</span>`); if(f.length) h+=`<div class="my-foot">${f.join("")}</div>`; }
@@ -2350,7 +2349,7 @@ function renderStops(){
       const detail=(S.stops[place]||{}).detail;
       h+=`<tr>${i===0?`<td rowspan="${rows.length}" style="font-weight:700">${esc(place)}${detail?`<div class="week-detail">${esc(detail)}</div>`:""}</td>`:""}
         <td>${mdw(x.d)}</td><td style="color:var(--muted)">${esc(x.session)}</td><td><span class="t">${fmtTime(x.time)}</span></td>
-        <td class="kids">${x.kids.map(k=>`<span class="${k.changed?"chg":""}" ${k.memo?`title="${esc(k.memo)}"`:""}>${esc(k.name)}${k.kind==="tent"?"(?)":""}${k.changed?"*":""}</span>`).join(", ")}</td></tr>`;
+        <td class="kids">${x.kids.map(k=>`<span class="${k.changed?"chg":""}" ${k.memo?`title="${esc(k.memo)}"`:""}>${esc(k.name)}${k.changed?"*":""}</span>`).join(", ")}</td></tr>`;
     });
   });
   tbody.innerHTML=h||`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px">해당하는 정류장이 없습니다.</td></tr>`;
@@ -2418,7 +2417,7 @@ async function drawRoute(){
       const icon=L.divIcon({className:"",iconSize:[110,66],iconAnchor:[55,62],
         html:`<div class="pin-wrap"><div class="pin-badge${hit?" hit":""}" style="--pin:${color}">${roundTag}<span class="pin-num">${i+1}</span><span class="pin-time">${fmtTime(st.time)}</span></div><div class="pin-stem"></div><div class="pin-dot"></div></div>`});
       L.marker([p.lat,p.lng],{icon,zIndexOffset:hit?1000:(si*10+i)*-10}).addTo(mapLayer)
-        .bindPopup(`<b>${multi?`[${si+1}차] `:""}${i+1}. ${esc(st.place)}</b>${st.detail?`<br>${esc(st.detail)}`:""}<br>${fmtTime(st.time)} (${esc(s.name)})<br>탑승: ${st.kids.map(k=>esc(k.name)+(k.kind==="tent"?"(?)":"")+(k.changed?"*":"")).join(", ")}`);
+        .bindPopup(`<b>${multi?`[${si+1}차] `:""}${i+1}. ${esc(st.place)}</b>${st.detail?`<br>${esc(st.detail)}`:""}<br>${fmtTime(st.time)} (${esc(s.name)})<br>탑승: ${st.kids.map(k=>esc(k.name)+(k.changed?"*":"")).join(", ")}`);
     });
     plan.fallback=pts.length>1?L.polyline(pts,{color,weight:3,opacity:.5,dashArray:"6 8"}).addTo(mapLayer):null;
   });
@@ -3349,7 +3348,7 @@ function openKid(i){
         <label class="chk"><input type="checkbox" class="self" ${st.self?"checked":""}> 개인픽업</label>
         ${sess.length>1?`<select class="input selfs" title="개인픽업 표시 위치">${opt("__all","맨 아래 표시",!st.self||st.self==="__all")}${sess.map(s=>opt(s,s+" 아래",st.self===s)).join("")}</select>`:""}
         <label class="chk"><input type="checkbox" class="eve" ${st.evening?"checked":""}> 저녁 팀레슨</label>
-        <label class="chk"><input type="checkbox" class="tent" ${st.tent?"checked":""}> 확인 필요</label>
+        <input type="checkbox" class="tent" hidden ${st.tent?"checked":""}>
         ${st.bad.length?`<span class="badge pink">노선에 없는 값 유지: ${esc(st.bad.join(", "))}</span>`:""}
       </div></div>`;
   });
@@ -3558,7 +3557,7 @@ function qKid(i){
   qDays().forEach(d=>{
     const st=parseCell(d,r[d]);
     h+=`<fieldset class="q-day" data-day="${d}"><legend>${d}요일${UNIFORM_LABEL[UNIFORM[d]]?` <small>${UNIFORM_LABEL[UNIFORM[d]]} 유니폼</small>`:""}</legend>${qDayOpts(d,st)}
-      ${st.evening||st.tent||st.bad.length?`<p class="q-keep">유지: ${[st.evening?"저녁운동":"",st.tent?"확인 필요":"",st.bad.length?"노선에 없는 값 "+esc(st.bad.join(", ")):""].filter(Boolean).join(", ")}</p>`:""}</fieldset>`;
+      ${st.evening||st.bad.length?`<p class="q-keep">유지: ${[st.evening?"저녁운동":"",st.bad.length?"노선에 없는 값 "+esc(st.bad.join(", ")):""].filter(Boolean).join(", ")}</p>`:""}</fieldset>`;
   });
   h+=sheetFoot(`qKidSave(${i})`, isNew?"":`<button class="btn" onclick="closeModal();openKid(${i})">자세히 편집</button>`);
   openModal(h,false,true);
