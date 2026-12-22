@@ -534,7 +534,9 @@ body.sk a.btn { text-decoration: none; display: inline-flex; align-items: center
 body.sk .fp-sub { margin: 4px 0 10px; font-size: 13px; color: var(--color-muted); }
 body.sk .fp-wrap { position: relative; height: min(70vh, 760px); border: 1px solid var(--color-rule); border-radius: 10px; overflow: hidden; background: #f8fafc; }
 body.sk .fp-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
-body.sk .fp-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-muted); font-size: 14px; }
+body.sk .fp-load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-muted); font-size: 14px; padding: 0 24px; text-align: center; }
+body.sk .fp-x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 999px; background: #f1f5f9; color: #0f172a; font-size: 18px; cursor: pointer; z-index: 2; }
+body.sk .fp-h { padding-right: 52px; word-break: break-all; }
 @media (max-width: 720px) { body.sk .fp-wrap { height: calc(100dvh - 210px); } }
 body.sk .bd-file span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } body.sk .bd-file small { color: var(--color-muted); }
 body.sk .bd-ask { margin: 0 16px 16px; padding: 14px; border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb; }
@@ -1474,21 +1476,7 @@ body.sk .ev-kv dd .uni-chip{margin:-2px 0}
             <tr><td><b>경기</b></td><td>비움</td><td>-</td><td>경기일 배지 + 유니폼 2벌 안내</td></tr>
           </tbody>
         </table></div>
-        <h3 style="margin-top:14px">편집 기능 설정 (Apps Script, 1회)</h3>
-        <ol>
-          <li>구글시트 → <b>확장 프로그램 → Apps Script</b> → 저장소 <code>apps-script/Code.gs</code> 내용 전체를 붙여넣고 저장합니다.</li>
-          <li>시트를 새로고침하면 상단에 <b>픽업 관리</b> 메뉴가 생깁니다 → <b>관리자 비밀번호 설정</b>.</li>
-          <li>Apps Script 편집기 → <b>배포 → 새 배포 → 웹 앱</b>, 실행 사용자 <b>나</b>, 액세스 권한 <b>모든 사용자</b> → 배포 → 권한 승인.</li>
-          <li>웹 앱 URL(<code>…/exec</code>)을 <code>index.html</code>의 <code>WRITE_URL</code>에 넣고 배포합니다.</li>
-          <li>이후 이 화면에서 비밀번호로 로그인 → 수정 → <b>시트에 저장</b>. 저장 기록은 시트의 <code>_저장기록</code> 탭에 남습니다.</li>
-        </ol>
-        <h3 style="margin-top:14px">시트 연결</h3>
-        <ol>
-          <li>탭 이름을 <code>정류장</code> <code>노선</code> <code>명단</code> <code>변경</code>으로 만들고 <code>sheet-template/</code> CSV를 가져옵니다.</li>
-          <li>날짜·시간 열은 <b>서식 → 숫자 → 일반 텍스트</b> (날짜 <code>2026-12-09</code>, 시간 <code>3:10</code>).</li>
-          <li>명단 요일 칸에 <b>데이터 확인(드롭다운)</b>: 범위 = <code>정류장!A2:A</code> + <code>개인</code> → 오타 방지.</li>
-          <li>공유: 링크가 있는 모든 사용자 · 뷰어. 시트ID를 <code>index.html</code> 상단 <code>SHEET_ID</code>에 입력.</li>
-        </ol>
+        <p class="hint" style="margin-top:14px">처음 연결·설정은 관리 담당자가 이미 마쳤어요. 설정을 바꿔야 하면 관리 담당자에게 요청해 주세요.</p>
       </div>
     </div>
     </section>
@@ -1884,7 +1872,9 @@ async function loadData(){
     }
   }
   if(!raw){
-    raw={stops:embedded("stops"),route:embedded("route"),roster:embedded("roster"),changes:embedded("changes")};
+    /* 실제 앱에서는 예시 시간표를 진짜처럼 보여 주지 않음: 빈 시간표 + '불러오지 못했어요' 안내 (데모·내 PC 파일만 예시 데이터) */
+    const em=n=>IS_DEMO||location.protocol==="file:"?embedded(n):parseCSV(document.getElementById("csv-"+n).textContent.trim().split("\n")[0]+"\n");
+    raw={stops:em("stops"),route:em("route"),roster:em("roster"),changes:em("changes")};
     source="embedded";
   }
   if(IS_DEMO){
@@ -2321,7 +2311,7 @@ function renderKidDetail(){
     if(!off){ const f=[]; if(r.cfg.venue) f.push(`<span>${esc(r.cfg.venue)}</span>`); if(r.cfg.uniformLabel) f.push(UNI[r.cfg.uniform]?uniChip(r.cfg.uniform):`<span>${esc(r.cfg.uniformLabel)} 유니폼</span>`); if(r.games.length) f.push(`<b class="warn">경기일, 유니폼 2벌</b>`); if(r.cfg.note) f.push(`<span class="warn">${esc(r.cfg.note)}</span>`); if(f.length) h+=`<div class="my-foot">${f.join("")}</div>`; }
     h+=`</div></div>`;
   });
-  h+=`</div><p class="map-note">시간·장소가 다르게 느껴지면 개인톡으로 문의해주세요. 페이지는 관리자가 시트를 수정하면 자동으로 최신 상태가 됩니다.</p>`;
+  h+=`</div><p class="map-note">시간·장소가 다르게 느껴지면 개인톡으로 문의해주세요. 감독님이 바꾸면 앱에도 자동으로 반영돼요.</p>`;
   $("kidDetail").innerHTML=h;
 }
 function copyKidLink(btn){
@@ -2509,7 +2499,7 @@ function renderAdmin(){
   const errs=S.issues.filter(i=>i.lv==="err").length, warns=S.issues.filter(i=>i.lv==="warn").length;
   const issues=[...S.issues].sort((a,b)=>({err:0,warn:1,info:2}[a.lv])-({err:0,warn:1,info:2}[b.lv]));
   $("adminStats").innerHTML=[
-    ["데이터 출처", {sheet:"구글시트",cache:"시트 캐시",embedded:"내장 데이터"}[S.source]+(IS_DEMO?" + 데모":"")],
+    ["시간표", {sheet:"최신",cache:"마지막으로 받은 내용",embedded:"예시"}[S.source]+(IS_DEMO?" + 데모":"")],
     ["아이 / 정류장", `${S.kidNames.length} / ${Object.keys(S.stops).length}`],
     ["이번 주 변경", `${appliedRows.length}건`],
     ["입력 오류 / 주의", `${errs} / ${warns}`]
@@ -2569,7 +2559,7 @@ async function reloadData(){ await loadData(); renderStatus(); renderAll(); }
 /* ===== 렌더 ===== */
 function renderStatus(){
   const t=S.loadedAt?`${S.loadedAt.getHours()}:${String(S.loadedAt.getMinutes()).padStart(2,"0")}`:"";
-  const map={sheet:["","실시간 시트 반영, "+t+" 기준"],cache:["warn","시트 연결 실패 · 마지막 저장본"],embedded:["warn",location.protocol==="file:"?"내 PC 파일로 열림 · 시트 실시간 반영은 배포 주소(https)에서":"예시 데이터 (시트 미연결)"]};
+  const map={sheet:["",t+" 기준 최신 시간표"],cache:["warn","최신 정보를 불러오지 못했어요 · 마지막으로 받은 시간표예요"],embedded:["warn",IS_DEMO||location.protocol==="file:"?"예시 시간표예요":"시간표를 불러오지 못했어요 · 인터넷 연결을 확인하고 앱을 다시 열어 주세요"]};
   const [cls,txt]=map[S.source]||["warn",""];
   $("dataStatus").innerHTML=`<span class="dot ${cls}"></span><span class="st ${cls}">${txt}${IS_DEMO?", 데모 변경 포함":""}</span>`;
   $("dataStatus").hidden = S.source==="sheet" && !IS_DEMO; /* 정상 연결 상태는 보호자에게 숨김, 연결 실패·예시 데이터일 때만 표시 */
@@ -2661,17 +2651,17 @@ function pushToggle(){
 let pushLastErr="";
 const pushInApp = () => /KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|BAND\/|DaumApps|; wv\)/i.test(navigator.userAgent||"");
 function pushBrowser(){ const u=navigator.userAgent||""; const m=(re,n)=>{ const x=u.match(re); return x?n+" "+x[1].split(".")[0]:""; };
-  return /KAKAOTALK/i.test(u)?"카카오톡 안 브라우저":/NAVER\(inapp/i.test(u)?"네이버 앱 안 브라우저":/BAND\//i.test(u)?"밴드 앱 안 브라우저":/; wv\)/.test(u)?"앱 안 브라우저(WebView)"
+  return /KAKAOTALK/i.test(u)?"카카오톡 안 브라우저":/NAVER\(inapp/i.test(u)?"네이버 앱 안 브라우저":/BAND\//i.test(u)?"밴드 앱 안 브라우저":/; wv\)/.test(u)?"앱 안 브라우저"
     :m(/SamsungBrowser\/([\d.]+)/,"삼성 인터넷")||m(/EdgA?\/([\d.]+)/,"Edge")||m(/Whale\/([\d.]+)/,"웨일")||m(/CriOS\/([\d.]+)/,"Chrome(iOS)")||m(/Chrome\/([\d.]+)/,"Chrome")||(/Safari/.test(u)?"Safari":"알 수 없음"); }
 function pushOS(){ const u=navigator.userAgent||""; const a=u.match(/Android ([\d.]+)/); if(a) return "Android "+a[1]; const i=u.match(/OS (\d+)_(\d+)/); if(i&&/iPhone|iPad/.test(u)) return "iOS "+i[1]+"."+i[2]; return FCTPPush?FCTPPush.platform():"?"; }
 function pushAndroidSteps(){ return `<li>주소창 왼쪽 <b>설정(자물쇠)</b> 아이콘 → <b>권한</b> 또는 <b>⋮ → 설정 → 사이트 설정 → 알림</b>에서 이 사이트 <b>허용</b></li><li>휴대폰 <b>설정 → 애플리케이션 → Chrome</b>(앱으로 설치했다면 <b>태풍FC</b>) → <b>알림 → 허용</b></li><li>이 화면을 새로고침한 뒤 다시 <b>알림 받기</b></li>`; }
 function pushErrText(e){ e=String(e||""); if(!e) return "";
-  if(/push service error|Registration failed|AbortError/i.test(e)) return "휴대폰의 푸시 서비스에 연결하지 못했어요. Google Play 서비스가 없는 폰(일부 화웨이 등)이거나 Chrome 데이터·배터리 사용이 제한된 경우입니다. 휴대폰 설정 → 애플리케이션 → Chrome → 모바일 데이터(백그라운드 허용)·배터리(제한 없음)를 확인한 뒤 다시 시도하세요.";
+  if(/push service error|Registration failed|AbortError/i.test(e)) return "휴대폰의 알림 기능에 연결하지 못했어요. Google Play 서비스가 없는 폰(일부 화웨이 등)이거나 Chrome 데이터·배터리 사용이 제한된 경우입니다. 휴대폰 설정 → 애플리케이션 → Chrome → 모바일 데이터(백그라운드 허용)·배터리(제한 없음)를 확인한 뒤 다시 시도하세요.";
   if(/permission-blocked|denied/i.test(e)) return "알림 권한이 차단되어 있어요. 아래 방법으로 허용해 주세요.";
-  if(/service-worker|ServiceWorker/i.test(e)) return "앱 구성요소(서비스워커)를 등록하지 못했어요. 시크릿 모드이거나 저장공간·쿠키가 막혀 있으면 생길 수 있어요. 일반 Chrome 창에서 다시 열어 주세요.";
+  if(/service-worker|ServiceWorker/i.test(e)) return "앱 준비가 끝나지 않았어요. 시크릿 모드이거나 저장공간·쿠키가 막혀 있으면 생길 수 있어요. 일반 Chrome 창에서 다시 열어 주세요.";
   if(/불러오지 못|network|Failed to fetch/i.test(e)) return "인터넷 연결이 불안정해요. 와이파이·데이터를 확인하고 다시 시도하세요.";
-  if(/token-subscribe|토큰/i.test(e)) return "알림 서버 등록에 실패했어요. 잠시 뒤 다시 시도하고, 계속되면 감독님께 점검 결과를 보내 주세요.";
-  return e; }
+  if(/token-subscribe|토큰/i.test(e)) return "알림 등록에 실패했어요. 잠시 뒤 다시 시도하고, 계속되면 감독님께 점검 결과를 보내 주세요.";
+  return "알림을 켜지 못했어요. 잠시 뒤 다시 시도하고, 계속되면 감독님께 점검 결과를 보내 주세요."; }
 async function pushCheck(){
   const P=window.FCTPPush, rows=[]; let fix="";
   const add=(ok,label,val,help)=>rows.push({ok,label,val,help});
@@ -2683,7 +2673,7 @@ async function pushCheck(){
   add(perm==="granted","알림 권한",{granted:"허용",denied:"차단됨",default:"아직 묻지 않음",unsupported:"-"}[perm]||perm,perm==="denied"?"차단을 풀어야 해요 ↓":perm==="default"?"아래 [알림 켜기] → 휴대폰 창에서 [허용]":"");
   let sw=null; try{ sw="serviceWorker" in navigator?await navigator.serviceWorker.getRegistration():null; }catch(e){}
   add(!!(sw&&sw.active),"앱 구성요소",sw&&sw.active?"정상":"등록 안 됨",sw&&sw.active?"":"화면을 새로고침한 뒤 다시 점검해 주세요.");
-  add(!!pushCfg,"알림 서버",pushCfg?"연결됨":"연결 안 됨",pushCfg?"":"인터넷 연결을 확인해 주세요. 계속되면 감독님께 알려 주세요.");
+  add(!!pushCfg,"알림 연결",pushCfg?"연결됨":"연결 안 됨",pushCfg?"":"인터넷 연결을 확인해 주세요. 계속되면 감독님께 알려 주세요.");
   const on=!!(P&&pushCfg&&P.isOn(PUSH_KEY)); let at=""; try{ const s=JSON.parse(localStorage.getItem(PUSH_KEY)||"null"); if(s) at=new Date(s.at).toLocaleDateString("ko-KR"); }catch(e){}
   add(on,"이 기기 등록",on?`등록됨 (${at})`:"등록 안 됨",on?"":"아래 [알림 켜기]를 눌러 주세요.");
   if(pushLastErr) fix=pushErrText(pushLastErr);
@@ -2753,7 +2743,8 @@ function pushDone(on){
 let bellItems=[], bellAt=0;
 /* 알림 켠 기기에 '고른 아이'를 연결 → 관리자가 반·요일·시간으로 골라 보낼 때 받음 */
 function pushKidSync(){
-  if(IS_DEMO||IS_ADMIN) return; const tk=window.FCTPPush?FCTPPush.token(PUSH_KEY):"", kid=(acct()||{account:{}}).account.kid||currentKid;
+  if(IS_DEMO||IS_ADMIN) return; const ac=acct(); if(!ac){ try{ if(localStorage.getItem("fctp-subkid-stop")) return; }catch(e){} }  /* 로그아웃한 기기는 다시 로그인할 때까지 아이 대상 알림 연결 안 함 */
+  const tk=window.FCTPPush?FCTPPush.token(PUSH_KEY):"", kid=(ac||{account:{}}).account.kid||currentKid;
   if(!tk||!kid) return; const key=tk.slice(-16)+"|"+kid; let cur=""; try{ cur=localStorage.getItem("fctp-subkid")||""; }catch(e){}
   if(cur===key) return;
   fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"subKid",token:tk,kid})}).then(r=>r.json()).then(j=>{ if(j.ok) try{ localStorage.setItem("fctp-subkid",key); }catch(e){} }).catch(()=>{});
@@ -2885,9 +2876,11 @@ function boardFilesHtml(p){ const L=(p.files||[]).filter(f=>/^https:\/\/drive\.g
 function filePrev(a){
   const m=String(a.href||"").match(/\/file\/d\/([\w-]{10,200})/); if(!m) return true; const id=m[1], name=a.dataset.name||"첨부파일";
   const hwp=/\.hwpx?$/i.test(name), open=`https://drive.google.com/file/d/${id}/view`, dl=`https://drive.google.com/uc?export=download&id=${id}`;
-  openModal(`<h3>${esc(name)}</h3><p class="fp-sub">${esc(a.dataset.size||"")}${hwp?" · 한글 파일은 미리보기가 안 될 수 있어요. 안 보이면 [내려받기]를 눌러 주세요.":" · 화면이 안 보이면 [새 탭에서 열기]를 눌러 주세요."}</p>
+  openModal(`<button type="button" class="fp-x" onclick="closeModal()" aria-label="닫기">✕</button><h3 class="fp-h">${esc(name)}</h3><p class="fp-sub">${esc(a.dataset.size||"")}${hwp?" · 한글 파일은 미리보기가 안 될 수 있어요. 안 보이면 [내려받기]를 눌러 주세요.":" · 화면이 안 보이면 [새 탭에서 열기]를 눌러 주세요."}</p>
     <div class="fp-wrap"><div class="fp-load">불러오는 중…</div><iframe class="fp-frame" src="https://drive.google.com/file/d/${id}/preview" title="${esc(name)} 미리보기" allow="autoplay" referrerpolicy="no-referrer" onload="this.previousElementSibling.hidden=true"></iframe></div>
     <div class="sheet-foot"><button class="btn" onclick="closeModal()" style="margin-right:auto">닫기</button><a class="btn" href="${open}" target="_blank" rel="noopener">새 탭에서 열기</a><a class="btn primary" href="${dl}" target="_blank" rel="noopener">내려받기</a></div>`,true,true);
+  /* 15초가 지나도 안 뜨면 다른 방법 안내 */
+  setTimeout(()=>{ const l=document.querySelector("#modal .fp-load"); if(l&&!l.hidden) l.textContent="미리보기가 오래 걸려요. 아래 [새 탭에서 열기]나 [내려받기]를 눌러 주세요."; },15000);
   return false;
 }
 function askTag(q){ return !q?"":q.reply==="참여"?`<span class="bd-rp in">참여 회신</span>`:q.reply==="불참"?`<span class="bd-rp out">불참 회신</span>`:q.open?`<span class="bd-rp need">회신 필요</span>`:""; }
@@ -3055,7 +3048,7 @@ async function acctLogin(){
   try{ const j=await acctApi({action:"login",kid:v("kid"),pin:v("pin")}); acctSet({token:j.token,account:j.account}); closeModal(); toast(`${j.account.kid} ${j.account.parent}님, 로그인했어요`); acctAfterLogin(); }
   catch(e){ $("acMsg").textContent=e.message; b.disabled=false; b.textContent="로그인"; }
 }
-function acctAfterLogin(){ const a=acct(); if(!a) return; if(S.kidNames.includes(a.account.kid)) selectKid(a.account.kid); acctSync(); boardAskLoad(); }
+function acctAfterLogin(){ const a=acct(); if(!a) return; try{ localStorage.removeItem("fctp-subkid-stop"); }catch(e){} if(S.kidNames.includes(a.account.kid)) selectKid(a.account.kid); acctSync(); boardAskLoad(); }
 /* 서버와 맞추기: 다른 기기에서 확인한 알림 반영, 이 기기 알림 토큰 등록, 밀린 확인 보내기 */
 async function acctSync(){
   const a=acct(); if(!a||IS_DEMO) return;
@@ -3091,7 +3084,7 @@ async function acctSaveProfile(first){
   try{ const j=await acctApi({action:"profileSave",token:a.token,profile:acctProfile(F),photo:acPhoto}); acPhoto=""; acctSet({...acct(),profile:j.profile}); toast("아이 정보를 저장했어요"); first?closeModal():acctMe(); }
   catch(e){ $("acMsg").textContent=e.message; b.disabled=false; b.textContent="저장"; }
 }
-function acctLogout(){ const a=acct(); if(a) acctApi({action:"logout",token:a.token}).catch(()=>{}); acctSet(null); BOARD.asks={}; boardAskSave(); if(currentView==="board") renderBoard(); boardBadge(); closeModal(); toast("로그아웃했어요"); }
+function acctLogout(){ const a=acct(), pk=window.FCTPPush?FCTPPush.token(PUSH_KEY):""; if(a) acctApi({action:"logout",token:a.token,push:pk}).catch(()=>{}); try{ localStorage.removeItem("fctp-subkid"); localStorage.setItem("fctp-subkid-stop","1"); }catch(e){} acctSet(null); BOARD.asks={}; boardAskSave(); if(currentView==="board") renderBoard(); boardBadge(); closeModal(); toast("로그아웃했어요"); }
 
 /* ===== 감독님께 알리기 (보호자 → 관리자) ===== */
 const RPT_TYPES=[["결석","그날 수업·버스 모두 빠져요"],["지각","늦게 도착해요"],["개인픽업","버스 대신 직접 데려가요"],["참여","대회·행사에 참가해요"],["불참","대회·행사에 빠져요"]];
@@ -3139,7 +3132,7 @@ function rptStatus(){
   const l=rptSent().slice(0,5); if(!l.length||IS_DEMO) return;
   fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"reportStatus",ids:l.map(x=>x.id)})}).then(r=>r.json()).then(j=>{
     if(!j.ok) return; const lab={대기:"확인 전",반영:"반영됨",확인:"확인됨",보류:"보류"};
-    document.querySelectorAll("[data-rid]").forEach(b=>{ const st=j.status[b.dataset.rid]; if(st){ b.textContent=lab[st]||st; b.className="badge "+(st==="반영"||st==="확인"?"green":st==="보류"?"yellow":"gray"); } });
+    document.querySelectorAll("[data-rid]").forEach(b=>{ const sv=j.status[b.dataset.rid], st=typeof sv==="string"?sv:(sv&&sv.state); if(st){ b.textContent=lab[st]||st; b.className="badge "+(st==="반영"||st==="확인"?"green":st==="보류"?"yellow":"gray"); } });
   }).catch(()=>{});
 }
 async function reportSend(){
@@ -3153,7 +3146,7 @@ async function reportSend(){
   try{
     let j;
     if(IS_DEMO) j={ok:true,id:"DEMO"+Date.now()};
-    else { const tk=window.FCTPPush?FCTPPush.token(PUSH_KEY):""; j=await fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"report",...v,token:tk})}).then(r=>r.json()); }
+    else { const tk=window.FCTPPush?FCTPPush.token(PUSH_KEY):""; j=await fetch(WRITE_URL,{method:"POST",body:JSON.stringify({action:"report",...v,token:tk,acct:(acct()||{}).token||""})}).then(r=>r.json()); }
     if(!j.ok) throw new Error(j.error||"보내지 못했습니다");
     try{ localStorage.setItem("fctp-rpt-me",JSON.stringify({sender:v.sender,last4:v.last4})); const l=rptSent(); l.unshift({id:j.id,kid:v.kid,type:v.type,date:v.date,at:Date.now()}); localStorage.setItem("fctp-rpt-sent",JSON.stringify(l.slice(0,20))); }catch(e){}
     openModal(`<h3>감독님께 전달했어요</h3><p class="muted" style="margin:6px 0 12px"><b>${esc(v.kid)} · ${esc(v.type)}</b> (${esc(v.date.slice(5).replace("-","/"))})<br>감독님이 확인하면 시간표에 반영되고, 오른쪽 위 <b>🔔 알림함</b>에서 확인 여부를 볼 수 있어요.</p>
@@ -3888,7 +3881,7 @@ function setSub(s){ ED.sub=s; renderAdmin(); window.scrollTo({top:0}); }
 function renderAdminShell(){
   const login=$("edLogin"), tabs=$("edTabs"), pane=$("edPane"), ov=$("edOverview");
   if(!WRITE_URL){
-    login.innerHTML=`<div class="alert yellow"><div><b>관리자 화면에서 바로 편집하려면 설정이 1회 필요합니다.</b> 아래 ‘시트 연결 · 편집 기능 설정’의 Apps Script 설치를 완료한 뒤 웹 앱 URL을 알려주세요. 그 전까지는 구글시트에서 직접 수정합니다.</div></div>`;
+    login.innerHTML=`<div class="alert yellow"><div><b>편집 기능이 아직 연결되지 않았어요.</b> 관리 담당자에게 요청해 주세요. 그 전까지는 구글시트에서 직접 수정합니다.</div></div>`;
     tabs.style.display="none"; pane.style.display="none"; ov.style.display=""; return false;
   }
   $("edQuick").innerHTML="";
@@ -4029,7 +4022,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   let kid=params.get("kid");
   /* 홈 화면 앱으로 열면 마지막에 본 아이를 바로 보여줌 */
   if(!kid && PWA.launched){ try{ kid=localStorage.getItem("fctp-kid"); }catch(e){} }
-  if(kid && S.kidNames.includes(kid)){ currentKid=kid; $("kidSearch").value=kid; { const v=params.get("view"); showView(["kids","schedule","map"].includes(v)?v:"days"); } }
+  if(kid && S.kidNames.includes(kid)){ currentKid=kid; $("kidSearch").value=kid; { const v=params.get("view"); if(v==="board"){ BOARD.open=params.get("id")||""; BOARD.scroll=true; } showView(["kids","schedule","map","board"].includes(v)?v:"days"); } }
   else { if(params.get("view")==="board"){ BOARD.open=params.get("id")||""; BOARD.scroll=true; } showView(params.get("view")||"days"); }
   boardBadge(); boardLoad();
   pushInit(); acctNav(); setTimeout(visitPing,1500); bellLoad(true).then(()=>{ if(params.get("notice")) bellOpen(); acctSync(); pushKidSync(); });
