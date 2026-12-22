@@ -442,10 +442,21 @@ function fileChunk(req, who) {
 function saveFiles(no, files) {
   const list = (files || []).filter(f => f && FILE_ID_RE.test(String(f.id || ''))).slice(0, 5);
   const t = tabRows(FILE_TAB), spots = t.list.filter(r => r.v[0] === String(no) || !r.v[0]).map(r => r.row);  // 이 공지의 줄·빈 줄을 다시 씀
+  const keep = list.map(f => String(f.id)), gone = t.list.filter(r => r.v[0] === String(no) && keep.indexOf(r.v[1]) < 0).map(r => r.v[1]);
   const rows = list.map(f => [String(no), String(f.id), clip(String(f.name || '첨부파일'), 120), String(Math.floor(Number(f.size) || 0)), clip(String(f.type || ''), 100), nowStr()]);
   let next = t.sh.getLastRow() + 1;
   rows.forEach(v => t.sh.getRange(spots.length ? spots.shift() : next++, 1, 1, 6).setNumberFormat('@').setValues([v]));
   t.list.filter(r => r.v[0] === String(no) && spots.indexOf(r.row) >= 0).forEach(r => t.sh.getRange(r.row, 1, 1, 6).clearContent());
+  trashFiles(no, gone);
+}
+/** 공지에서 뺀 첨부를 드라이브 휴지통으로 (다른 공지·양식이 같은 파일을 쓰면 남김. 휴지통에서 30일 안에 되살릴 수 있음) */
+function trashFiles(no, ids) {
+  if (!ids || !ids.length) return;
+  try {
+    const dead = new Set(tabRows(BOARD_TAB).list.filter(r => r.v[8] === '삭제').map(r => r.v[0])), other = r => r.v[0] && r.v[0] !== String(no) && !dead.has(r.v[0]);
+    const used = new Set(tabRows(FILE_TAB).list.filter(other).map(r => r.v[1])), forms = tabRows(FORM_TAB).list.filter(other).map(r => r.v[2]).join('\n');
+    ids.filter(id => FILE_ID_RE.test(id) && !used.has(id) && forms.indexOf(id) < 0).forEach(id => { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) {} });
+  } catch (e) { /* 정리 실패해도 저장은 유지 */ }
 }
 function boardFiles() {
   const out = {}; tabRows(FILE_TAB).list.filter(r => r.v[0]).forEach(r => { (out[r.v[0]] = out[r.v[0]] || []).push({ name: r.v[2], size: +r.v[3] || 0, url: 'https://drive.google.com/file/d/' + r.v[1] + '/view' }); });
@@ -635,7 +646,12 @@ function report(req) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const names = rowObjs(readTab(ss, '명단')).map(o => o['이름']);
   if (names.indexOf(kid) < 0) return { ok: false, error: '명단에 없는 이름입니다' };
-  const cache = CacheService.getScriptCache(), dk = 'rq_' + Utilities.base64EncodeWebSafe(kid + type + date + (req.event || ''));
+  const cache = CacheService.getScriptCache(), fk = 'rqf_' + Utilities.base64EncodeWebSafe(kid);
+  if (Number(cache.get(fk) || 0) >= 5) return { ok: false, error: '연락처를 여러 번 잘못 입력했어요. 10분 뒤에 다시 보내거나 감독님께 직접 연락해 주세요.' };
+  const chk = reqCheck(kid, last4, req.acct);
+  if (chk === 'bad') { cache.put(fk, String(Number(cache.get(fk) || 0) + 1), 600); return { ok: false, error: '연락처 끝 4자리가 등록된 번호와 맞지 않아요. 회원 로그인 후 보내거나 감독님께 직접 연락해 주세요.' }; }
+  const who4 = chk === 'ok' ? sender : clip(sender, 14) + ' (미확인)';
+  const dk = 'rq_' + Utilities.base64EncodeWebSafe(kid + type + date + (req.event || ''));
   if (cache.get(dk)) return { ok: false, error: '같은 요청을 방금 보냈습니다. 잠시 후 확인해 주세요.' };
   const day = 'rq_day_' + Utilities.formatDate(now, 'Asia/Seoul', 'yyyyMMdd'), cnt = Number(cache.get(day) || 0);
   if (cnt > 300) return { ok: false, error: '오늘 요청이 너무 많습니다. 감독님께 직접 연락해 주세요.' };
@@ -647,7 +663,7 @@ function report(req) {
     id = 'R' + Utilities.formatDate(now, 'Asia/Seoul', 'yyMMddHHmmss') + Math.floor(Math.random() * 90 + 10);
     const at = Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd HH:mm');
     sh.getRange(sh.getLastRow() + 1, 1, 1, 14).setNumberFormat('@').setValues([[id, at, '대기', kid, date, type,
-      clip(String(req.session || ''), 20), clip(String(req.event || ''), 60), clip(String(req.memo || '').trim(), 200), sender, last4, '', '', TOKEN_RE.test(String(req.token || '')) ? String(req.token) : '']]);
+      clip(String(req.session || ''), 20), clip(String(req.event || ''), 60), clip(String(req.memo || '').trim(), 200), who4, last4, '', '', TOKEN_RE.test(String(req.token || '')) ? String(req.token) : '']]);
   } finally { lock.releaseLock(); }
   cache.put(dk, '1', 120); cache.put(day, String(cnt + 1), 21600);
   if (autoOn('req_new')) try {
@@ -656,6 +672,20 @@ function report(req) {
       'admin.html#requests', sender);
   } catch (e) { /* 알림 실패해도 접수는 유지 */ }
   return { ok: true, id: id };
+}
+/** 보호자 요청 본인 확인: 'ok' 확인됨 · 'bad' 등록 번호와 다름 · 'none' 대조할 번호 없음(접수하되 '미확인' 표시) */
+function reqCheck(kid, last4, acctToken) {
+  try { const a = acctToken ? acctByToken(acctToken) : null; if (a && a.v[2] === '승인' && a.v[3] === kid) return 'ok'; } catch (e) {}
+  const mine = tabRows(ACCT_TAB).list.filter(r => r.v[2] === '승인' && r.v[3] === kid);
+  if (mine.some(r => r.v[5] === last4)) return 'ok';
+  const nums = mine.map(r => r.v[5]);
+  try {
+    const ps = privateSS(), sh = ps && ps.getSheetByName(PRIVATE_TAB);
+    const o = sh ? rowObjs(norm(sh.getDataRange().getDisplayValues())).find(r => r['이름'] === kid) : null;
+    if (o) Object.keys(o).filter(k => /연락처|보호자/.test(k)).forEach(k => (String(o[k]).match(/\d[\d\- ]{6,}\d/g) || []).forEach(n => nums.push(digits(n).slice(-4))));
+  } catch (e) {}
+  if (!nums.length) return 'none';
+  return nums.indexOf(last4) >= 0 ? 'ok' : 'bad';
 }
 function reportStatus(req) {
   const ids = (req.ids || []).slice(0, 30).map(String);
@@ -685,7 +715,7 @@ function setRequests(req, who) {
     sh.getRange(i + 2, 3).setValue(it.state); sh.getRange(i + 2, 12, 1, 2).setValues([[who, now]]);
     logs.push({ tab: '보호자요청', action: it.state, target: row[3] + ' · ' + row[5], detail: row[4] + (row[8] ? ' · ' + row[8] : '') });
     // 보낸 보호자에게 '감독님이 확인했습니다' 알림 (알림을 켠 기기만)
-    if ((it.state === '반영' || it.state === '확인') && before === '대기' && TOKEN_RE.test(row[13] || '') && autoOn('req_done')) {
+    if ((it.state === '반영' || it.state === '확인') && (before === '대기' || before === '보류') && TOKEN_RE.test(row[13] || '') && autoOn('req_done')) {
       const md = String(row[4]).slice(5).replace('-', '/');
       const r = notify('개인', [{ token: row[13], row: 0 }], '감독님이 확인했습니다', row[3] + ' ' + md + ' ' + row[5] + ' 요청이 ' + (it.state === '반영' ? '반영됐어요.' : '확인됐어요.'), './?notice=1', who);
       pushed += r.sent;
@@ -829,7 +859,16 @@ function acctPublic(req) {
     }
     const a = acctByToken(req.token);
     if (!a) return { ok: false, auth: false, error: '다시 로그인해 주세요' };
-    if (act === 'logout') { const h = sha(req.token); a.sh.getRange(a.row, 8).setValue(String(a.v[7]).split(',').filter(x => x && x !== h).join(',')); return { ok: true }; }
+    if (act === 'logout') {
+      const h = sha(req.token), pk = String(req.push || '');
+      a.sh.getRange(a.row, 8).setValue(String(a.v[7]).split(',').filter(x => x && x !== h).join(','));
+      // 이 기기의 아이 대상 알림 끊기: 계정에 걸린 알림토큰(이 기기 것일 때)과 기기-아이 연결
+      if (TOKEN_RE.test(pk)) {
+        if (a.v[9] === pk) a.sh.getRange(a.row, 10).setValue('');
+        const st = tabRows(SUBKID_TAB), y = st.list.find(r => r.v[0] === pk); if (y) st.sh.getRange(y.row, 2, 1, 2).setValues([['', nowStr()]]);
+      }
+      return { ok: true };
+    }
     if (act === 'me') {
       const reads = tabRows(READ_TAB).list.filter(r => r.v[1] === a.v[0]).slice(-300).map(r => r.v[0]);
       let mine = [];
@@ -918,11 +957,13 @@ function acctAdmin(req, who) {
   if (act === 'remind') {
     const n = readNotices(400, false).find(r => r[7] === String(req.id || '') && (r[1] === '보호자' || /^보호자:/.test(r[1])));
     if (!n) return { ok: false, error: '알림을 찾지 못했습니다' };
+    const cd = remindCool('n_' + n[7]); if (cd) return { ok: false, error: cd };
     const read = new Set(tabRows(READ_TAB).list.filter(r => r.v[0] === n[7]).map(r => r.v[1]));
     const tg = noticeTargets()[n[7]];
     const subs = tabRows(ACCT_TAB).list.filter(r => r.v[2] === '승인' && !read.has(r.v[0]) && (!tg || tg.kids.indexOf(r.v[3]) >= 0) && TOKEN_RE.test(r.v[9] || '')).map(r => ({ token: r.v[9], row: 0 }));
     const uniq = []; subs.forEach(s => { if (!uniq.some(u => u.token === s.token)) uniq.push(s); });
     if (!uniq.length) return { ok: false, error: '알림을 켠 미확인 보호자가 없습니다' };
+    remindCool('n_' + n[7], true);
     const r = notify('리마인드', uniq, clip('[다시 알림] ' + n[2].replace(/^\[다시 알림\]\s*/, ''), 60), n[3], n[4] || './', who);
     writeLog(who, [{ tab: '알림', action: '리마인드', target: n[2], detail: r.sent + '대 발송' }]);
     return { ok: true, sent: r.sent, failed: r.failed };
@@ -959,6 +1000,13 @@ function acctAdmin(req, who) {
   }
   return { ok: false, error: '알 수 없는 요청' };
 }
+/** 다시 알림은 같은 글에 30분에 한 번만 (알림이 연달아 울리지 않게) */
+function remindCool(k, mark) {
+  const c = CacheService.getScriptCache(); k = 'rmd_' + k;
+  if (mark) { c.put(k, String(Date.now()), 1800); return ''; }
+  const t = Number(c.get(k) || 0); if (!t) return '';
+  return '방금 다시 알림을 보냈어요. ' + Math.max(1, Math.ceil((1800e3 - (Date.now() - t)) / 60e3)) + '분 뒤에 다시 보낼 수 있어요';
+}
 /* ===================== 공지사항 게시판 =====================
  * 비공개 시트 '공지사항' 탭. 보호자 앱은 GET ?action=board 로 게시 중인 글만 받습니다. */
 function boardPosts(all) {
@@ -986,9 +1034,12 @@ function boardAdmin(req, who) {
   if (act === 'boardRemind') {
     const p = tabRows(BOARD_TAB).list.find(r => r.v[0] === String(req.id || '') && r.v[8] === '게시');
     if (!p) return { ok: false, error: '게시 중인 공지를 찾지 못했습니다' };
+    const cd = remindCool('b_' + p.v[0]); if (cd) return { ok: false, error: cd };
+    const fm = tabRows(FORM_TAB).list.find(r => r.v[0] === p.v[0]), tk = fm ? String(fm.v[4] || '').split(',').filter(Boolean) : [];  // 경기 공지 대상 아이만
     const read = new Set(tabRows(BREAD_TAB).list.filter(r => r.v[0] === p.v[0] && r.v[2]).map(r => r.v[2])), uniq = [], seen = new Set();
-    tabRows(ACCT_TAB).list.filter(r => r.v[2] === '승인' && !read.has(r.v[0]) && TOKEN_RE.test(r.v[9] || '')).forEach(r => { if (!seen.has(r.v[9])) { seen.add(r.v[9]); uniq.push({ token: r.v[9], row: 0 }); } });
+    tabRows(ACCT_TAB).list.filter(r => r.v[2] === '승인' && !read.has(r.v[0]) && (!tk.length || tk.indexOf(r.v[3]) >= 0) && TOKEN_RE.test(r.v[9] || '')).forEach(r => { if (!seen.has(r.v[9])) { seen.add(r.v[9]); uniq.push({ token: r.v[9], row: 0 }); } });
     if (!uniq.length) return { ok: false, error: '알림을 켠 안 읽은 회원이 없습니다' };
+    remindCool('b_' + p.v[0], true);
     const r = notify('리마인드', uniq, clip('[공지 다시 알림] ' + p.v[2], 60), clip(String(p.v[3]).replace(/\s+/g, ' '), 120), './?view=board&id=' + p.v[0], who);
     writeLog(who, [{ tab: '공지사항', action: '리마인드', target: p.v[2], detail: r.sent + '대 발송' }]);
     return { ok: true, sent: r.sent, failed: r.failed };
@@ -997,8 +1048,10 @@ function boardAdmin(req, who) {
   try {
     const t = tabRows(BOARD_TAB), id = String(req.id || ''), x = id ? t.list.find(r => r.v[0] === id) : null;
     if (id && !x) return { ok: false, error: '글을 찾을 수 없습니다' };
+    if (x && x.v[8] === '삭제') return { ok: false, error: '이미 삭제된 공지입니다' };
     if (act === 'boardDel') {
       t.sh.getRange(x.row, 9, 1, 2).setValues([['삭제', nowStr()]]);
+      trashFiles(id, tabRows(FILE_TAB).list.filter(r => r.v[0] === id).map(r => r.v[1]));
       writeLog(who, [{ tab: '공지사항', action: '삭제', target: x.v[2], detail: '' }]);
       return { ok: true };
     }
@@ -1010,7 +1063,8 @@ function boardAdmin(req, who) {
     if (start && end && end < start) return { ok: false, error: '게시 종료일이 시작일보다 빠릅니다' };
     const state = req.draft ? '대기' : req.hidden ? '숨김' : '게시', pin = req.pin ? 'Y' : '';
     let no = id;
-    if (x) t.sh.getRange(x.row, 3, 1, 8).setNumberFormat('@').setValues([[title, body, pin, start, end, x.v[7], state, nowStr()]]);
+    const changed = !x || title !== x.v[2] || body !== x.v[3] || (x.v[8] !== '게시' && state === '게시');  // 고정·기간만 바꾸면 '새 글'로 다시 뜨지 않게
+    if (x) t.sh.getRange(x.row, 3, 1, 8).setNumberFormat('@').setValues([[title, body, pin, start, end, x.v[7], state, changed ? nowStr() : x.v[9]]]);
     else {
       no = String(t.list.reduce((m, r) => Math.max(m, +r.v[0] || 0), 0) + 1);
       t.sh.getRange(t.sh.getLastRow() + 1, 1, 1, 10).setNumberFormat('@').setValues([[no, nowStr(), title, body, pin, start, end, who, state, '']]);
@@ -1019,7 +1073,9 @@ function boardAdmin(req, who) {
     if (req.form) saveForm(no, req);
     if (Array.isArray(req.files)) saveFiles(no, req.files);
     let push = null;
-    if (req.push && state === '게시') {
+    const today = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+    if (req.push && state === '게시' && start && start > today) push = { ok: false, error: '게시 시작일 전이라 알림은 보내지 않았어요. 시작일에 [알림 발송]에서 보내 주세요' };
+    else if (req.push && state === '게시') {
       const pr = { title: '[공지] ' + title, body: clip(body.replace(/\s+/g, ' '), 120), url: './?view=board&id=' + no };
       if (Array.isArray(req.kids) && req.kids.length) { pr.kids = req.kids; pr.label = req.label || '공지 대상'; }
       push = sendPush(pr, who);

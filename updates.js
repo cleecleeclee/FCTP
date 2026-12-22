@@ -113,9 +113,9 @@
           return `<div class="upd-cat"><b>[${esc(c)}]</b><span>${ci.length}건</span></div>`+ci.map(it=>{
           const st=ST[it.status]||["",""], isNew=fresh.has(keyOf(it)), P=SCOPE==="parent";
           const bf=P&&it.pbefore?it.pbefore:it.before, af=P&&it.pafter?it.pafter:it.after, d=P&&it.pdesc?it.pdesc:it.desc;
-          const meta=SCOPE==="admin"?`${mtag[it.meeting]?`<span class="upd-c mt">${esc(mtag[it.meeting])}</span>`:""}${/^P\d/.test(it.prio||"")?`<span class="upd-c ${it.prio.toLowerCase()}">${esc(it.prio)}</span>`:""}`:"";
-          return `<article class="upd-it${isNew?" new":""}"><div class="upd-top"><span class="upd-c ${st[1]}">${st[0]}</span>${meta}${isNew?`<span class="upd-new">NEW</span>`:""}</div><h3>${esc(it.title)}</h3>
-            ${bf||af?`<dl class="upd-ba">${bf?`<dt class="b">Before</dt><dd class="b">${esc(bf)}</dd>`:""}${af?`<dt class="a">After</dt><dd class="a">${esc(af)}</dd>`:""}</dl>`:d?`<p>${esc(d)}</p>`:""}</article>`; }).join(""); }).join("")}
+          const meta=SCOPE==="admin"?`${mtag[it.meeting]?`<span class="upd-c mt">${esc(mtag[it.meeting])}</span>`:""}`:"";
+          return `<article class="upd-it${isNew?" new":""}"><div class="upd-top"><span class="upd-c ${st[1]}">${st[0]}</span>${meta}${isNew?`<span class="upd-new">새 소식</span>`:""}</div><h3>${esc(it.title)}</h3>
+            ${bf||af?`<dl class="upd-ba">${bf?`<dt class="b">이전</dt><dd class="b">${esc(bf)}</dd>`:""}${af?`<dt class="a">바뀐 점</dt><dd class="a">${esc(af)}</dd>`:""}</dl>`:d?`<p>${esc(d)}</p>`:""}</article>`; }).join(""); }).join("")}
       </section>`;
     }).join("");
     return html||`<div class="upd-empty">${data?"표시할 업데이트가 없습니다.":"업데이트 내역을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요."}</div>`;
@@ -128,7 +128,7 @@
     ov.innerHTML=`<div class="upd-pn" role="dialog" aria-modal="true" aria-labelledby="updT">
       <div class="upd-hd"><div><h2 id="updT">업데이트 내역</h2><p>${SCOPE==="admin"?"기능·메뉴별로 무엇이 바뀌었는지 보여 줍니다. 회원앱 탭은 보호자에게 보이는 내용과 같습니다.":"보내 주신 의견으로 무엇이 바뀌었는지 메뉴별로 알려 드려요."}</p></div><button class="upd-x" aria-label="닫기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       ${tabs}<div class="upd-bd" id="updB">${body()}</div>
-      <div class="upd-ft">${SCOPE==="admin"?"내용 수정: 저장소의 updates.json (항목 추가·상태 변경 시 새 소식 숫자가 다시 표시됩니다)":"의견은 감독님 개인톡이나 [감독님께 알리기]로 보내 주세요."}</div></div>`;
+      <div class="upd-ft">${SCOPE==="admin"?"새 항목이 생기거나 상태가 바뀌면 '새 소식' 숫자가 다시 표시됩니다.":"의견은 감독님 개인톡이나 [감독님께 알리기]로 보내 주세요."}</div></div>`;
     ov.addEventListener("click",e=>{
       if(e.target===ov||e.target.closest(".upd-x")) return close();
       const t=e.target.closest(".upd-tab"); if(t){ filter=t.dataset.f; ov.querySelectorAll(".upd-tab").forEach(b=>b.setAttribute("aria-pressed",b===t)); ov.querySelector("#updB").innerHTML=body(); }
