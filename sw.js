@@ -6,7 +6,7 @@
  * 배포 후 화면이 안 바뀌면 VERSION 숫자를 올리세요.
  */
 const VERSION = 'fctp-v32';
-const CORE = ['./', './index.html', './manifest.webmanifest', './tour.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/badge-96.png', './icons/logo-256.png', './push.js'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './tour.js', './tips.js', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/badge-96.png', './icons/logo-256.png', './push.js'];
 const CDN = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'unpkg.com'];
 
 self.addEventListener('install', e => {
